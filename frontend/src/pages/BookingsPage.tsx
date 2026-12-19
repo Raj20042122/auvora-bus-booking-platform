@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Armchair, BusFront, CalendarDays, Check, CircleHelp, Download, Search, TicketCheck } from 'lucide-react';
+import { ArrowRight, Armchair, BusFront, CalendarDays, Check, ChevronDown, CircleHelp, CircleX, Copy, Download, MapPin, Search, TicketCheck, UsersRound, Wallet } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -55,31 +55,50 @@ function AccountBookingCard({ booking, onCancel, onPrint }: {
 }) {
   const passengers = booking.passengers ?? [];
   const confirmed = booking.status.toUpperCase() === 'CONFIRMED';
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(booking.pnr);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('error');
+    }
+  }
   return <article className="my-booking-card">
-    <div className="my-booking-card-top">
-      <div><p className="my-booking-pnr-label">Booking reference</p><p className="my-booking-pnr">{booking.pnr}</p></div>
-      <span className={`booking-status ${confirmed ? 'booking-status-confirmed' : 'booking-status-cancelled'}`}><TicketCheck size={14} />{booking.status}</span>
+    <div className="my-booking-card-brand" aria-hidden="true">
+      <img src="/images/auvora-mark.svg" alt="" />
+      <span><strong>AUVORA</strong><small>YOUR JOURNEY, YOUR WAY.</small></span>
     </div>
-    <div className="my-booking-route">
-      <div><p className="my-booking-location">{booking.origin}</p><p className="my-booking-time">{timeLabel(booking.departure_at)}</p></div>
-      <span className="my-booking-route-line" aria-hidden="true"><ArrowRight size={16} /></span>
-      <div className="text-right"><p className="my-booking-location">{booking.destination}</p><p className="my-booking-time">{timeLabel(booking.arrival_at)}</p></div>
-    </div>
-    <div className="my-booking-meta">
-      <span><CalendarDays size={15} />{formatDate(booking.travel_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
-      <span><BusFront size={15} />{booking.operator_name || booking.bus_name}</span>
-      <span><Armchair size={15} />Seat{booking.seat_numbers.length === 1 ? '' : 's'} {booking.seat_numbers.join(', ') || 'Details unavailable'}</span>
-    </div>
-    <div className="my-booking-detail-row">
-      <div><p className="my-booking-detail-label">Bus service</p><p className="my-booking-detail-value">{booking.bus_name} · {booking.bus_type}</p></div>
-      <div><p className="my-booking-detail-label">Passengers</p><p className="my-booking-detail-value">{passengers.map((person) => person.name).filter(Boolean).join(', ') || booking.passenger_name}</p></div>
-      <div><p className="my-booking-detail-label">Total fare</p><p className="my-booking-fare">{currency(booking.total_fare_inr)}</p></div>
-    </div>
-    {passengers.length > 0 && <details className="my-booking-passengers"><summary>Passenger details <span>{passengers.length}</span></summary><div className="my-booking-passenger-list">{passengers.map((person, index) => <div key={`${person.seat_id ?? index}-${person.name}`}><strong>{person.name}</strong><span>Seat {person.seat_number || booking.seat_numbers[index] || '—'}{person.age != null ? ` · ${person.age} years` : ''}{person.gender ? ` · ${person.gender}` : ''}</span><span>{person.email} · {person.phone}</span></div>)}</div></details>}
-    <div className="my-booking-actions">
-      <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-ticket-link"><TicketCheck size={15} /> View e-ticket</Link>
-      <button type="button" onClick={() => onPrint(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> Print / save PDF</button>
-      {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-cancel-action">Cancel booking</button>}
+    <div className="my-booking-card-body">
+      <div className="my-booking-card-top">
+        <div className="my-booking-reference">
+          <div><p className="my-booking-pnr-label">Booking reference</p><p className="my-booking-pnr">{booking.pnr}</p></div>
+          <button type="button" className="my-booking-copy" aria-label="Copy booking reference" onClick={() => void copyReference()}>{copyStatus === 'copied' ? <Check size={16} /> : <Copy size={16} />}</button>
+          <span className="sr-only" role="status">{copyStatus === 'copied' ? 'Reference copied' : copyStatus === 'error' ? 'Could not copy reference' : ''}</span>
+        </div>
+        <span className={`booking-status ${confirmed ? 'booking-status-confirmed' : 'booking-status-cancelled'}`}><TicketCheck size={14} />{booking.status}</span>
+      </div>
+      <div className="my-booking-route">
+        <div className="my-booking-stop"><span className="my-booking-icon"><MapPin size={20} /></span><div><p className="my-booking-location">{booking.origin}</p><p className="my-booking-time">{timeLabel(booking.departure_at)}</p></div></div>
+        <span className="my-booking-route-line" aria-hidden="true"><BusFront size={18} /></span>
+        <div className="my-booking-stop my-booking-stop-end"><span className="my-booking-icon"><MapPin size={20} /></span><div><p className="my-booking-location">{booking.destination}</p><p className="my-booking-time">{timeLabel(booking.arrival_at)}</p></div></div>
+      </div>
+      <div className="my-booking-meta">
+        <span><CalendarDays size={15} />{formatDate(booking.travel_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
+        <span><BusFront size={15} />{booking.operator_name || booking.bus_name}</span>
+        <span><Armchair size={15} />Seat{booking.seat_numbers.length === 1 ? '' : 's'} {booking.seat_numbers.join(', ') || 'Details unavailable'}</span>
+      </div>
+      <div className="my-booking-detail-row">
+        <div><p className="my-booking-detail-label">Bus service</p><div className="my-booking-detail-content"><span className="my-booking-icon"><BusFront size={18} /></span><p className="my-booking-detail-value">{booking.bus_name} · {booking.bus_type}</p></div></div>
+        <div><p className="my-booking-detail-label">Passengers</p><div className="my-booking-detail-content"><span className="my-booking-icon"><UsersRound size={18} /></span><p className="my-booking-detail-value">{passengers.map((person) => person.name).filter(Boolean).join(', ') || booking.passenger_name}</p></div></div>
+        <div><p className="my-booking-detail-label">Total fare</p><div className="my-booking-detail-content"><span className="my-booking-icon"><Wallet size={18} /></span><p className="my-booking-fare">{currency(booking.total_fare_inr)}</p></div></div>
+      </div>
+      {passengers.length > 0 && <details className="my-booking-passengers"><summary><UsersRound size={17} /> Passenger details <span>{passengers.length}</span><ChevronDown className="my-booking-expand" size={17} /></summary><div className="my-booking-passenger-list">{passengers.map((person, index) => <div key={`${person.seat_id ?? index}-${person.name}`}><strong>{person.name}</strong><span>Seat {person.seat_number || booking.seat_numbers[index] || '—'}{person.age != null ? ` · ${person.age} years` : ''}{person.gender ? ` · ${person.gender}` : ''}</span><span>{person.email} · {person.phone}</span></div>)}</div></details>}
+      <div className="my-booking-actions">
+        <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-ticket-link"><TicketCheck size={15} /> View e-ticket</Link>
+        <button type="button" onClick={() => onPrint(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> Print / save PDF</button>
+        {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-cancel-action"><CircleX size={15} /> Cancel booking</button>}
+      </div>
     </div>
   </article>;
 }

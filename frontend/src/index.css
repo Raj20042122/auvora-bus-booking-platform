@@ -433,6 +433,43 @@ input, select, button { accent-color: var(--terracotta); }
 .my-booking-secondary-action:hover { border-color:#D9BCA8; background:#FFF8F1; }
 .my-booking-cancel-action { margin-left:auto; border-color:#E7B9B4; color:#B42318; }
 .my-booking-cancel-action:hover { background:#FEF1F0; }
+.my-booking-card { overflow:hidden; padding:0; border-color:#ebc6ba; border-radius:1rem; box-shadow:0 8px 20px rgba(91,31,47,.09); }
+.my-booking-card-brand { position:relative; display:flex; align-items:center; gap:.65rem; overflow:hidden; padding:.65rem 1.25rem; background:linear-gradient(115deg,#531128,#761a36 65%,#521329); color:#fff5eb; }
+.my-booking-card-brand::after { position:absolute; right:8%; bottom:-3.5rem; width:38%; height:6rem; transform:rotate(-12deg); border-top:1px solid rgba(244,154,117,.35); border-radius:50%; background:rgba(244,154,117,.06); content:''; pointer-events:none; }
+.my-booking-card-brand img { width:2.7rem; height:auto; }
+.my-booking-card-brand > span { display:grid; gap:.15rem; border-left:1px solid #d28c78; padding-left:.65rem; }
+.my-booking-card-brand strong { font-size:1rem; font-weight:800; letter-spacing:.09em; line-height:1; }
+.my-booking-card-brand small { color:#f3d5c4; font-size:.48rem; font-weight:700; letter-spacing:.06em; }
+.my-booking-card-body { position:relative; border-radius:1rem 1rem 0 0; background:#fff; padding:clamp(.9rem,2vw,1.4rem); }
+.my-booking-reference { display:flex; align-items:center; gap:.6rem; border-left:3px solid #e8a386; padding-left:.7rem; }
+.my-booking-copy, .my-booking-icon { display:grid; flex:none; place-items:center; border:0; border-radius:.65rem; background:#fae9e1; color:#ad503b; }
+.my-booking-copy { width:2rem; height:2rem; cursor:pointer; }
+.my-booking-copy:hover { background:#f3d5c8; }
+.my-booking-pnr { color:#57142b; font-size:clamp(1rem,1.7vw,1.35rem); }
+.my-booking-pnr-label, .my-booking-detail-label { color:#76585c; font-size:.69rem; }
+.my-booking-card .booking-status { padding:.45rem .8rem; font-size:.7rem; text-transform:uppercase; }
+.my-booking-route { position:relative; margin:1rem 0 .7rem; padding:clamp(.7rem,1.6vw,1.15rem); background:#fbefe8; }
+.my-booking-route::before { position:absolute; top:50%; left:31%; right:31%; border-top:1px dashed #d99477; content:''; }
+.my-booking-stop { position:relative; display:flex; min-width:0; align-items:center; gap:.7rem; }
+.my-booking-stop-end { justify-content:flex-end; }
+.my-booking-icon { width:2.35rem; height:2.35rem; }
+.my-booking-location { color:#57142b; font-size:clamp(1rem,1.8vw,1.45rem); }
+.my-booking-time { color:#71414b; font-size:.85rem; }
+.my-booking-route-line { position:relative; width:2.3rem; height:2.3rem; border-color:#d99477; background:#fff5ed; color:#ad503b; }
+.my-booking-meta { color:#694b50; font-size:.8rem; }
+.my-booking-meta span { padding:.15rem .7rem .15rem 0; }
+.my-booking-meta span + span { border-left:1px solid #e8c4b6; padding-left:.7rem; }
+.my-booking-detail-row { grid-template-columns:1.5fr 1fr .8fr; border-color:#ead9d0; }
+.my-booking-detail-row > div + div { border-left:1px solid #ead9d0; padding-left:1rem; }
+.my-booking-detail-content { display:flex; align-items:center; gap:.6rem; margin-top:.35rem; }
+.my-booking-detail-value, .my-booking-fare { margin:0; color:#57142b; font-size:clamp(.85rem,1.3vw,1rem); font-weight:750; }
+.my-booking-passengers { border:1px solid #efd5c9; border-radius:.7rem; background:#fcf0ea; padding:.65rem .8rem; }
+.my-booking-passengers summary { color:#57142b; font-size:.85rem; }
+.my-booking-passengers summary > svg:first-child { color:#ad503b; }
+.my-booking-passengers summary .my-booking-expand { margin-left:auto; transition:transform .16s; }
+.my-booking-passengers[open] .my-booking-expand { transform:rotate(180deg); }
+.my-booking-actions { border:0; padding-top:0; }
+.my-booking-ticket-link, .my-booking-secondary-action, .my-booking-cancel-action { min-height:2.5rem; border-radius:.7rem; padding:.55rem .85rem; font-size:.8rem; }
 .show-more-bookings { display:inline-flex; align-items:center; justify-self:center; gap:.4rem; border:0; background:transparent; padding:.5rem; color:var(--terracotta-deep); font-size:.8rem; font-weight:700; cursor:pointer; }
 .booking-state-card { display:grid; justify-items:center; gap:.45rem; margin-top:.85rem; border:1px dashed var(--beige); border-radius:.85rem; background:#FFFCF9; padding:2rem 1rem; text-align:center; }
 .booking-state-icon,.guest-lookup-icon,.account-bookings-icon { display:grid; width:2.8rem; height:2.8rem; place-items:center; border:1px solid #F0D8C7; border-radius:.85rem; background:#FFF1E7; color:var(--terracotta); }
@@ -553,6 +590,19 @@ input, select, button { accent-color: var(--terracotta); }
   .home-search-card h2 { font-size: 1.15rem; }
   .home-search-card > div:first-child > a { font-size: .78rem; }
   .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: start; }
+}
+@media (max-width: 640px) {
+  .my-booking-card-top { align-items:flex-start; gap:.5rem; flex-wrap:wrap; }
+  .my-booking-route { gap:.35rem; padding:.7rem; }
+  .my-booking-route::before { left:25%; right:25%; }
+  .my-booking-stop { flex-direction:column; align-items:flex-start; gap:.3rem; }
+  .my-booking-stop-end { align-items:flex-end; text-align:right; }
+  .my-booking-location { white-space:normal; overflow-wrap:anywhere; }
+  .my-booking-icon { width:1.9rem; height:1.9rem; }
+  .my-booking-route-line { width:1.9rem; height:1.9rem; }
+  .my-booking-detail-row { grid-template-columns:1fr; gap:.65rem; }
+  .my-booking-detail-row > div + div { border-left:0; border-top:1px solid #ead9d0; padding:.65rem 0 0; }
+  .my-booking-cancel-action { margin-left:0; }
 }
 /* Action colors are scoped to controls so decorative travel accents stay intact. */
 button.bg-blue, a.bg-blue, button.bg-terracotta, a.bg-terracotta,
