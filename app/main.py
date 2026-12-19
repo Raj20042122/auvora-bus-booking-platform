@@ -38,7 +38,7 @@ from app.schemas import (
     SeatResponse,
     TripSearchResponse,
 )
-from app.seeding import seed_demo_data
+from app.seeding import DEMO_NOTICE, OPERATORS, REFERENCE_NOTICE, REFERENCE_OPERATORS, seed_demo_data
 from app.ticket_email import email_configured, ticket_email_worker
 from app.timeutils import india_now
 
@@ -483,6 +483,14 @@ def readiness(db: Session = Depends(get_db)):
         )
 
 
+@app.get("/operators/catalogue")
+def operator_catalogue(db: Session = Depends(get_db)):
+    """Reference names only; these entries do not advertise bookable services."""
+    names = {name.casefold() for name in db.scalars(select(Operator.name)).all()}
+    return [{"name": name, "notice": REFERENCE_NOTICE}
+            for name in REFERENCE_OPERATORS if name.casefold() in names]
+
+
 @app.get("/routes", response_model=list[RouteResponse])
 def get_routes(db: Session = Depends(get_db)):
     return db.scalars(select(Route).where(Route.status == "ACTIVE").order_by(Route.id)).all()
@@ -598,7 +606,10 @@ def ensure_demo_search_inventory(
         db.commit()
         return
 
-    operators = db.scalars(select(Operator).where(Operator.active.is_(True)).order_by(Operator.id)).all()
+    # Only the fictional demo operators may be used for generated services.
+    operators = db.scalars(select(Operator).where(
+        Operator.active.is_(True), Operator.name.in_(OPERATORS), Operator.demo_label == DEMO_NOTICE
+    ).order_by(Operator.id)).all()
     if not operators:
         db.commit()
         return
@@ -625,6 +636,8 @@ def ensure_demo_search_inventory(
                      "AC Semi-Sleeper": "ACSEMI", "Volvo-style AC Seater": "VOLVO"}[kind]
         registration = f"AUTO-{route.id:05d}-{kind_code}"
         bus = db.scalar(select(Bus).where(Bus.registration == registration))
+        if bus is not None and bus.operator_id not in {item.id for item in operators}:
+            continue
         sleeper = "Sleeper" in kind
         if bus is None:
             amenities = ["USB charging"]
@@ -649,7 +662,7 @@ def ensure_demo_search_inventory(
             db.flush()
         trip = Trip(
             route_id=route.id,
-            bus_name=operator.name,
+            bus_name=next(item.name for item in operators if item.id == bus.operator_id),
             travel_date=travel_date,
             bus_id=bus.id,
             departure_at=departure,

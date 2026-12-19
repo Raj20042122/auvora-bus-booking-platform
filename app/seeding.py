@@ -56,6 +56,9 @@ ROUTE_ESTIMATES = {
 PAIRS = list(ROUTE_ESTIMATES)
 DIRECTIONS = list(dict.fromkeys(direction for pair in PAIRS for direction in (pair, pair[::-1])))
 OPERATORS = ["Auvora Demo Transit", "Northern Star Coach", "Hillline Mobility", "Royal Route Demo", "Bluecrest Intercity"]
+REFERENCE_OPERATORS = ("IntrCity SmartBus", "FlixBus", "zingbus plus", "Indo Canadian Express",
+                       "Indo Canadian Transport Co", "NueGo")
+REFERENCE_NOTICE = "Reference only; no verified AUVORA services or affiliation."
 BUS_TYPES = ["AC Seater"] * 4 + ["Non-AC Seater"] * 4 + ["AC Sleeper"] * 4 + ["AC Semi-Sleeper"] * 4 + ["Volvo-style AC Seater"] * 4
 POPULAR = [("Delhi", "Chandigarh"), ("Delhi", "Jaipur"), ("Chandigarh", "Amritsar"), ("Chandigarh", "Delhi")]
 SEARCH_ROUTES = [("Delhi", "Chandigarh"), ("Chandigarh", "Delhi"), ("Jalandhar", "Delhi"),
@@ -129,6 +132,13 @@ def seed_demo_data(db: Session, days: int = 60) -> dict[str, int]:
             db.add(operator)
             counts["operators"] += 1
         operators.append(operator)
+    # Reference names have no verified services in this application. Keep them
+    # inactive so they cannot be picked up as simulated bus operators.
+    existing_names = {name.casefold() for name in db.scalars(select(Operator.name)).all()}
+    for name in REFERENCE_OPERATORS:
+        if name.casefold() not in existing_names:
+            db.add(Operator(name=name, demo_label=REFERENCE_NOTICE, active=False))
+            counts["operators"] += 1
     db.flush()
 
     buses: list[Bus] = []
@@ -184,10 +194,13 @@ def seed_demo_data(db: Session, days: int = 60) -> dict[str, int]:
     rotating_routes = [pair for pair in all_routes if pair not in POPULAR]
     seen_trips = set(db.execute(select(Trip.bus_id, Trip.travel_date, Trip.departure_at).where(Trip.bus_id.is_not(None))).all())
     category_factor = {"Non-AC Seater": 0.75, "AC Seater": 1.0, "AC Semi-Sleeper": 1.25, "AC Sleeper": 1.4, "Volvo-style AC Seater": 1.35}
+    demo_operators = {operator.id: operator for operator in operators}
 
     for day_offset in range(days):
         service_date = start + timedelta(days=day_offset)
         for bus_index, bus in enumerate(buses):
+            if bus.operator_id not in demo_operators:
+                continue
             if bus_index >= 20:
                 pair = SEARCH_ROUTES[bus_index - 20]
             elif bus_index < 8:
@@ -208,7 +221,7 @@ def seed_demo_data(db: Session, days: int = 60) -> dict[str, int]:
             arrival = departure + timedelta(minutes=duration)
             base = ROUTE_ESTIMATES.get(pair) or ROUTE_ESTIMATES[(pair[1], pair[0])]
             fare = round_fare(base[2] * category_factor[bus.bus_type])
-            operator = operators[bus_index % len(operators)]
+            operator = demo_operators[bus.operator_id]
             trip = Trip(route_id=route.id, bus_id=bus.id, bus_name=operator.name, travel_date=service_date,
                         departure_at=departure, arrival_at=arrival, fare_inr=fare, bus_type=bus.bus_type, active=True)
             db.add(trip)
