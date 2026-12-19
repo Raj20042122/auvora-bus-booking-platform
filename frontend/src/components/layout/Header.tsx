@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleUserRound, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleUserRound, LogOut, Menu, Ticket, UserRound, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Brand } from './Brand';
 import { useAuth } from '../../contexts/AuthContext';
@@ -51,11 +51,17 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
           <button type="button" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)} className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}>
             <CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span className="profile-trigger-name">{firstName || 'My profile'}</span><ChevronDown size={17} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
           </button>
-          {profileOpen && <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 text-ink shadow-pop" role="menu">
-            <div className="border-b border-line px-4 py-3"><p className="truncate text-sm font-semibold text-navy">{account.full_name}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
-            <Link role="menuitem" onClick={close} to="/account" className="block px-4 py-2.5 text-sm hover:bg-canvas">My profile</Link>
-            <Link role="menuitem" onClick={close} to="/bookings" className="block px-4 py-2.5 text-sm hover:bg-canvas">My Bookings</Link>
-            <button role="menuitem" type="button" onClick={() => void signOut()} className="w-full border-t border-line px-4 py-2.5 text-left text-sm text-muted hover:bg-canvas hover:text-danger">Sign out</button>
+          {profileOpen && <div className="profile-menu" role="menu">
+            <div className="profile-menu-heading">
+              <svg className="profile-menu-landscape" viewBox="0 0 180 80" aria-hidden="true"><path d="m0 58 35-24 19 12 34-34 30 31 20-13 42 28v22H0z" fill="currentColor" /><path d="M180 62q-53-4-74 7t35 11" fill="none" stroke="currentColor" strokeWidth="3" /></svg>
+              <span className="profile-menu-avatar"><UserRound size={25} strokeWidth={1.8} /></span>
+              <div className="profile-menu-identity"><p>{firstName || account.full_name}</p><span>{account.email}</span></div>
+            </div>
+            <div className="profile-menu-items">
+              <NavLink role="menuitem" onClick={close} to="/account" className="profile-menu-item"><UserRound size={21} /><span>My profile</span><ChevronRight size={17} /></NavLink>
+              <NavLink role="menuitem" onClick={close} to="/bookings" className="profile-menu-item"><Ticket size={21} /><span>My Bookings</span><ChevronRight size={17} /></NavLink>
+              <button role="menuitem" type="button" onClick={() => void signOut()} className="profile-menu-item profile-menu-signout"><LogOut size={21} /><span>Sign out</span></button>
+            </div>
           </div>}
         </div> : <Link to="/sign-in" className={`inline-flex items-center gap-2 rounded-xl bg-terracotta font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-px hover:bg-terracotta-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-terracotta/30 ${overHero ? 'min-h-[52px] px-4 text-base' : 'min-h-11 px-4 text-sm'}`}><CircleUserRound size={overHero ? 20 : 18} strokeWidth={1.9} />Log in</Link>)}
       </div>
