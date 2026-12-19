@@ -48,10 +48,11 @@ function canCancel(booking: Pick<AccountBookingDto, 'status' | 'travel_date' | '
   return !Number.isNaN(departure.getTime()) && departure > new Date();
 }
 
-function AccountBookingCard({ booking, onCancel, onPrint }: {
+function AccountBookingCard({ booking, onCancel, onDownload, downloading }: {
   booking: AccountBookingDto;
   onCancel: (booking: AccountBookingDto) => void;
-  onPrint: (pnr: string) => void;
+  onDownload: (pnr: string) => void;
+  downloading: boolean;
 }) {
   const passengers = booking.passengers ?? [];
   const confirmed = booking.status.toUpperCase() === 'CONFIRMED';
@@ -96,7 +97,7 @@ function AccountBookingCard({ booking, onCancel, onPrint }: {
       {passengers.length > 0 && <details className="my-booking-passengers"><summary><UsersRound size={17} /> Passenger details <span>{passengers.length}</span><ChevronDown className="my-booking-expand" size={17} /></summary><div className="my-booking-passenger-list">{passengers.map((person, index) => <div key={`${person.seat_id ?? index}-${person.name}`}><strong>{person.name}</strong><span>Seat {person.seat_number || booking.seat_numbers[index] || '—'}{person.age != null ? ` · ${person.age} years` : ''}{person.gender ? ` · ${person.gender}` : ''}</span><span>{person.email} · {person.phone}</span></div>)}</div></details>}
       <div className="my-booking-actions">
         <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-ticket-link"><TicketCheck size={15} /> View e-ticket</Link>
-        <button type="button" onClick={() => onPrint(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> Print / save PDF</button>
+        <button type="button" disabled={downloading} onClick={() => onDownload(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> {downloading ? 'Preparing PDF…' : 'Download PDF ticket'}</button>
         {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-cancel-action"><CircleX size={15} /> Cancel booking</button>}
       </div>
     </div>
@@ -111,6 +112,7 @@ export function BookingsPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
   const [historyNotice, setHistoryNotice] = useState('');
+  const [downloadPnr, setDownloadPnr] = useState<string>();
   const [visibleCount, setVisibleCount] = useState(8);
   const [claimPnr, setClaimPnr] = useState('');
   const [claimContact, setClaimContact] = useState('');
@@ -171,6 +173,17 @@ export function BookingsPage() {
     navigate(`/confirmation/${encodeURIComponent(pnr)}${print ? '?print=1' : ''}`);
   }
 
+  async function downloadBooking(pnr: string) {
+    setDownloadPnr(pnr); setHistoryError('');
+    try {
+      const summary = await bookingsApi.summary(pnr);
+      const { downloadTicket } = await import('../utils/downloadTicket');
+      await downloadTicket(summary);
+    } catch (cause) {
+      setHistoryError(apiErrorMessage(cause, 'The PDF ticket could not be downloaded.'));
+    } finally { setDownloadPnr(undefined); }
+  }
+
   async function confirmCancellation() {
     if (!cancelTarget) return;
     setCancelBusy(true); setHistoryError(''); setLookupError(''); setHistoryNotice(''); setLookupNotice('');
@@ -212,7 +225,7 @@ export function BookingsPage() {
         {historyError && <Alert tone="error" className="mb-4">{historyError}</Alert>}
         {historyNotice && <Alert tone="success" className="mb-4">{historyNotice}</Alert>}
         <div className="booking-filter-tabs" role="tablist" aria-label="Filter bookings">{filters.map((item) => <button key={item.id} type="button" role="tab" aria-selected={filter === item.id} onClick={() => { setFilter(item.id); setVisibleCount(8); }} className={filter === item.id ? 'booking-filter-active' : ''}>{item.label}<span>{counts[item.id].length}</span></button>)}</div>
-        {historyLoading ? <div className="booking-state-card"><Loading label="Loading your bookings…" /></div> : currentBookings.length ? <div className="my-bookings-list">{visibleBookings.map((booking) => <AccountBookingCard key={booking.pnr} booking={booking} onCancel={(item) => setCancelTarget({ kind: 'account', booking: item })} onPrint={(pnr) => openTicket(pnr, undefined, true)} />)}{currentBookings.length > visibleCount && <button type="button" className="show-more-bookings" onClick={() => setVisibleCount((count) => count + 8)}>Show more bookings <ArrowRight size={15} /></button>}</div> : <div className="booking-state-card"><span className="booking-state-icon"><TicketCheck size={22} /></span><h3>{filter === 'all' ? 'No bookings yet' : `No ${filter} bookings`}</h3><p>{filter === 'all' ? 'When you book a bus, its ticket and trip details will appear here.' : `Your ${filter} journeys will appear here when available.`}</p><Link to="/" className="my-bookings-new-trip"><span>Find a bus</span><ArrowRight size={16} /></Link></div>}
+        {historyLoading ? <div className="booking-state-card"><Loading label="Loading your bookings…" /></div> : currentBookings.length ? <div className="my-bookings-list">{visibleBookings.map((booking) => <AccountBookingCard key={booking.pnr} booking={booking} onCancel={(item) => setCancelTarget({ kind: 'account', booking: item })} onDownload={(pnr) => void downloadBooking(pnr)} downloading={downloadPnr === booking.pnr} />)}{currentBookings.length > visibleCount && <button type="button" className="show-more-bookings" onClick={() => setVisibleCount((count) => count + 8)}>Show more bookings <ArrowRight size={15} /></button>}</div> : <div className="booking-state-card"><span className="booking-state-icon"><TicketCheck size={22} /></span><h3>{filter === 'all' ? 'No bookings yet' : `No ${filter} bookings`}</h3><p>{filter === 'all' ? 'When you book a bus, its ticket and trip details will appear here.' : `Your ${filter} journeys will appear here when available.`}</p><Link to="/" className="my-bookings-new-trip"><span>Find a bus</span><ArrowRight size={16} /></Link></div>}
       </section>
       <details className="booking-tools"><summary>Link a guest booking to your account</summary><div className="booking-tools-content"><section className="claim-booking-panel"><div><p className="page-eyebrow">Guest reservation</p><h2>Link a booking to your account</h2><p>Use the PNR and the email or phone number provided when booking. The booking service verifies those details before linking.</p></div><form className="claim-booking-form" onSubmit={claimBooking}><div><label className="field-label" htmlFor="claim-pnr">Booking reference (PNR)</label><input id="claim-pnr" required minLength={4} maxLength={30} autoComplete="off" className="field-control uppercase" placeholder="e.g. BUS-AB12CD34EF" value={claimPnr} onChange={(event) => setClaimPnr(event.target.value.toUpperCase())} /></div><div><label className="field-label" htmlFor="claim-contact">Booking email or phone</label><input id="claim-contact" required minLength={5} maxLength={150} autoComplete="email" className="field-control" placeholder="Email address or phone" value={claimContact} onChange={(event) => setClaimContact(event.target.value)} /></div><Button disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link booking'}</Button></form></section></div></details>
     </> : <section className="guest-welcome-panel"><div className="guest-welcome-copy"><span className="booking-state-icon"><CircleHelp size={22} /></span><h2>Looking for a reservation?</h2><p>Enter the PNR and the email address or phone number used when booking. We’ll verify those details before showing ticket information.</p><Link to="/sign-in" className="guest-signin-link">Sign in to see account bookings <ArrowRight size={15} /></Link></div></section>}
