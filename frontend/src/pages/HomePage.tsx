@@ -12,7 +12,19 @@ import { tripsApi } from '../services/trips';
 import type { RouteDto } from '../types/api';
 import { localDate } from '../utils/dates';
 
-const routePriority = ['Delhi-Chandigarh', 'Delhi-Jaipur', 'Delhi-Amritsar', 'Chandigarh-Amritsar'];
+const routePriority = ['Delhi-Jaipur', 'Delhi-Agra', 'Delhi-Chandigarh', 'Delhi-Amritsar'];
+const journeyArtwork: Record<string, string> = {
+  Jaipur: '/images/journey-jaipur.webp',
+  Agra: '/images/journey-agra.webp',
+  Chandigarh: '/images/journey-chandigarh.webp',
+  Amritsar: '/images/journey-amritsar.webp',
+};
+const journeyDescriptions: Record<string, string> = {
+  Jaipur: 'Capital to the Pink City',
+  Agra: 'Capital to the City of Taj',
+  Chandigarh: 'Capital to the City Beautiful',
+  Amritsar: 'Capital to the Spiritual City',
+};
 const destinationPhotos: Record<string, string> = {
   Manali: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=85',
   Jaipur: 'https://images.unsplash.com/photo-1578999935853-4ec5fa6c1f60?auto=format&fit=crop&w=1200&q=85',
@@ -85,9 +97,13 @@ export function HomePage() {
       <section className="popular-journeys" aria-labelledby="routes-title">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-blue">A good place to start</p><h2 id="routes-title" className="text-3xl font-bold tracking-tight text-ink">Popular journeys</h2><p className="mt-2 text-sm text-muted">Explore routes available in our current schedule.</p></div><Link to="/search" className="inline-flex items-center gap-2 text-sm font-semibold text-blue hover:text-blue-700">See all trips <ArrowRight size={16} /></Link></div>
         {loading ? <Loading label="Finding popular routes…" /> : error ? null : featured.length ? <div className="journey-grid">{featured.map((route) => <button key={route.id} type="button" onClick={() => navigate(`/search?route_id=${route.id}`)} className="journey-card">
-          <JourneyIllustration origin={route.origin} destination={route.destination} />
-          <span className="journey-card-title">{route.origin} <em>to</em> {route.destination}</span>
-          <span className="journey-card-meta"><MapPin size={17} /> {route.distance_km ? `${route.distance_km} km` : 'Scheduled route'}<span className="journey-card-arrow"><ArrowRight size={18} /></span></span>
+          <span className="journey-card-art">{journeyArtwork[route.destination] ? <img src={journeyArtwork[route.destination]} alt="" loading="lazy" /> : <JourneyIllustration origin={route.origin} destination={route.destination} />}</span>
+          <span className="journey-card-body">
+            <span className="journey-card-title">{route.origin} <span aria-hidden="true">→</span> {route.destination}</span>
+            <span className="journey-card-meta"><MapPin size={17} /> {route.origin} – {route.destination} Route</span>
+            <span className="journey-card-description">{route.origin === 'Delhi' ? journeyDescriptions[route.destination] || `Explore ${route.destination}` : `${route.distance_km ? `${route.distance_km} km · ` : ''}Explore ${route.destination}`}</span>
+            <span className="journey-card-arrow" aria-hidden="true"><ArrowRight size={20} /></span>
+          </span>
         </button>)}</div> : <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">Route schedules are being updated. Use trip search to check again soon.</p>}
       </section>
 
