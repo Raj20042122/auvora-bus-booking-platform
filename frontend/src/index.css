@@ -26,7 +26,7 @@ html { min-width: 320px; scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: #E9D9EF; }
 /* The shared surface continues through the navigation and page content. */
 .site-surface { position:relative; isolation:isolate; --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); background:var(--site-background) fixed; }
-.site-surface:not(.home-surface)::before { position:absolute; z-index:-1; top:70px; right:clamp(.5rem,3vw,3rem); width:clamp(18rem,36vw,36rem); aspect-ratio:640 / 220; background:url('/images/plum-coach-landscape.svg') center / contain no-repeat; pointer-events:none; content:''; }
+.site-surface:not(.home-surface)::before { position:absolute; z-index:-1; top:70px; right:clamp(.5rem,3vw,3rem); width:clamp(18rem,36vw,36rem); aspect-ratio:1671 / 600; background:url('/images/plum-coach-landscape.webp') center / cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 24%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 72%,transparent); mask-composite:intersect; pointer-events:none; content:''; }
 .site-surface > header { border:0; background:var(--site-background) fixed; box-shadow:none; }
 .site-surface > main { background:transparent; }
 .bookings-surface .my-booking-card,.bookings-surface .my-bookings-section,.bookings-surface .guest-lookup-panel,.bookings-surface .guest-welcome-panel,.bookings-surface .booking-tools,.bookings-surface .booking-overview-item,.bookings-surface .claim-booking-panel { background-color:#fff; }
@@ -195,9 +195,14 @@ input, select, button { accent-color: var(--terracotta); }
 .notice-panel { display: flex; gap: 1rem; margin-top: 1rem; border: 1px solid #E8D3BD; border-radius: 1rem; background: #F7EBDD; padding: 1.25rem 1.4rem; color: var(--terracotta); }
 .notice-panel svg { flex: none; }
 .notice-panel h2 { margin: 0 0 .4rem; color: var(--navy); font-size: .9rem; font-weight: 750; }
-.support-hero { min-height: 18rem; }
+.site-surface:has(.support-hero)::before { display:none; }
+.support-hero { min-height:15rem; isolation:isolate; padding:clamp(1.4rem,3vw,2.75rem); }
+.support-hero::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:48%; background:url('/images/plum-coach-landscape.webp') center / cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 27%),linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent); mask-composite:intersect; content:''; }
+.support-hero > div { position:relative; max-width:58%; }
+.support-hero h1 { font-size:clamp(2.1rem,3.5vw,3.4rem); }
+.support-hero .support-hero-mark { display:none; }
 .support-hero-mark { display: grid; width: 6.5rem; height: 6.5rem; flex: none; place-items: center; border: 1px solid rgba(255,245,234,.17); border-radius: 50%; background: rgba(255,245,234,.06); color: var(--peach); }
-.support-grid { display: grid; grid-template-columns: .84fr 1.16fr; gap: 1rem; margin-top: 1rem; }
+.support-grid { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); align-items:stretch; gap:1rem; margin-top:1rem; }
 .support-booking-card, .support-faq { border: 1px solid var(--beige); border-radius: 1.1rem; background: rgba(255,255,255,.84); padding: clamp(1.35rem,3vw,2rem); box-shadow: 0 8px 28px rgba(50,19,38,.055); }
 .support-booking-card .support-icon { margin-bottom: 1.2rem; }
 .support-booking-card h2, .support-faq h2 { margin: .45rem 0 0; color: var(--navy); font-family: Georgia, 'Times New Roman', serif; font-size: 1.55rem; letter-spacing: -.02em; }
@@ -385,6 +390,9 @@ input, select, button { accent-color: var(--terracotta); }
   .about-feature { min-height: auto; }
   .support-hero-mark { width: 3.5rem; height: 3.5rem; align-self: flex-start; }
   .support-grid { grid-template-columns: 1fr; }
+  .support-hero { min-height:0; padding:1.25rem; }
+  .support-hero > div { max-width:100%; }
+  .support-hero::before { display:none; }
   .auth-page, .auth-page-register { min-height: auto; align-items: flex-start; overflow-x: clip; padding: 1.25rem .75rem 2rem; }
   .auth-layout, .auth-page-register .auth-layout { box-sizing: border-box; flex: 0 1 auto; width: calc(100vw - 2rem); max-width: 30rem; min-width: 0; grid-template-columns: minmax(0,1fr); gap: .85rem; }
   .auth-story, .auth-page-register .auth-story { min-height: 11.5rem; justify-content: flex-end; border-radius: 1rem; padding: 1.25rem; }
