@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Clipboard, Printer } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
@@ -11,6 +11,7 @@ import type { BookingSummary } from '../types/api';
 
 export function BookingConfirmationPage() {
   const { pnr = '' } = useParams();
+  const location = useLocation();
   const [summary, setSummary] = useState<BookingSummary>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -24,6 +25,12 @@ export function BookingConfirmationPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [pnr]);
+
+  useEffect(() => {
+    if (!summary || new URLSearchParams(location.search).get('print') !== '1') return;
+    const timer = window.setTimeout(() => window.print(), 250);
+    return () => window.clearTimeout(timer);
+  }, [location.search, summary]);
 
   async function copyReference() {
     if (!summary) return;

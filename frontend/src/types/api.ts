@@ -27,6 +27,6 @@ export interface BookingSummary {
 export interface PassengerAccountDto { id: number; full_name: string; email: string; phone: string | null; created_at: string }
 export interface SavedPassengerDto { id: number; name: string; age: number; gender: string; label: 'Self' | 'Family' | 'Other' }
 export interface AccountBookingDto extends BookingDto {
-  bus_name: string; bus_type: string; origin: string; destination: string; travel_date: string;
+  bus_name: string; operator_name?: string | null; bus_type: string; origin: string; destination: string; travel_date: string;
   departure_at: string | null; arrival_at: string | null;
 }

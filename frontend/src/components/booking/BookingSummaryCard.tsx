@@ -2,6 +2,12 @@ import { Armchair, CalendarDays, Mail, MapPin, Phone, TicketCheck } from 'lucide
 import type { BookingSummary, PassengerDto } from '../../types/api';
 import { formatDate } from '../../utils/dates';
 
+function timeLabel(value?: string | null) {
+  if (!value) return 'Time unavailable';
+  const parsed = new Date(value.replace(' ', 'T'));
+  return Number.isNaN(parsed.getTime()) ? 'Time unavailable' : parsed.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+}
+
 export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
   const { booking, trip, route } = summary;
   const status = booking.status.toUpperCase();
@@ -16,7 +22,7 @@ export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
       <div className="space-y-4 border-b border-line p-5 sm:p-6 md:border-b-0 md:border-r">
         <h3 className="ticket-section-title text-xs font-bold uppercase tracking-[.12em]">Journey</h3>
         {route && <div className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 text-blue" /><div><p className="font-semibold text-navy">{route.origin} → {route.destination}</p><p className="mt-1 text-xs text-muted">{route.name}</p></div></div>}
-        {trip && <div className="flex items-start gap-3"><CalendarDays size={17} className="mt-0.5 text-blue" /><div><p className="font-medium text-navy">{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p><p className="mt-1 text-xs text-muted">{trip.bus_name}</p></div></div>}
+        {trip && <div className="flex items-start gap-3"><CalendarDays size={17} className="mt-0.5 text-blue" /><div><p className="font-medium text-navy">{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p><p className="mt-1 text-xs text-muted">{trip.operator_name || trip.bus_name} · {trip.bus_name}{trip.bus_type ? ` · ${trip.bus_type}` : ''}</p><p className="mt-1 text-xs text-muted">Departure {timeLabel(trip.departure_at)} · Arrival {timeLabel(trip.arrival_at)}</p></div></div>}
         <div className="flex items-start gap-3"><Armchair size={17} className="mt-0.5 text-blue" /><div><p className="font-medium text-navy">Seat{(summary.seats?.length ?? 0) === 1 ? '' : 's'} {(summary.seats?.length ? summary.seats.map((seat) => seat.seat_number).join(', ') : summary.seat?.seat_number) || 'Details unavailable'}</p><p className="mt-1 text-xs text-muted">{summary.boardingStop?.name || 'Boarding stop unavailable'} → {summary.dropStop?.name || 'Drop-off stop unavailable'}</p><p className="mt-2 text-sm font-semibold text-navy">{booking.total_fare_inr != null ? `Total ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(booking.total_fare_inr)}` : 'Fare was not recorded for this legacy reservation'}</p></div></div>
       </div>
       <div className="space-y-4 p-5 sm:p-6">

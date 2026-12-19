@@ -28,7 +28,9 @@ from app.auth import (
 from app.database import get_db
 from app.models import (
     Booking,
+    Bus,
     OAuthAttempt,
+    Operator,
     PassengerAccount,
     PassengerIdentity,
     PassengerSession,
@@ -300,6 +302,7 @@ def account_booking_response(db: Session, booking: Booking, trip: Trip, route: R
     rows = db.scalars(select(Booking).where(Booking.pnr == booking.pnr).order_by(Booking.id)).all()
     seat_ids = [row.seat_id for row in rows]
     seat_names = dict(db.execute(select(Seat.id, Seat.seat_number).where(Seat.id.in_(seat_ids))).all())
+    operator_name = db.scalar(select(Operator.name).join(Bus, Bus.operator_id == Operator.id).where(Bus.id == trip.bus_id)) if trip.bus_id else None
     return {
         "id": booking.id, "pnr": booking.pnr, "trip_id": booking.trip_id,
         "seat_id": booking.seat_id, "seat_ids": seat_ids,
@@ -312,7 +315,7 @@ def account_booking_response(db: Session, booking: Booking, trip: Trip, route: R
                         "gender": row.passenger_gender, "email": row.passenger_email,
                         "phone": row.passenger_phone} for row in rows],
         "total_fare_inr": trip.fare_inr * len(seat_ids) if trip.fare_inr > 0 else None,
-        "bus_name": trip.bus_name, "bus_type": trip.bus_type, "origin": route.origin,
+        "bus_name": trip.bus_name, "operator_name": operator_name, "bus_type": trip.bus_type, "origin": route.origin,
         "destination": route.destination, "travel_date": trip.travel_date,
         "departure_at": trip.departure_at, "arrival_at": trip.arrival_at,
     }
