@@ -78,21 +78,30 @@ input, select, button { accent-color: var(--terracotta); }
 .auth-hint { margin: .4rem 0 0; color: var(--muted); font-size: .73rem; }
 
 /* Homepage editorial layout */
-.home-hero { position: relative; overflow: hidden; isolation: isolate; background: var(--navy); color: var(--cream); }
-.home-hero::before { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(90deg, rgba(50,19,38,.96) 0%, rgba(50,19,38,.82) 30%, rgba(50,19,38,.34) 46%, rgba(50,19,38,.05) 62%, rgba(50,19,38,0) 100%), linear-gradient(0deg, rgba(50,19,38,.85) 0%, transparent 24%), linear-gradient(180deg, rgba(50,19,38,.52) 0%, rgba(50,19,38,.08) 22%, transparent 38%), url("/images/auvora-sunset-coach-final.png"); background-position: center, center, center, center 49%; background-size: cover; background-repeat: no-repeat; content: ""; }
-.home-hero-accent { color: var(--peach); }
-.home-hero-title { font-family: Georgia, "Times New Roman", serif; text-shadow: 0 2px 20px rgba(50,19,38,.18); }
-.home-search-wrap { position: relative; z-index: 2; margin-top: -5rem; padding-bottom: 3.5rem; background: var(--navy); }
-.home-search-card { position: relative; z-index: 2; padding: 3rem; border: 1px solid rgba(232,212,194,.9); border-radius: 1rem; background: var(--cream); box-shadow: 0 22px 58px rgba(50,19,38,.13); }
-.home-search-card > div:first-child { margin-bottom: 1.5rem; }
-.home-search-card > div:first-child > div > p { margin-bottom: .75rem; font-size: 1.15rem; }
-.home-search-card h2 { font-size: 1.9rem; line-height: 1.2; }
-.home-search-card > div:first-child > a { font-size: 1.2rem; }
-.home-search-card form label { margin-bottom: 1rem; color: #82777A; font-size: .95rem; }
-.home-search-card .field-control { min-height: 60px; padding: .75rem .9rem; font-size: 1.2rem; }
-.home-search-card form button[aria-label="Swap origin and destination"] { width: 60px; height: 60px; }
-.home-search-card form button[type="submit"] { min-height: 60px; padding-right: 1.5rem; padding-left: 1.5rem; font-size: 1.15rem; }
-section.home-search-card { padding: 1.75rem 3rem 2.5rem; }
+.home-hero { position: relative; isolation: isolate; width: min(calc(100% - 1rem), 100rem); min-height: 38rem; margin: .5rem auto 0; overflow: hidden; border: 1px solid rgba(232,211,189,.32); border-radius: 1.2rem; background: var(--navy); color: var(--cream); }
+.home-hero::before { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(180deg, rgba(36,16,28,.67) 0%, rgba(36,16,28,.22) 34%, rgba(36,16,28,.12) 58%, rgba(36,16,28,.77) 100%), linear-gradient(90deg, rgba(36,16,28,.2), rgba(36,16,28,.02) 50%, rgba(36,16,28,.12)), url("/images/auvora-centered-hero.png"); background-position: center, center, center 10%; background-size: cover; background-repeat: no-repeat; content: ""; }
+.home-hero-content { display: flex; min-height: inherit; flex-direction: column; align-items: center; justify-content: center; margin-inline: auto; padding: 8.5rem 1.25rem 10.5rem; text-align: center; }
+.home-hero-eyebrow { margin: 0 0 .9rem; color: #F3B49B; font-size: .7rem; font-weight: 800; letter-spacing: .32em; line-height: 1.4; text-transform: uppercase; }
+.home-hero-title { max-width: 100%; margin: 0; color: var(--cream); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.55rem, 6.3vw, 5.35rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; text-shadow: 0 2px 22px rgba(36,16,28,.32); }
+.home-hero-accent { color: inherit; }
+.home-hero-loading { min-height: 3.5rem; margin: 0; font-size: 1.2rem; }
+.home-hero-subtitle { max-width: 38rem; margin: 1rem 0 0; color: rgba(255,245,234,.93); font-size: clamp(.95rem, 1.8vw, 1.2rem); line-height: 1.55; text-shadow: 0 1px 10px rgba(36,16,28,.35); }
+.home-search-wrap { position: relative; z-index: 2; width: min(100%, 100rem); margin: -6.25rem auto 0; padding: 0 0 2.75rem; background: transparent; }
+.home-search-card { position: relative; z-index: 2; padding: 1.35rem clamp(1.1rem, 3vw, 2rem) 1.65rem; border: 1px solid rgba(232,211,189,.96); border-radius: 1.1rem; background: var(--cream); box-shadow: 0 18px 48px rgba(36,16,28,.2); }
+.home-search-card > div:first-child { margin-bottom: 1rem; }
+.home-search-card h2 { font-size: 1.35rem; line-height: 1.2; }
+.home-search-card > div:first-child > a { color: #B94F37; font-size: .92rem; }
+.home-search-card form { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+.home-search-card form label { margin-bottom: .4rem; color: #665961; font-size: .72rem; }
+.home-search-card .field-control { min-height: 46px; padding: .55rem .75rem; font-size: .9rem; }
+.home-search-card form button[aria-label="Swap origin and destination"] { width: 2.6rem; height: 2.6rem; margin-top: 0; }
+.home-search-card form button[type="submit"] { min-height: 46px; padding-right: 1rem; padding-left: 1rem; font-size: .9rem; }
+.home-search-card form > div:last-of-type { align-items: stretch; }
+@media (min-width: 900px) {
+  .home-hero { min-height: 40rem; }
+  .home-hero-content { padding-top: 7rem; padding-bottom: 13.5rem; }
+  .home-search-card form { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) minmax(0,.88fr) auto; align-items: end; gap: .75rem; }
+}
 .destination-image { position: relative; isolation: isolate; overflow: hidden; background-color: #D7C4AA; }
 .destination-image::after { position: absolute; z-index: 0; inset: 0; background: linear-gradient(180deg, rgba(50,19,38,0) 35%, rgba(50,19,38,.78) 100%); content: ""; }
 .destination-image img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
@@ -257,26 +266,24 @@ section.home-search-card { padding: 1.75rem 3rem 2.5rem; }
   .auth-heading h1 { font-size: 1.7rem; }
 }
 @media (max-width: 1023px) {
-  .home-hero::before { background-position: center, center, center, 74% center; }
+  .home-hero { min-height: 35rem; }
+  .home-hero-content { padding-top: 8rem; padding-bottom: 9rem; }
 }
 @media (max-width: 640px) {
-  .home-hero::before { background-position: center, center, center, right bottom; background-size: cover, cover, cover, auto 21rem; }
-  .home-hero-title { font-size: clamp(2.4rem, 10vw, 4rem); }
-  .home-hero .flex.flex-wrap { width: 100%; min-width: 0; max-width: 100%; }
-  .home-search-wrap { padding-bottom: 2.5rem; }
-  .home-search-card { padding: 1.25rem; }
-  .home-search-wrap > div { width: 100%; min-width: 0; max-width: 100%; }
-  .home-search-card { width: calc(100vw - 2.5rem) !important; min-width: 0; max-width: calc(100vw - 2.5rem); }
+  .home-hero { width: calc(100% - .75rem); min-height: 34rem; margin-top: .375rem; border-radius: .9rem; }
+  .home-hero::before { background-position: center, center, center 58%; }
+  .home-hero-content { padding: 7.25rem 1rem 7.5rem; }
+  .home-hero-eyebrow { font-size: .6rem; letter-spacing: .24em; }
+  .home-hero-title { font-size: clamp(2.25rem, 10vw, 3.6rem); }
+  .home-hero-subtitle { max-width: 21rem; font-size: .9rem; }
+  .home-search-wrap { width: calc(100% - .75rem); margin-top: -4rem; padding-bottom: 2rem; }
+  .home-search-card { width: 100% !important; min-width: 0; max-width: 100%; padding: 1.1rem; border-radius: .9rem; }
+  .home-search-wrap > div { width: 100%; min-width: 0; max-width: 100%; padding-right: .65rem; padding-left: .65rem; }
   .home-search-card form, .home-search-card form > * { width: 100%; min-width: 0; max-width: 100%; }
-  .home-search-card > div:first-child { margin-bottom: 1.5rem; }
-  .home-search-card > div:first-child > div > p { margin-bottom: .25rem; font-size: .85rem; }
-  .home-search-card h2 { font-size: 1.5rem; }
-  .home-search-card > div:first-child > a { font-size: .85rem; }
-  .home-search-card form label { margin-bottom: .55rem; font-size: .8rem; }
-  section.home-search-card { padding: 1.25rem; }
-  .home-search-card .field-control { min-height: 58px; font-size: 1rem; }
-  .home-search-card form button[aria-label="Swap origin and destination"] { width: 58px; height: 58px; }
-  .home-search-card form button[type="submit"] { min-height: 58px; padding-right: 1rem; padding-left: 1rem; font-size: 1rem; }
+  .home-search-card > div:first-child { align-items: center; margin-bottom: .85rem; }
+  .home-search-card h2 { font-size: 1.15rem; }
+  .home-search-card > div:first-child > a { font-size: .78rem; }
+  .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: start; }
 }
 @media print { header, footer, .print-hidden, button, a { display: none !important; } body { background: #fff; } .printable { max-width: 100%; padding: 0; } .printable * { box-shadow: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

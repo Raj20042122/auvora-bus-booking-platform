@@ -1,4 +1,4 @@
-import { ArrowRight, Armchair, BusFront, CircleCheck, Clock3, MapPin, ShieldCheck, TicketCheck } from 'lucide-react';
+import { ArrowRight, Armchair, BusFront, Clock3, MapPin, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
@@ -62,15 +62,10 @@ export function HomePage() {
   return <>
     <section className="home-hero relative isolate overflow-hidden text-white">
       <Header overHero />
-      <div className="mx-auto grid w-full min-w-0 grid-cols-1 min-h-[430px] max-w-[1530px] content-center gap-10 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:pb-[8.6rem] lg:pt-32">
-        <div className="w-full min-w-0 max-w-2xl self-center">
-          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.25rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
-          <p className="mt-6 w-full min-w-0 max-w-2xl text-xl leading-7 text-white/90 sm:text-2xl lg:max-w-[700px] lg:text-[20px] lg:leading-[1.4]">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg lg:mt-8 lg:gap-x-12 lg:text-[20px]">
-            <span className="inline-flex items-center gap-3"><CircleCheck size={28} className="text-terracotta" /> Clear trip details</span>
-            <span className="inline-flex items-center gap-3"><TicketCheck size={28} className="text-terracotta" /> Manage bookings online</span>
-          </div>
-        </div>
+      <div className="home-hero-content">
+        <p className="home-hero-eyebrow">Travel by Auvora</p>
+        {authLoading ? <p className="home-hero-loading" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title">{account ? <>Welcome, <span className="home-hero-accent">{displayName}.</span></> : <>Your journey, <span className="home-hero-accent">your way.</span></>}</h1>}
+        <p className="home-hero-subtitle">Thoughtfully chosen routes and an easier way<br className="hidden sm:block" /> to get where life is taking you.</p>
       </div>
     </section>
 
@@ -78,7 +73,7 @@ export function HomePage() {
       <div className="mx-auto max-w-[1540px] px-5 sm:px-8 lg:px-8 2xl:px-8">
         <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="mb-1 text-xs font-bold uppercase tracking-[.16em] text-blue">Plan your trip</p><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
+            <div><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
             <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">Manage a booking <ArrowRight size={16} /></Link>
           </div>
           {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
