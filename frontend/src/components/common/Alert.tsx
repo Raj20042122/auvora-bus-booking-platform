@@ -9,8 +9,8 @@ type AlertProps = {
 
 const toneStyles = {
   error: 'border-danger/20 bg-danger/10 text-danger',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  info: 'border-blue-200 bg-blue-50 text-blue-900',
+  success: 'border-success/20 bg-success/10 text-success',
+  info: 'border-slate-blue/20 bg-slate-blue/5 text-navy',
 };
 const icons = { error: AlertCircle, success: CheckCircle2, info: Info };
 
