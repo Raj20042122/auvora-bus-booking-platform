@@ -48,7 +48,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
       </nav>
       <div className={`hidden items-center gap-2 ${overHero ? 'lg:flex' : 'md:flex'}`}>
         {!loading && (account ? <div className="relative" ref={profileRef}>
-          <button type="button" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)} className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}>
+          <button type="button" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)} className={`profile-trigger ${overHero ? 'profile-trigger-hero' : ''}`}>
             <CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span className="profile-trigger-name">{firstName || 'My profile'}</span><ChevronDown size={17} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
           </button>
           {profileOpen && <div className="profile-menu" role="menu">
@@ -63,7 +63,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
               <button role="menuitem" type="button" onClick={() => void signOut()} className="profile-menu-item profile-menu-signout"><LogOut size={21} /><span>Sign out</span></button>
             </div>
           </div>}
-        </div> : <Link to="/sign-in" className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}><CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} />Log in</Link>)}
+        </div> : <Link to="/sign-in" className={`profile-trigger ${overHero ? 'profile-trigger-hero' : ''}`}><CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span>Log in</span></Link>)}
       </div>
       <button type="button" className={`grid size-10 shrink-0 place-items-center rounded-md border border-white/20 text-white transition hover:bg-white/10 ${overHero ? 'absolute right-4 top-4 lg:hidden' : 'md:hidden'}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={21} /> : <Menu size={21} />}</button>
     </div>
