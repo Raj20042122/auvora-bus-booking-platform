@@ -5,7 +5,7 @@ import { Brand } from './Brand';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
-const navClass = ({ isActive }: { isActive: boolean }) => `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-white/10 font-semibold text-terracotta' : 'text-white/80 hover:bg-white/5 hover:text-white'}`;
+const navClass = ({ isActive }: { isActive: boolean }) => `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-white/10 font-semibold text-peach' : 'text-white/80 hover:bg-white/5 hover:text-white'}`;
 
 export function Header() {
   const { account, loading, logout } = useAuth();
@@ -20,7 +20,7 @@ export function Header() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  return <header className="sticky top-0 z-40 border-b border-slate-blue bg-navy text-white shadow-[0_4px_18px_rgba(13,29,45,.12)]">
+  return <header className="sticky top-0 z-40 border-b border-slate-blue bg-navy text-white shadow-[0_4px_18px_rgba(41,19,35,.12)]">
     <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
       <Brand onClick={close} dark />
       <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
