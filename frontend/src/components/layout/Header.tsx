@@ -21,7 +21,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
   }, [open]);
 
   return <header className={overHero ? 'absolute inset-x-0 top-0 z-40 border-0 bg-transparent text-white' : 'sticky top-0 z-40 border-b border-slate-blue bg-navy text-white shadow-[0_4px_18px_rgba(41,19,35,.12)]'}>
-      <div className={overHero ? 'mx-auto flex h-[72px] max-w-[1580px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[104px] lg:px-6' : 'mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8'}>
+      <div className={overHero ? 'mx-auto flex h-[72px] max-w-none items-center justify-between gap-4 px-4 sm:px-6 lg:h-[104px] lg:px-12' : 'mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8'}>
       <Brand onClick={close} dark large={overHero} />
       <nav className={`hidden items-center md:flex ${overHero ? 'gap-3 lg:gap-4' : 'gap-1'}`} aria-label="Main navigation">
         <NavLink to="/" end className={({ isActive }) => navClass(isActive, overHero)}>Home</NavLink>

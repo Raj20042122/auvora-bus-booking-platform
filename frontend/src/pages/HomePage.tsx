@@ -70,7 +70,7 @@ export function HomePage() {
     </section>
 
     <div className="home-search-wrap">
-      <div className="mx-auto max-w-[1540px] px-5 sm:px-8 lg:px-8 2xl:px-8">
+      <div className="mx-auto w-full max-w-none px-5 sm:px-8 lg:px-10 2xl:px-10">
         <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
