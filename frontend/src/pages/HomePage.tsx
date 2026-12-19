@@ -1,4 +1,4 @@
-import { ArrowRight, Armchair, Clock3, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Armchair, BusFront, Clock3, MapPin, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
@@ -69,7 +69,7 @@ export function HomePage() {
       <div className="mx-auto w-full max-w-none px-5 sm:px-8 lg:px-10 2xl:px-10">
         <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
+            <div className="home-search-heading"><span className="home-search-icon" aria-hidden="true"><BusFront size={22} /></span><h2 id="search-title">Book bus tickets</h2></div>
             <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">My Bookings <ArrowRight size={16} /></Link>
           </div>
           {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}

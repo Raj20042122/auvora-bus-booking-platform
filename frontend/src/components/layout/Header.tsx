@@ -40,13 +40,13 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
   return <header className={overHero ? 'absolute inset-x-0 top-0 z-40 border-0 bg-transparent text-white' : 'sticky top-0 z-40 border-b border-slate-blue bg-navy text-white shadow-[0_4px_18px_rgba(41,19,35,.12)]'}>
     <div className={overHero ? 'mx-auto flex h-[72px] max-w-none items-center justify-between gap-4 px-4 sm:px-6 lg:h-[104px] lg:px-12' : 'mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8'}>
       <Brand onClick={close} dark large={overHero} />
-      <nav className={`hidden items-center md:flex ${overHero ? 'gap-3 lg:gap-4' : 'gap-1'}`} aria-label="Main navigation">
+      <nav className={`hidden items-center ${overHero ? 'gap-3 lg:flex lg:gap-4' : 'gap-1 md:flex'}`} aria-label="Main navigation">
         <NavLink to="/" end className={({ isActive }) => navClass(isActive, overHero)}>Home</NavLink>
         <NavLink to="/bookings" className={({ isActive }) => navClass(isActive, overHero)}>My Bookings</NavLink>
         <NavLink to="/about" className={({ isActive }) => navClass(isActive, overHero)}>About Us</NavLink>
         <NavLink to="/contact" className={({ isActive }) => navClass(isActive, overHero)}>Help &amp; Support</NavLink>
       </nav>
-      <div className="hidden items-center gap-2 md:flex">
+      <div className={`hidden items-center gap-2 ${overHero ? 'lg:flex' : 'md:flex'}`}>
         {!loading && (account ? <div className="relative" ref={profileRef}>
           <button type="button" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)} className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}>
             <CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span className="profile-trigger-name">{firstName || 'My profile'}</span><ChevronDown size={17} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
@@ -65,9 +65,9 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
           </div>}
         </div> : <Link to="/sign-in" className={`inline-flex items-center gap-2 rounded-xl bg-terracotta font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-px hover:bg-terracotta-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-terracotta/30 ${overHero ? 'min-h-[52px] px-4 text-base' : 'min-h-11 px-4 text-sm'}`}><CircleUserRound size={overHero ? 20 : 18} strokeWidth={1.9} />Log in</Link>)}
       </div>
-      <button type="button" className={`grid size-10 shrink-0 place-items-center rounded-md border border-white/20 text-white transition hover:bg-white/10 md:hidden ${overHero ? 'absolute right-4 top-4' : ''}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={21} /> : <Menu size={21} />}</button>
+      <button type="button" className={`grid size-10 shrink-0 place-items-center rounded-md border border-white/20 text-white transition hover:bg-white/10 ${overHero ? 'absolute right-4 top-4 lg:hidden' : 'md:hidden'}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={21} /> : <Menu size={21} />}</button>
     </div>
-    {open && <nav className="border-t border-slate-blue bg-dark-navy px-4 py-3 shadow-card md:hidden" aria-label="Mobile navigation"><div className="mx-auto grid max-w-7xl gap-1">
+    {open && <nav className={`border-t border-slate-blue bg-dark-navy px-4 py-3 shadow-card ${overHero ? 'lg:hidden' : 'md:hidden'}`} aria-label="Mobile navigation"><div className="mx-auto grid max-w-7xl gap-1">
       <NavLink onClick={close} to="/" end className={({ isActive }) => navClass(isActive, overHero)}>Home</NavLink>
       <NavLink onClick={close} to="/bookings" className={({ isActive }) => navClass(isActive, overHero)}>My Bookings</NavLink>
       <NavLink onClick={close} to="/about" className={({ isActive }) => navClass(isActive, overHero)}>About Us</NavLink>
