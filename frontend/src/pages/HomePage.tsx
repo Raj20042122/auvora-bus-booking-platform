@@ -64,7 +64,7 @@ export function HomePage() {
       <Header overHero />
       <div className="home-hero-content">
         <p className="home-hero-eyebrow">Travel by Auvora</p>
-        {authLoading ? <p className="home-hero-loading" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title">{account ? <>Welcome, <span className="home-hero-accent">{displayName}.</span></> : <>Your journey, <span className="home-hero-accent">your way.</span></>}</h1>}
+        {authLoading ? <p className="home-hero-loading" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title">{account ? <>Welcome,<span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<span className="home-hero-accent">your way.</span></>}</h1>}
         <p className="home-hero-subtitle">Thoughtfully chosen routes and an easier way<br className="hidden sm:block" /> to get where life is taking you.</p>
       </div>
     </section>
@@ -74,7 +74,7 @@ export function HomePage() {
         <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
-            <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">Manage a booking <ArrowRight size={16} /></Link>
+            <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">My Bookings <ArrowRight size={16} /></Link>
           </div>
           {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
         </section>
