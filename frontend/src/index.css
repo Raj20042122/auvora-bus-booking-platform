@@ -296,7 +296,7 @@ input, select, button { accent-color: var(--terracotta); }
 .my-bookings-heading { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-radius:1rem; background:linear-gradient(115deg,#321326,#421A32); padding:clamp(1rem,2vw,1.4rem); color:var(--cream); }
 .site-surface.bookings-surface::before { display:none; }
 .bookings-surface .my-bookings-heading { position:relative; isolation:isolate; min-height:clamp(11rem,15vw,14rem); flex-direction:column; justify-content:center; align-items:flex-start; gap:.75rem; overflow:hidden; padding:clamp(1rem,2vw,1.5rem); background:transparent; border-radius:0; }
-.bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:53%; background:url('/images/journey-banner-scenery.webp') right bottom / auto 100% no-repeat; mask-image:linear-gradient(90deg,transparent,#000 12%); pointer-events:none; content:''; }
+.bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:53%; background:url('/images/journey-banner-scenery.webp') right bottom / auto 100% no-repeat; mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 15%,#000 78%,transparent); mask-composite:intersect; pointer-events:none; content:''; }
 .bookings-surface .my-bookings-heading > div { max-width:55%; }
 .bookings-surface .my-bookings-heading h1 { margin:.35rem 0 0; font-size:clamp(1.55rem,2.55vw,2.45rem); line-height:1.12; }
 .bookings-surface .my-bookings-new-trip { min-height:2.3rem; padding:.4rem .75rem; font-size:.72rem; }
@@ -393,7 +393,7 @@ input, select, button { accent-color: var(--terracotta); }
   .site-surface:not(.home-surface)::before { right:.5rem; width:10rem; }
   .bookings-surface .my-bookings-heading { min-height:0; padding:1rem .65rem clamp(7rem,30vw,11rem); }
   .bookings-surface .my-bookings-heading > div { max-width:100%; }
-  .bookings-surface .my-bookings-heading::before { inset:auto 0 0; width:100%; height:clamp(6rem,28vw,10rem); background-position:right bottom; background-size:auto 100%; mask-image:linear-gradient(90deg,transparent,#000 15%); }
+  .bookings-surface .my-bookings-heading::before { inset:auto 0 0; width:100%; height:clamp(6rem,28vw,10rem); background-position:right bottom; background-size:auto 100%; }
   .page-shell, .page-shell-wide { width: min(100% - 1.25rem, 38rem); padding-block: 1.25rem 2.5rem; }
   .about-hero, .support-hero { min-height: 16rem; border-radius: 1rem; padding: 1.2rem; }
   .about-hero h1, .support-hero h1 { font-size: clamp(2rem,8vw,2.75rem); }
