@@ -5,7 +5,7 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #241820;
-  background: #E9D9EF;
+  background: #FFF7F0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -29,11 +29,11 @@
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: #E9D9EF; }
-/* The shared surface continues through the navigation and page content. */
-.site-surface { position:relative; isolation:isolate; --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); background:var(--site-background) fixed; }
-.site-surface:not(.home-surface)::before { position:absolute; z-index:-1; top:70px; right:clamp(.5rem,3vw,3rem); width:clamp(18rem,36vw,36rem); aspect-ratio:1671 / 600; background:url('/images/plum-coach-landscape.webp') center / cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 24%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 72%,transparent); mask-composite:intersect; pointer-events:none; content:''; }
-.site-surface > header { border:0; background:var(--site-background) fixed; box-shadow:none; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: #FFF7F0; }
+.site-surface { position:relative; isolation:isolate; --site-background:#FFF7F0; background:var(--site-background) fixed; }
+.site-surface.bookings-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
+.site-surface > header { border:0; background:#321329; box-shadow:none; }
+.site-surface.bookings-surface > header { background:var(--site-background) fixed; }
 .site-surface > main { background:transparent; }
 .brand-lockup { display:inline-flex; flex:none; align-items:center; gap:.65rem; text-decoration:none; }
 .brand-mark { display:block; width:3.1rem; height:auto; flex:none; }
@@ -114,7 +114,7 @@ input, select, button { accent-color: var(--terracotta); }
 
 /* Passenger authentication */
 .auth-loading { width: min(100% - 2rem, 28rem); margin: 0 auto; padding: 4rem 0; }
-.auth-page { display: flex; justify-content: center; align-items: center; min-height: 620px; padding: 3rem 1.25rem; background: radial-gradient(ellipse at 50% 0%, rgba(232,212,194,.54), transparent 58%); }
+.auth-page { display: flex; justify-content: center; align-items: center; min-height: 620px; padding: 3rem 1.25rem; }
 .auth-card { width: min(100%, 28rem); padding: 2.35rem 2.5rem 2rem; border: 1px solid var(--beige); border-radius: 1.125rem; background: var(--cream); box-shadow: 0 18px 48px rgba(50,19,38,.09), 0 2px 8px rgba(50,19,38,.035); }
 .auth-page-register { min-height: auto; padding-top: 2.5rem; }
 .auth-page-register .auth-card { width: min(100%, 31rem); }
@@ -176,7 +176,6 @@ input, select, button { accent-color: var(--terracotta); }
 .home-search-card form button[type="submit"] { min-height: 46px; padding-right: 1rem; padding-left: 1rem; font-size: .9rem; }
 .home-search-card form > div:last-of-type { align-items: stretch; }
 .popular-journeys { position:relative; isolation:isolate; padding:clamp(1.5rem,3vw,2.5rem) 0; }
-.popular-journeys::before { position:absolute; z-index:-1; inset:-1rem 0; background:radial-gradient(ellipse at center,rgba(255,231,226,.28),transparent 72%); pointer-events:none; content:''; }
 .popular-journeys > div:first-child { margin-bottom:clamp(1.25rem,2.5vw,2rem); }
 .popular-journeys > div:first-child > div > p { display:flex; align-items:center; gap:.65rem; color:#a54c50; letter-spacing:.16em; }
 .popular-journeys > div:first-child > div > p::before, .popular-journeys > div:first-child > div > p::after { width:1.8rem; height:1px; background:currentColor; content:''; }
@@ -266,7 +265,6 @@ input, select, button { accent-color: var(--terracotta); }
 .notice-panel { display: flex; gap: 1rem; margin-top: 1rem; border: 1px solid #E8D3BD; border-radius: 1rem; background: #F7EBDD; padding: 1.25rem 1.4rem; color: var(--terracotta); }
 .notice-panel svg { flex: none; }
 .notice-panel h2 { margin: 0 0 .4rem; color: var(--navy); font-size: .9rem; font-weight: 750; }
-.site-surface:has(.support-hero)::before, .site-surface:has(.about-hero)::before { display:none; }
 .support-hero { min-height:15rem; isolation:isolate; padding:clamp(1.4rem,3vw,2.75rem); }
 .support-hero::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:48%; background:url('/images/plum-coach-landscape.webp') center / cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 27%),linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent); mask-composite:intersect; content:''; }
 .support-hero > div { position:relative; max-width:58%; }
@@ -287,7 +285,7 @@ input, select, button { accent-color: var(--terracotta); }
 .support-faq details p { margin: .7rem 0 0 1.65rem; color: var(--muted); font-size: .84rem; line-height: 1.7; }
 
 /* Passenger sign-in and registration */
-.auth-page { min-height: calc(100vh - 4.25rem); padding: clamp(1.5rem,4vw,3.5rem) 1.25rem; background: radial-gradient(ellipse at 50% 0%, rgba(232,211,189,.56), transparent 56%), #F8F3EF; }
+.auth-page { min-height: calc(100vh - 4.25rem); padding: clamp(1.5rem,4vw,3.5rem) 1.25rem; }
 .auth-layout { display: grid; width: min(100%, 72rem); grid-template-columns: minmax(0,1.05fr) minmax(24rem,.85fr); align-items: stretch; gap: clamp(1.2rem,3vw,2.8rem); margin-inline: auto; }
 .auth-story { position: relative; display: flex; min-height: 35rem; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 1.3rem; background-color: var(--navy); background-image: linear-gradient(180deg, rgba(36,16,28,.08) 0%, rgba(36,16,28,.5) 40%, rgba(36,16,28,.96) 100%), url('/images/auvora-sunset-coach-final.png'); background-position: 65% center; background-size: cover; padding: clamp(2rem,4vw,3rem); color: var(--cream); box-shadow: 0 20px 50px rgba(50,19,38,.18); }
 .auth-story::before { position: absolute; top: -7rem; right: -5rem; width: 24rem; height: 24rem; border: 1px solid rgba(243,154,124,.3); border-radius: 50%; content: ''; }
@@ -377,7 +375,6 @@ input, select, button { accent-color: var(--terracotta); }
 /* Unified My Bookings dashboard */
 .my-bookings-page { max-width: 76rem; }
 .my-bookings-heading { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-radius:1rem; background:linear-gradient(115deg,#321326,#421A32); padding:clamp(1rem,2vw,1.4rem); color:var(--cream); }
-.site-surface.bookings-surface::before { display:none; }
 .bookings-surface .my-bookings-heading { position:relative; isolation:isolate; min-height:clamp(11rem,15vw,14rem); flex-direction:column; justify-content:center; align-items:flex-start; gap:.75rem; overflow:hidden; padding:clamp(1rem,2vw,1.5rem); background:transparent; border-radius:0; }
 .bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:53%; background:url('/images/journey-banner-scenery.webp') right bottom / auto 100% no-repeat; mask-image:linear-gradient(90deg,transparent,#000 22%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 15%,#000 78%,transparent); mask-composite:intersect; pointer-events:none; content:''; }
 .bookings-surface .my-bookings-heading > div { max-width:55%; }
@@ -510,7 +507,6 @@ input, select, button { accent-color: var(--terracotta); }
   .filter-panel { position: static; }
 }
 @media (max-width: 700px) {
-  .site-surface:not(.home-surface)::before { right:.5rem; width:10rem; }
   .bookings-surface .my-bookings-heading { min-height:0; padding:1rem .65rem clamp(7rem,30vw,11rem); }
   .bookings-surface .my-bookings-heading > div { max-width:100%; }
   .bookings-surface .my-bookings-heading::before { inset:auto 0 0; width:100%; height:clamp(6rem,28vw,10rem); background-position:right bottom; background-size:auto 100%; }
