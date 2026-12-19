@@ -33,6 +33,7 @@ services:
 
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      ROVANA_ADMIN_TOKEN: ${ROVANA_ADMIN_TOKEN:-}
 
     ports:
       - "8000:8000"

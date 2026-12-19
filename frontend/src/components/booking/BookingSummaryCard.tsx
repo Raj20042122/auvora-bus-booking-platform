@@ -1,0 +1,28 @@
+import { Armchair, CalendarDays, Mail, MapPin, Phone, TicketCheck } from 'lucide-react';
+import type { BookingSummary, PassengerDto } from '../../types/api';
+import { formatDate } from '../../utils/dates';
+
+export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
+  const { booking, trip, route } = summary;
+  const status = booking.status.toUpperCase();
+  const confirmed = status === 'CONFIRMED';
+  const passengers: PassengerDto[] = booking.passengers?.length ? booking.passengers : [{ name: booking.passenger_name, email: booking.passenger_email, phone: booking.passenger_phone }];
+  return <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+    <div className="flex flex-wrap items-center justify-between gap-4 bg-navy px-5 py-5 text-white sm:px-6">
+      <div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-blue-200">Booking reference</p><p className="mt-1 font-display text-xl font-extrabold tracking-wide">{booking.pnr}</p></div>
+      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}><TicketCheck size={14} />{status}</span>
+    </div>
+    <div className="grid gap-0 md:grid-cols-2">
+      <div className="space-y-4 border-b border-line p-5 sm:p-6 md:border-b-0 md:border-r">
+        <h3 className="text-xs font-bold uppercase tracking-[.12em] text-slate-400">Journey</h3>
+        {route && <div className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 text-blue" /><div><p className="font-semibold text-navy">{route.origin} → {route.destination}</p><p className="mt-1 text-xs text-muted">{route.name}</p></div></div>}
+        {trip && <div className="flex items-start gap-3"><CalendarDays size={17} className="mt-0.5 text-blue" /><div><p className="font-medium text-navy">{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p><p className="mt-1 text-xs text-muted">{trip.bus_name}</p></div></div>}
+        <div className="flex items-start gap-3"><Armchair size={17} className="mt-0.5 text-blue" /><div><p className="font-medium text-navy">Seat{(summary.seats?.length ?? 0) === 1 ? '' : 's'} {(summary.seats?.length ? summary.seats.map((seat) => seat.seat_number).join(', ') : summary.seat?.seat_number) || 'Details unavailable'}</p><p className="mt-1 text-xs text-muted">{summary.boardingStop?.name || 'Boarding stop unavailable'} → {summary.dropStop?.name || 'Drop-off stop unavailable'}</p><p className="mt-2 text-sm font-semibold text-navy">{booking.total_fare_inr != null ? `Total ${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(booking.total_fare_inr)}` : 'Fare was not recorded for this legacy reservation'}</p></div></div>
+      </div>
+      <div className="space-y-4 p-5 sm:p-6">
+        <h3 className="text-xs font-bold uppercase tracking-[.12em] text-slate-400">Passenger</h3>
+        {passengers.map((passenger, index) => <div key={`${passenger.seat_id ?? index}`} className="rounded-xl bg-canvas p-3"><p className="font-semibold text-navy">{passenger.name}{passenger.seat_number ? ` · Seat ${passenger.seat_number}` : ''}</p>{passenger.age != null && <p className="mt-1 text-xs text-muted">Age {passenger.age}{passenger.gender ? ` · ${passenger.gender}` : ''}</p>}<div className="mt-2 flex items-center gap-2 text-xs text-slate-700"><Mail size={14} className="shrink-0 text-blue" /><span className="break-all">{passenger.email}</span></div><div className="mt-1 flex items-center gap-2 text-xs text-slate-700"><Phone size={14} className="shrink-0 text-blue" />{passenger.phone}</div></div>)}
+      </div>
+    </div>
+  </article>;
+}

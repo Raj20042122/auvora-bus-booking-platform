@@ -10,6 +10,7 @@ from app.database import Base
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.setenv("ROVANA_SEED_DAYS", "2")
 
     engine = create_engine(
         "sqlite://",
@@ -25,8 +26,6 @@ def client(monkeypatch):
 
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "SessionLocal", TestingSessionLocal)
-    monkeypatch.setattr(main, "engine", engine)
-
     Base.metadata.create_all(bind=engine)
 
     with TestClient(main.app) as test_client:

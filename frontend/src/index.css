@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #252B36; background: #F3F6FA; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+a { text-decoration: none; }
+::selection { color: #252B36; background: #DBEAFE; }
+:focus-visible { outline: 3px solid rgba(37, 99, 235, .42); outline-offset: 2px; }
+input, select, button { accent-color: #174EA6; }
+.rounded-2xl { border-radius: .75rem; }
+.field-control { display: block; width: 100%; min-height: 46px; border: 1px solid #E2E8F0; border-radius: .55rem; background-color: #fff; padding: .65rem .8rem; color: #252B36; font-size: .875rem; box-shadow: 0 1px 2px rgba(37,43,54,.03); transition: border-color .15s, box-shadow .15s; }
+.field-control::placeholder { color: #9aa7b8; }
+.field-control:hover { border-color: #b7c5d6; }
+.field-control:focus { border-color: #174EA6; outline: 0; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.field-control:disabled { background: #f1f4f8; color: #8896a8; }
+.field-label { display: block; margin-bottom: .45rem; color: #334762; font-size: .75rem; font-weight: 700; }
+.field-error { margin-top: .35rem; color: #DC2626; font-size: .75rem; }
+@media print { header, footer, .print-hidden, button, a { display: none !important; } body { background: #fff; } .printable { max-width: 100%; padding: 0; } .printable * { box-shadow: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

@@ -1,182 +1,84 @@
-# Bus Booking Platform – Cloud Deployment & CI/CD
+# AUVORA Bus Booking Platform
 
-A containerized bus trip and seat reservation REST API, deployed on AWS EC2 using Docker, PostgreSQL and Nginx, with automated CI/CD using GitHub Actions.
+Full-stack Indian intercity bus booking demonstration built with React, TypeScript, FastAPI, SQLAlchemy and SQLite/PostgreSQL.
 
-## Project Information
+## Demonstration inventory
 
-| Field | Details |
-|---|---|
-| Organization | ALGIONS AI LABS PRIVATE LIMITED |
-| Project | Cloud Deployment & CI/CD – Bus Booking Platform |
-| Role | DevOps & Cloud Engineering |
-| Application | Bus Booking REST API |
-| Deployment | AWS EC2 (Ubuntu) |
+- 18 Indian cities and 64 directed routes, including Delhi–Jalandhar, Delhi–Ludhiana and Jalandhar–Manali corridors in both directions.
+- Five fictional demo operators and 29 demo buses across seater, semi-sleeper and sleeper types, with daily departures on the requested search corridors.
+- Any other distinct pair among the 18 listed cities gets persistent simulated bus, trip, stop, fare and seat records when first searched for a future date.
+- 60 days of scheduled trips with approximate journey durations, arrival times and per-seat INR sample fares.
+- Real database-backed seat layouts and availability. Up to six seats can be booked atomically under one PNR, with passenger name, age, gender, email and phone saved per seat; cancellation releases all seats in that booking.
+- Token-protected admin API and `/admin` console for reviewing bookings and managing the demo network, fleet, schedules and fares.
 
-## Technology Stack
+**All operators, buses, schedules and fares are simulated demo inventory.** Distances and journey times are approximate planning estimates; fares are not live quotes or guaranteed prices. AUVORA is not affiliated with real transport operators. The admin console is for demonstration and does not replace a production identity system or payment service.
 
-- **Backend:** Python, FastAPI
-- **Database:** PostgreSQL
-- **ORM:** SQLAlchemy
-- **Containerization:** Docker, Docker Compose
-- **CI/CD:** GitHub Actions
-- **Cloud:** AWS EC2
-- **Reverse Proxy:** Nginx
-- **Testing:** Pytest
-- **Code Quality:** Ruff
+## Local run
 
-## Project Overview
+The default local database is `busbooking.db` (SQLite), so a database server is not required.
 
-The project implements a bus trip and seat reservation API. It provides endpoints for retrieving routes, viewing trips and available seats, creating bookings, retrieving booking details and cancelling reservations.
+Start the backend from the repository root:
 
-The application is containerized and deployed on an AWS EC2 Ubuntu instance. Nginx acts as a reverse proxy, while PostgreSQL stores application data.
-
-## Key Features
-
-- REST API built using FastAPI.
-- Route and trip management.
-- Seat availability and reservation.
-- Booking creation and cancellation.
-- PNR generation and booking retrieval.
-- Duplicate confirmed seat reservation protection.
-- PostgreSQL persistent storage.
-- Docker-based application deployment.
-- Automated CI/CD pipeline.
-- Application health and database readiness checks.
-- Database backup and restore procedures.
-
-## System Architecture
-
-```text
-             Users / Browser
-                    |
-                    v
-                AWS EC2
-                    |
-                    v
-                 Nginx
-              Reverse Proxy
-                    |
-                    v
-             FastAPI Application
-                    |
-                    v
-                PostgreSQL
-                    |
-                    v
-             Persistent Volume
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
+The backend upgrades the existing schema and idempotently fills missing data on startup. To seed or extend the 60-day schedule explicitly, run:
 
-## API Endpoints
+```powershell
+.\.venv\Scripts\python.exe seed_data.py
+```
 
-| Method | Endpoint | Description |
+Then open another terminal:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). Vite proxies API requests to `http://127.0.0.1:8000`. To use PostgreSQL, configure `DATABASE_URL` before starting the backend.
+
+For the admin console, set a long random token in the backend environment before starting the app, then visit `/admin` and enter that token. In PowerShell:
+
+```powershell
+$env:ROVANA_ADMIN_TOKEN = "replace-with-a-long-random-value"
+```
+
+The backend checks it on every admin request using `X-Admin-Token`. For Docker Compose, put the token in the local `.env` file; it is passed only to the backend container.
+
+## Main API
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/` | Home |
-| GET | `/health` | Application health |
-| GET | `/ready` | Database readiness |
-| GET | `/routes` | Get routes |
-| GET | `/trips` | Get trips |
-| GET | `/trips/{trip_id}/seats` | Get seats |
-| POST | `/bookings` | Create booking |
-| GET | `/bookings/{pnr}` | Retrieve booking |
-| PATCH | `/bookings/{pnr}/cancel` | Cancel booking |
+| GET | `/cities` | Active cities |
+| GET | `/routes` | Active route directions and estimates |
+| GET | `/routes/{route_id}/stops` | Ordered stops |
+| GET | `/trips?origin=Delhi&destination=Jaipur&travel_date=YYYY-MM-DD` | Search schedules and live inventory counts; optional `bus_type` filter |
+| GET | `/trips/{trip_id}` | Schedule, operator, bus and fare details |
+| GET | `/trips/{trip_id}/seats` | Seat layout and current availability |
+| POST | `/bookings` | Create a single or multi-seat PNR reservation |
+| GET | `/bookings/{pnr}?contact=email-or-phone` | Verify contact and retrieve all seats and passengers in a reservation |
+| PATCH | `/bookings/{pnr}/cancel` | Cancel a PNR and release its seats |
+| `/admin/*` | `X-Admin-Token` required | Manage cities, routes, operators, buses, schedules, fares and bookings |
 
-## Deployment
+See [FRONTEND_API_MAPPING.md](FRONTEND_API_MAPPING.md) for request and response details.
 
-The application is deployed on AWS EC2 running Ubuntu.
+## Checks
 
-**Public API Documentation:**  
-http://13.239.41.176/docs
+```powershell
+cd frontend
+npm.cmd run typecheck
+npm.cmd run build
+cd ..
+.\.venv\Scripts\python.exe -m ruff check app tests seed_data.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
-**Health Check:**  
-http://13.239.41.176/health
+## Docker
 
-**Readiness Check:**  
-http://13.239.41.176/ready
-
-The API is currently accessible over HTTP. HTTPS has not yet been configured.
-
-## Docker Deployment
-
-Build and start the application:
-
-```bash
+```powershell
 docker compose up -d --build
 ```
 
-Check running containers:
-
-```bash
-docker ps
-```
-
-View application logs:
-
-```bash
-docker compose logs -f app
-```
-
-Check application health:
-
-```bash
-curl http://localhost:8000/health
-```
-
-## CI/CD Pipeline
-
-GitHub Actions automates the following workflow:
-
-1. Checkout repository.
-2. Set up Python environment.
-3. Install project dependencies.
-4. Run Ruff code-quality checks.
-5. Execute automated Pytest tests.
-6. Build Docker image.
-7. Upload test reports and Docker image build artifacts.
-
-The workflow runs on pushes and pull requests to the configured branches.
-
-## Testing
-
-Automated API tests are maintained in the `tests/` directory.
-
-Run tests locally:
-
-```bash
-pytest -v
-```
-
-Run code-quality checks:
-
-```bash
-ruff check app tests
-```
-
-## Backup and Recovery
-
-PostgreSQL database backup is performed using `pg_dump`, and restoration is performed using `pg_restore`.
-
-The project has been tested for:
-
-- Database backup creation.
-- Restoration into a separate test database.
-- Verification of restored tables and records.
-- Docker container restart and service recovery.
-
-See [RUNBOOK.md](RUNBOOK.md) for operational procedures.
-
-## Project Documentation
-
-- [Architecture Documentation](ARCHITECTURE.md)
-- [Operations Runbook](RUNBOOK.md)
-
-## Repository
-
-[GitHub – Bus Booking DevOps](https://github.com/Raj20042122/bus-booking-devops)
-
-## Project Status
-
-Core application development, containerization, CI/CD pipeline and AWS deployment have been completed. Database backup/restore and container recovery have also been verified.
-
-Further improvements include HTTPS configuration and additional reliability testing.
+Open [http://localhost:8000](http://localhost:8000). The React production build and API are served from the same FastAPI origin. Existing deployment and database notes are in [RUNBOOK.md](RUNBOOK.md) and [ARCHITECTURE.md](ARCHITECTURE.md).

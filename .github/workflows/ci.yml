@@ -53,7 +53,7 @@ jobs:
   docker-build:
     name: Build Versioned Docker Image
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, frontend]
 
     steps:
       - name: Checkout Repository
@@ -74,3 +74,28 @@ jobs:
           name: bus-booking-api-${{ github.sha }}
           path: bus-booking-api-${{ github.sha }}.tar
           retention-days: 7
+
+  frontend:
+    name: Typecheck and build frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript Check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Build Frontend
+        working-directory: frontend
+        run: npm run build
