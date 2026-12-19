@@ -25,7 +25,8 @@
 html { min-width: 320px; scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: #E9D9EF; }
 /* The shared surface continues through the navigation and page content. */
-.site-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); background:var(--site-background) fixed; }
+.site-surface { position:relative; isolation:isolate; --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); background:var(--site-background) fixed; }
+.site-surface:not(.home-surface)::before { position:absolute; z-index:-1; top:70px; right:clamp(.5rem,3vw,3rem); width:clamp(18rem,36vw,36rem); aspect-ratio:640 / 220; background:url('/images/plum-coach-landscape.svg') center / contain no-repeat; pointer-events:none; content:''; }
 .site-surface > header { border:0; background:var(--site-background) fixed; box-shadow:none; }
 .site-surface > main { background:transparent; }
 .bookings-surface .my-booking-card,.bookings-surface .my-bookings-section,.bookings-surface .guest-lookup-panel,.bookings-surface .guest-welcome-panel,.bookings-surface .booking-tools,.bookings-surface .booking-overview-item,.bookings-surface .claim-booking-panel { background-color:#fff; }
@@ -251,6 +252,7 @@ input, select, button { accent-color: var(--terracotta); }
 /* Unified My Bookings dashboard */
 .my-bookings-page { max-width: 76rem; }
 .my-bookings-heading { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-radius:1rem; background:linear-gradient(115deg,#321326,#421A32); padding:clamp(1rem,2vw,1.4rem); color:var(--cream); }
+.bookings-surface .my-bookings-heading { justify-content:flex-start; flex-wrap:wrap; padding-right:37%; background:transparent; }
 .my-bookings-heading h1 { margin:.25rem 0 0; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.8rem,3vw,2.35rem); letter-spacing:-.035em; }
 .my-bookings-heading > div > p:last-child { margin:.3rem 0 0; color:rgba(255,245,234,.75); font-size:.84rem; }
 .my-bookings-new-trip { display:inline-flex; min-height:2.75rem; flex:none; align-items:center; justify-content:center; gap:.55rem; border:1px solid rgba(243,154,124,.35); border-radius:.7rem; background:var(--terracotta); padding:.65rem 1rem; color:white; font-size:.82rem; font-weight:700; transition:background .16s,transform .16s; }
@@ -341,6 +343,8 @@ input, select, button { accent-color: var(--terracotta); }
   .filter-panel { position: static; }
 }
 @media (max-width: 700px) {
+  .site-surface:not(.home-surface)::before { right:.5rem; width:10rem; }
+  .bookings-surface .my-bookings-heading { padding:3rem .5rem .75rem; }
   .page-shell, .page-shell-wide { width: min(100% - 1.25rem, 38rem); padding-block: 1.25rem 2.5rem; }
   .about-hero, .support-hero { min-height: 16rem; border-radius: 1rem; padding: 1.2rem; }
   .about-hero h1, .support-hero h1 { font-size: clamp(2rem,8vw,2.75rem); }
