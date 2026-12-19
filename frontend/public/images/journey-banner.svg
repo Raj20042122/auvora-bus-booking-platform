@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1712 255" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#321329"/><stop offset=".48" stop-color="#62275b"/><stop offset="1" stop-color="#a45591"/></linearGradient>
-    <radialGradient id="sun"><stop stop-color="#ffca94" stop-opacity=".95"/><stop offset=".23" stop-color="#ff947d" stop-opacity=".72"/><stop offset="1" stop-color="#e05f86" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sun"><stop stop-color="#ffe2a0" stop-opacity="1"/><stop offset=".16" stop-color="#ffb77e" stop-opacity=".95"/><stop offset=".42" stop-color="#f78188" stop-opacity=".64"/><stop offset="1" stop-color="#e05f86" stop-opacity="0"/></radialGradient>
     <linearGradient id="far" x2="0" y2="1"><stop stop-color="#a45391"/><stop offset="1" stop-color="#743a78"/></linearGradient>
     <linearGradient id="road" x2="0" y2="1"><stop stop-color="#873b64"/><stop offset="1" stop-color="#45203f"/></linearGradient>
     <linearGradient id="paint" x2=".2" y2="1"><stop stop-color="#ffd0a3"/><stop offset=".28" stop-color="#f29974"/><stop offset=".62" stop-color="#e87255"/><stop offset="1" stop-color="#a84750"/></linearGradient>
@@ -11,8 +11,8 @@
     <linearGradient id="leftfade"><stop stop-color="#321329" stop-opacity=".68"/><stop offset=".48" stop-color="#4c2047" stop-opacity=".45"/><stop offset=".75" stop-color="#542044" stop-opacity="0"/></linearGradient>
   </defs>
   <path fill="url(#sky)" d="M0 0h1712v255H0z"/>
-  <ellipse cx="1190" cy="124" rx="265" ry="126" fill="url(#sun)"/>
-  <circle cx="1190" cy="124" r="17" fill="#ffdfb7"/>
+  <ellipse cx="1190" cy="124" rx="310" ry="126" fill="url(#sun)"/>
+  <circle cx="1190" cy="124" r="17" fill="#fff1cf"/>
   <g fill="none" stroke="#f5a08c" stroke-opacity=".22" stroke-linecap="round"><path d="M996 141q125-9 225-4t197-2" stroke-width="3"/><path d="M1043 151q117-6 246-3t187-1" stroke-width="2"/><path d="M1120 115q84-4 142 0" stroke-width="2"/></g>
   <path d="M0 205Q98 174 183 185t170 9q90-20 164-12t158 5q94-22 173-13t155 1q72-16 147-9t146-9q73-22 143-12t122 4q75-18 151 5v101H0z" fill="url(#far)"/>
   <path d="M0 220q102-32 196-23t177 9q99-20 194-13t157 5q102-23 187-15t157 0q90-20 162-7t145-12q67-16 141-5t196-1v97H0z" fill="#783e7c"/>
@@ -29,6 +29,8 @@
     <path d="M57 30 194 39q42 4 54 21l11 37-191-11z" fill="url(#wind)" stroke="#f4a28c" stroke-width="2"/>
     <path d="M18 49q5-22 32-26l8 53-9 28-38 4z" fill="url(#wind)" stroke="#efaa92" stroke-width="2"/>
     <path d="m76 32 7 54m27-51 7 53m27-51 8 53m27-50 9 53m24-48 12 50" fill="none" stroke="#b37e86" stroke-width="2"/>
+    <path d="m68 36 124 9q39 4 49 16M21 53q7-20 26-23" fill="none" stroke="#ffd2ac" stroke-opacity=".55" stroke-width="1.5"/>
+    <path d="m80 43 5 36m32-34 5 36m32-32 5 35m34-31 7 33" fill="none" stroke="#d99db0" stroke-opacity=".24" stroke-width="3"/>
     <path d="m70 89 190 12 7 15-195-5z" fill="#9c4257"/>
     <path d="m74 96 182 11m-181 14 187 2" fill="none" stroke="#f5ad8c" stroke-width="2"/>
     <path d="m13 111 35-6 7 12-43 8z" fill="url(#lamp)"/><path d="m15 130 37-4 8 9-39 3z" fill="#813b4c"/>
@@ -36,6 +38,8 @@
     <g fill="#29192d" stroke="#65384b" stroke-width="2"><ellipse cx="89" cy="140" rx="15" ry="19"/><ellipse cx="231" cy="131" rx="13" ry="17"/></g>
     <g fill="#b98283" stroke="#e1a28d" stroke-width="2"><ellipse cx="89" cy="140" rx="7" ry="10"/><ellipse cx="231" cy="131" rx="6" ry="9"/></g>
     <path d="M29 22q13-10 31-10m-45 88 34-6" fill="none" stroke="#ffd0a1" stroke-width="2"/>
+    <path d="m66 20 126 10q41 3 57 18" fill="none" stroke="#ffe0b6" stroke-opacity=".7" stroke-width="2"/>
+    <path d="m109 128 84-5m-80 10 76-5" fill="none" stroke="#6e344c" stroke-opacity=".55" stroke-width="1.2"/>
     <text x="131" y="110" fill="#ffd2b2" font-family="Arial,sans-serif" font-weight="700" font-size="11" letter-spacing="1">AUVORA</text>
   </g>
   <path fill="url(#leftfade)" d="M0 0h1712v255H0z"/>

@@ -295,10 +295,10 @@ input, select, button { accent-color: var(--terracotta); }
 .my-bookings-page { max-width: 76rem; }
 .my-bookings-heading { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-radius:1rem; background:linear-gradient(115deg,#321326,#421A32); padding:clamp(1rem,2vw,1.4rem); color:var(--cream); }
 .site-surface.bookings-surface::before { display:none; }
-.bookings-surface .my-bookings-heading { position:relative; isolation:isolate; min-height:clamp(10rem,14.9vw,15rem); justify-content:flex-start; align-items:center; flex-wrap:wrap; gap:.65rem 1.2rem; overflow:hidden; padding:clamp(.8rem,2vw,1.5rem); background:transparent; border-radius:0; }
-.bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:0; background:url('/images/journey-banner.svg') center / cover no-repeat; mask-image:linear-gradient(180deg,transparent,#000 12%,#000 83%,transparent); pointer-events:none; content:''; }
-.bookings-surface .my-bookings-heading > div { max-width:58%; }
-.bookings-surface .my-bookings-heading h1 { margin:.35rem 0 0; font-size:clamp(1.65rem,3vw,3rem); line-height:1.1; }
+.bookings-surface .my-bookings-heading { position:relative; isolation:isolate; min-height:clamp(10rem,15vw,15rem); justify-content:flex-start; align-items:center; gap:.65rem 1.2rem; overflow:hidden; padding:clamp(.8rem,2vw,1.5rem); background:transparent; border-radius:0; }
+.bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:auto 0 0; width:100%; aspect-ratio:1712 / 255; background:url('/images/journey-banner.svg') center / contain no-repeat; mask-image:linear-gradient(180deg,transparent,#000 13%,#000 85%,transparent); pointer-events:none; content:''; }
+.bookings-surface .my-bookings-heading > div { max-width:68%; }
+.bookings-surface .my-bookings-heading h1 { margin:.35rem 0 0; font-size:clamp(1.55rem,2.55vw,2.45rem); line-height:1.12; }
 .bookings-surface .my-bookings-new-trip { min-height:2.3rem; padding:.4rem .75rem; font-size:.72rem; }
 .my-bookings-heading h1 { margin:.25rem 0 0; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.8rem,3vw,2.35rem); letter-spacing:-.035em; }
 .my-bookings-heading > div > p:last-child { margin:.3rem 0 0; color:rgba(255,245,234,.75); font-size:.84rem; }
