@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { Alert } from '../components/common/Alert';
 import { Button } from '../components/common/Button';
@@ -20,7 +20,6 @@ function GoogleMark() {
 export function SignInPage() {
   const { account, loading, login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,12 +28,12 @@ export function SignInPage() {
   const [busy, setBusy] = useState(false);
 
   if (loading) return <div className="auth-loading"><Loading label="Checking your account…" /></div>;
-  if (account) return <Navigate to="/account" replace />;
+  if (account) return <Navigate to="/" replace />;
   const googleError = params.get('error');
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setBusy(true);
-    try { await login(email, password); navigate((location.state as { from?: string } | null)?.from || '/account', { replace: true }); }
+    try { await login(email, password); navigate('/', { replace: true }); }
     catch (cause) { setError(apiErrorMessage(cause, 'Sign in could not be completed.')); }
     finally { setBusy(false); }
   }

@@ -19,7 +19,7 @@ const destinationPhotos: Record<string, string> = {
 };
 
 export function HomePage() {
-  const { account } = useAuth();
+  const { account, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [routes, setRoutes] = useState<RouteDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,25 +56,20 @@ export function HomePage() {
     navigate(`/search?${params.toString()}`);
   };
 
-  const firstName = account?.full_name.trim().split(/\s+/)[0];
+  const displayName = account ? account.full_name.trim() || 'Traveller' : '';
 
   return <>
     <section className="home-hero relative isolate overflow-hidden text-white">
       <div className="mx-auto grid min-h-[430px] max-w-7xl content-center gap-10 px-5 pb-28 pt-16 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-10 lg:pb-32">
         <div className="max-w-2xl self-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[.15em] text-white/90 backdrop-blur-sm"><BusFront size={16} /> Travel well, arrive ready</div>
-          {firstName && <p className="mb-3 text-sm font-medium text-white/75">Welcome back, {firstName}.</p>}
-          <h1 className="max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">Your journey,<br /><span className="home-hero-accent">your way.</span></h1>
+          {authLoading ? <p className="min-h-24 text-lg font-medium text-white/80" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="max-w-xl break-words text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
           <p className="mt-5 max-w-lg text-base leading-7 text-white/80 sm:text-lg">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/85">
             <span className="inline-flex items-center gap-2"><CircleCheck size={17} className="text-terracotta" /> Clear trip details</span>
             <span className="inline-flex items-center gap-2"><TicketCheck size={17} className="text-terracotta" /> Manage bookings online</span>
           </div>
         </div>
-        <figure className="home-hero-visual hidden self-center lg:block">
-          <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=88" alt="Intercity coach ready for a scenic journey" />
-          <figcaption><span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-peach"><BusFront size={15} /> AUVORA journeys</span><span className="mt-2 block text-lg font-semibold text-white">A better view from here.</span></figcaption>
-        </figure>
       </div>
     </section>
 

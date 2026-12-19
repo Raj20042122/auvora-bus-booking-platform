@@ -226,7 +226,7 @@ def google_callback(request: Request, db: Session = Depends(get_db)):
     except IntegrityError:
         db.rollback()
         return _oauth_redirect("/sign-in?error=google")
-    result = RedirectResponse(_frontend_url("/account?welcome=google"), status_code=303)
+    result = RedirectResponse(_frontend_url("/"), status_code=303)
     _clear_oauth_cookie(result)
     attach_session_cookie(result, raw, expires)
     return result

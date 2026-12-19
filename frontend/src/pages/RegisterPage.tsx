@@ -18,13 +18,13 @@ export function RegisterPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   if (loading) return <div className="auth-loading"><Loading label="Checking your account…" /></div>;
-  if (account) return <Navigate to="/account" replace />;
+  if (account) return <Navigate to="/" replace />;
   async function submit(event: FormEvent) {
     event.preventDefault(); setError('');
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     if (password.length < 10) { setError('Use at least 10 characters for your password.'); return; }
     setBusy(true);
-    try { await register({ full_name: fullName, email, phone, password }); navigate('/account', { replace: true }); }
+    try { await register({ full_name: fullName, email, phone, password }); navigate('/', { replace: true }); }
     catch (cause) { setError(apiErrorMessage(cause, 'Your account could not be created.')); }
     finally { setBusy(false); }
   }
