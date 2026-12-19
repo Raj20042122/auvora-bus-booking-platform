@@ -66,8 +66,8 @@ export function HomePage() {
     </section>
 
     <div className="home-search-wrap">
-      <div className="mx-auto w-full max-w-none px-5 sm:px-8 lg:px-10 2xl:px-10">
-        <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
+      <div className="home-search-container">
+        <section className="home-search-card" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div className="home-search-heading"><span className="home-search-icon" aria-hidden="true"><BusFront size={22} /></span><h2 id="search-title">Book bus tickets</h2></div>
             <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">My Bookings <ArrowRight size={16} /></Link>
