@@ -137,13 +137,15 @@ input, select, button { accent-color: var(--terracotta); }
 .home-hero-loading { min-height: 3.5rem; margin: 0; font-size: 1.2rem; }
 .home-hero-subtitle { max-width: 38rem; margin: 1rem 0 0; color: rgba(255,245,234,.93); font-size: clamp(.95rem, 1.8vw, 1.2rem); line-height: 1.55; text-shadow: 0 1px 10px rgba(36,16,28,.35); }
 .home-search-wrap { position:relative; z-index:2; width:100%; margin:-2.3rem auto 0; padding:0 0 2.75rem; background:transparent; }
-.home-search-card { position: relative; z-index: 2; padding: 1.35rem clamp(1.1rem, 3vw, 2rem) 1.65rem; border: 1px solid rgba(232,211,189,.96); border-radius: 1.1rem; background: var(--cream); box-shadow: 0 18px 48px rgba(36,16,28,.2); }
+.home-search-card { --search-card-bg:#F9E8E8; --search-input-bg:#FFF6F4; --search-border:#E7CBC9; position: relative; z-index: 2; padding: 1.35rem clamp(1.1rem, 3vw, 2rem) 1.65rem; border: 1px solid var(--search-border); border-radius: 1.1rem; background: var(--search-card-bg); box-shadow: 0 18px 48px rgba(36,16,28,.2); }
 .home-search-card > div:first-child { margin-bottom: 1rem; }
 .home-search-card h2 { font-size: 1.35rem; line-height: 1.2; }
 .home-search-card > div:first-child > a { color: #B94F37; font-size: .92rem; }
 .home-search-card form { grid-template-columns: minmax(0,1fr); gap: .65rem; }
 .home-search-card form label { margin-bottom: .4rem; color: #665961; font-size: .72rem; }
-.home-search-card .field-control { min-height: 46px; padding: .55rem .75rem; font-size: .9rem; }
+.home-search-card .field-control { min-height: 46px; padding: .55rem .75rem; font-size: .9rem; background-color:var(--search-input-bg); border-color:var(--search-border); }
+.home-search-card .field-control:hover { border-color:#cfaaa9; }
+.home-search-card .field-control:focus-visible { border-color:var(--button-primary); box-shadow:0 0 0 3px rgba(179,57,88,.16); }
 .home-search-card form button[aria-label="Swap origin and destination"] { width: 2.6rem; height: 2.6rem; margin-top: 0; }
 .home-search-card form button[type="submit"] { min-height: 46px; padding-right: 1rem; padding-left: 1rem; font-size: .9rem; }
 .home-search-card form > div:last-of-type { align-items: stretch; }
