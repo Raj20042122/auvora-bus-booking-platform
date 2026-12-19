@@ -63,7 +63,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
               <button role="menuitem" type="button" onClick={() => void signOut()} className="profile-menu-item profile-menu-signout"><LogOut size={21} /><span>Sign out</span></button>
             </div>
           </div>}
-        </div> : <Link to="/sign-in" className={`inline-flex items-center gap-2 rounded-xl bg-terracotta font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-px hover:bg-terracotta-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-terracotta/30 ${overHero ? 'min-h-[52px] px-4 text-base' : 'min-h-11 px-4 text-sm'}`}><CircleUserRound size={overHero ? 20 : 18} strokeWidth={1.9} />Log in</Link>)}
+        </div> : <Link to="/sign-in" className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}><CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} />Log in</Link>)}
       </div>
       <button type="button" className={`grid size-10 shrink-0 place-items-center rounded-md border border-white/20 text-white transition hover:bg-white/10 ${overHero ? 'absolute right-4 top-4 lg:hidden' : 'md:hidden'}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={21} /> : <Menu size={21} />}</button>
     </div>
