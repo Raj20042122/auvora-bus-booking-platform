@@ -13,6 +13,8 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.accounts import router as account_router
+from app.auth import SESSION_COOKIE, get_session_account, require_same_origin
 from app.database import ensure_schema, get_db
 from app.models import Booking, Bus, City, Operator, Route, Seat, Stop, Trip
 from app.schemas import (
@@ -50,6 +52,7 @@ FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 if (FRONTEND_DIST / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="frontend-assets")
+app.include_router(account_router)
 
 
 def require_admin(x_admin_token: str | None = Header(default=None)):
@@ -762,8 +765,12 @@ def get_trip(trip_id: int, db: Session = Depends(get_db)):
 )
 def create_booking(
     data: BookingCreate,
+    request: Request,
     db: Session = Depends(get_db)
 ):
+    passenger_account = get_session_account(db, request.cookies.get(SESSION_COOKIE))
+    if passenger_account:
+        require_same_origin(request)
     trip = db.get(Trip, data.trip_id)
 
     if not trip or not trip.active:
@@ -816,6 +823,7 @@ def create_booking(
         passenger_phone=passenger.phone if hasattr(passenger, "phone") else passenger["phone"],
         passenger_age=passenger.age if hasattr(passenger, "age") else passenger["age"],
         passenger_gender=passenger.gender if hasattr(passenger, "gender") else passenger["gender"],
+        passenger_account_id=passenger_account.id if passenger_account else None,
         boarding_stop_id=boarding.id, drop_stop_id=dropping.id, status="CONFIRMED"
     ) for seat, passenger in zip(selected_seats, passenger_details, strict=True)]
     db.add_all(bookings)
@@ -840,6 +848,7 @@ def create_booking(
 )
 def get_booking(
     pnr: str,
+    request: Request,
     contact: str | None = Query(None, min_length=5, max_length=150),
     db: Session = Depends(get_db)
 ):
@@ -850,7 +859,13 @@ def get_booking(
     if not booking:
         raise HTTPException(404, "Booking not found")
 
-    if contact:
+    passenger_account = get_session_account(db, request.cookies.get(SESSION_COOKIE)) if request else None
+    if booking.passenger_account_id is not None:
+        if not passenger_account or passenger_account.id != booking.passenger_account_id:
+            raise HTTPException(404, "Booking not found")
+    elif not contact:
+        raise HTTPException(404, "Booking not found for that reference and contact")
+    if contact and booking.passenger_account_id is None:
         passengers = db.scalars(select(Booking).where(Booking.pnr == pnr)).all()
         lookup = contact.strip().casefold()
         if not any(lookup in {row.passenger_email.casefold(), row.passenger_phone.casefold()} for row in passengers):
@@ -886,14 +901,29 @@ def booking_response(db: Session, booking: Booking):
 )
 def cancel_booking(
     pnr: str,
+    request: Request,
+    contact: str | None = Query(None, min_length=5, max_length=150),
     db: Session = Depends(get_db)
 ):
+    require_same_origin(request)
     booking = db.scalar(
         select(Booking).where(Booking.pnr == pnr)
     )
 
     if not booking:
         raise HTTPException(404, "Booking not found")
+
+    passenger_account = get_session_account(db, request.cookies.get(SESSION_COOKIE)) if request else None
+    if booking.passenger_account_id is not None:
+        if not passenger_account or passenger_account.id != booking.passenger_account_id:
+            raise HTTPException(404, "Booking not found")
+    else:
+        if not contact:
+            raise HTTPException(404, "Booking not found for that reference and contact")
+        passengers = db.scalars(select(Booking).where(Booking.pnr == pnr)).all()
+        lookup = contact.strip().casefold()
+        if not any(lookup in {row.passenger_email.casefold(), row.passenger_phone.casefold()} for row in passengers):
+            raise HTTPException(404, "Booking not found for that reference and contact")
 
     if booking.status == "CANCELLED":
         raise HTTPException(400, "Booking already cancelled")

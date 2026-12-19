@@ -22,11 +22,12 @@ export function BookingsPage() {
   const [loading, setLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [verifiedContact, setVerifiedContact] = useState('');
   const { register, handleSubmit, formState: { errors } } = useForm<LookupFields>({ resolver: zodResolver(pnrSchema), defaultValues: { pnr: '', contact: '' } });
 
   async function lookup(values: LookupFields) {
     setLoading(true); setError(''); setSuccess(''); setSummary(undefined);
-    try { setSummary(await bookingsApi.summary(values.pnr.trim().toUpperCase(), values.contact.trim())); }
+    try { setSummary(await bookingsApi.summary(values.pnr.trim().toUpperCase(), values.contact.trim())); setVerifiedContact(values.contact.trim()); }
     catch (cause) { setError(apiErrorMessage(cause, 'The booking could not be retrieved.')); }
     finally { setLoading(false); }
   }
@@ -35,7 +36,7 @@ export function BookingsPage() {
     if (!summary) return;
     setCancelling(true); setError('');
     try {
-      const booking = await bookingsApi.cancel(summary.booking.pnr);
+      const booking = await bookingsApi.cancel(summary.booking.pnr, verifiedContact);
       setSummary({ ...summary, booking });
       setSuccess('The booking service confirmed that this reservation is cancelled.');
       setCancelOpen(false);

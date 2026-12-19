@@ -236,3 +236,18 @@ class SavedPassengerCreate(BaseModel):
         if value not in {"Self", "Family", "Other"}:
             raise ValueError("Choose Self, Family, or Other")
         return value
+
+
+class BookingClaim(BaseModel):
+    pnr: str = Field(min_length=6, max_length=30)
+    contact: str = Field(min_length=5, max_length=150)
+
+    @field_validator("pnr")
+    @classmethod
+    def normalize_pnr(cls, value: str) -> str:
+        return value.strip().upper()
+
+    @field_validator("contact")
+    @classmethod
+    def normalize_contact(cls, value: str) -> str:
+        return value.strip().casefold()

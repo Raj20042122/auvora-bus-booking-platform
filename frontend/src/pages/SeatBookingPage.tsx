@@ -12,6 +12,9 @@ import { bookingsApi } from '../services/bookings';
 import { tripsApi } from '../services/trips';
 import type { RouteDto, SeatDto, StopDto, TripDto } from '../types/api';
 import { formatDate, localDate } from '../utils/dates';
+import { useAuth } from '../contexts/AuthContext';
+import { accountsApi } from '../services/accounts';
+import type { SavedPassengerDto } from '../types/api';
 
 const passengerSchema = z.object({
   passengers: z.array(z.object({
@@ -28,6 +31,7 @@ const passengerSchema = z.object({
 type PassengerFields = z.infer<typeof passengerSchema>;
 
 export function SeatBookingPage() {
+  const { account } = useAuth();
   const { tripId: rawId } = useParams();
   const tripId = Number(rawId);
   const navigate = useNavigate();
@@ -35,6 +39,7 @@ export function SeatBookingPage() {
   const [route, setRoute] = useState<RouteDto>();
   const [stops, setStops] = useState<StopDto[]>([]);
   const [seats, setSeats] = useState<SeatDto[]>([]);
+  const [savedPassengers, setSavedPassengers] = useState<SavedPassengerDto[]>([]);
   const [selectedSeats, setSelectedSeats] = useState<SeatDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -49,6 +54,13 @@ export function SeatBookingPage() {
   const boardingSequence = stops.find((stop) => String(stop.id) === boardingId)?.sequence ?? -Infinity;
   const eligibleDropStops = stops.filter((stop) => stop.sequence > boardingSequence);
   const boardingRegistration = register('boarding_stop_id');
+
+  useEffect(() => {
+    if (!account) { setSavedPassengers([]); return; }
+    let active = true;
+    accountsApi.passengers().then((items) => { if (active) setSavedPassengers(items); }).catch(() => { if (active) setSavedPassengers([]); });
+    return () => { active = false; };
+  }, [account?.id]);
 
   async function loadSeatAvailability(id = tripId) {
     setRefreshing(true);
@@ -116,6 +128,7 @@ export function SeatBookingPage() {
         boarding_stop_id: Number(values.boarding_stop_id),
         drop_stop_id: Number(values.drop_stop_id),
       });
+      sessionStorage.setItem(`auvora-booking-contact:${booking.pnr}`, values.passengers[0].email.trim());
       navigate(`/confirmation/${encodeURIComponent(booking.pnr)}`);
     } catch (cause) {
       const message = apiErrorMessage(cause, 'The booking could not be completed.');
@@ -147,7 +160,7 @@ export function SeatBookingPage() {
               const next = active ? selectedSeats.filter((item) => item.id !== seat.id) : selectedSeats.length < 6 ? [...selectedSeats, seat] : selectedSeats;
               setSelectedSeats(next);
               const existing = watch('passengers');
-              setValue('passengers', next.map((choice) => existing.find((passenger) => passenger.seat_id === choice.id) ?? { seat_id: choice.id, name: '', age: '', gender: '', email: '', phone: '' }), { shouldValidate: false });
+              setValue('passengers', next.map((choice) => existing.find((passenger) => passenger.seat_id === choice.id) ?? { seat_id: choice.id, name: '', age: '', gender: '', email: account?.email ?? '', phone: account?.phone ?? '' }), { shouldValidate: false });
             };
             return <button type="button" key={seat.id} aria-label={`Seat ${seat.seat_number}${seat.available ? active ? ', selected' : ', available' : ', booked'}`} aria-pressed={active} disabled={!seat.available || isSubmitting} onClick={toggle} className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border text-sm font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue/20 ${!seat.available ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400' : active ? 'border-blue bg-blue text-white shadow-md' : 'border-line bg-white text-navy hover:border-blue/60 hover:bg-sky/50'}`}><Armchair size={18} /><span>{seat.seat_number}</span></button>;
           })}</div></section>)}</div> : <Alert tone="info">No seats are listed for this trip.</Alert>}
@@ -161,6 +174,7 @@ export function SeatBookingPage() {
           <p className="text-[10px] font-bold uppercase tracking-[.16em] text-blue">Step 2 · Traveller</p><h2 className="mt-2 font-display text-xl font-bold text-navy">Passenger details</h2><p className="mt-1 text-sm text-muted">Enter traveller details for each selected seat. This is a demo reservation; no payment is processed.</p>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit(reserve)} noValidate>
             {selectedSeats.map((seat, index) => <fieldset key={seat.id} className="space-y-3 rounded-xl border border-line p-4"><legend className="px-1 text-sm font-bold text-navy">Passenger {index + 1} ? Seat {seat.seat_number}</legend>
+              {savedPassengers.length > 0 && <div><label className="field-label" htmlFor={`saved-passenger-${index}`}>Choose a saved passenger</label><select id={`saved-passenger-${index}`} className="field-control" defaultValue="" onChange={(event) => { const saved = savedPassengers.find((item) => String(item.id) === event.target.value); if (saved) { setValue(`passengers.${index}.name`, saved.name, { shouldValidate: true }); setValue(`passengers.${index}.age`, String(saved.age), { shouldValidate: true }); setValue(`passengers.${index}.gender`, saved.gender, { shouldValidate: true }); } }}><option value="">Enter details manually</option>{savedPassengers.map((saved) => <option key={saved.id} value={saved.id}>{saved.name} · {saved.label}</option>)}</select></div>}
               <div><label className="field-label" htmlFor={`passenger-${index}-name`}>Full name</label><input id={`passenger-${index}-name`} autoComplete={index === 0 ? 'name' : 'off'} maxLength={100} className="field-control" placeholder="Passenger name" {...register(`passengers.${index}.name`)} />{errors.passengers?.[index]?.name && <p className="field-error">{errors.passengers[index]?.name?.message}</p>}</div>
               <div className="grid gap-3 sm:grid-cols-2"><div><label className="field-label" htmlFor={`passenger-${index}-age`}>Age</label><input id={`passenger-${index}-age`} type="number" min="1" max="120" className="field-control" {...register(`passengers.${index}.age`)} />{errors.passengers?.[index]?.age && <p className="field-error">{errors.passengers[index]?.age?.message}</p>}</div><div><label className="field-label" htmlFor={`passenger-${index}-gender`}>Gender</label><select id={`passenger-${index}-gender`} className="field-control" {...register(`passengers.${index}.gender`)}><option value="">Choose</option><option value="Female">Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Prefer not to say">Prefer not to say</option></select>{errors.passengers?.[index]?.gender && <p className="field-error">{errors.passengers[index]?.gender?.message}</p>}</div></div>
               <div><label className="field-label" htmlFor={`passenger-${index}-email`}>Email address</label><input id={`passenger-${index}-email`} type="email" autoComplete={index === 0 ? 'email' : 'off'} className="field-control" placeholder="name@example.com" {...register(`passengers.${index}.email`)} />{errors.passengers?.[index]?.email && <p className="field-error">{errors.passengers[index]?.email?.message}</p>}</div>

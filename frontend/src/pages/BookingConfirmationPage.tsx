@@ -18,7 +18,8 @@ export function BookingConfirmationPage() {
 
   useEffect(() => {
     let active = true;
-    bookingsApi.summary(pnr).then((value) => { if (active) setSummary(value); })
+    const contact = sessionStorage.getItem(`auvora-booking-contact:${pnr}`) || undefined;
+    bookingsApi.summary(pnr, contact).then((value) => { if (active) setSummary(value); })
       .catch((cause: unknown) => { if (active) setError(apiErrorMessage(cause, 'The booking confirmation could not be loaded.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

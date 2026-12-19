@@ -13,6 +13,48 @@ Full-stack Indian intercity bus booking demonstration built with React, TypeScri
 
 **All operators, buses, schedules and fares are simulated demo inventory.** Distances and journey times are approximate planning estimates; fares are not live quotes or guaranteed prices. AUVORA is not affiliated with real transport operators. The admin console is for demonstration and does not replace a production identity system or payment service.
 
+## Passenger accounts
+
+Passengers can create an account with a name, email, mobile number and password (10–128 characters), or use Google OpenID Connect. Passwords are stored as PBKDF2-SHA256 hashes. The backend issues a 14-day, server-revocable HttpOnly, SameSite=Lax session cookie. Authenticated customers can update their profile, manage saved passengers, view and cancel eligible bookings, and link older guest bookings using the PNR plus the booking email or phone. Existing guest bookings stay unassigned until their owner claims them. Authentication rate limits are held in process memory; use a shared limiter if running multiple API workers.
+
+### Google Sign-In setup
+
+1. In Google Cloud Console, create or select a project, configure the OAuth consent screen, and create an OAuth 2.0 **Web application** client.
+2. Add the browser URL to **Authorized JavaScript origins**: `http://127.0.0.1:5173` for local Vite, or your production website origin (for example, `https://tickets.example.com`). Add `http://localhost:5173` too if you use that address locally.
+3. Add the backend callback to **Authorized redirect URIs**: `http://127.0.0.1:8000/auth/google/callback` locally, or `https://tickets.example.com/auth/google/callback` in production. The URI must exactly match `GOOGLE_REDIRECT_URI`.
+4. Set the OAuth client ID and secret only in the backend environment. For local development, set:
+
+```text
+GOOGLE_CLIENT_ID=<Web client ID>
+GOOGLE_CLIENT_SECRET=<Web client secret>
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/auth/google/callback
+FRONTEND_URL=http://127.0.0.1:5173
+APP_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
+COOKIE_SECURE=false
+```
+
+For production, set `FRONTEND_URL` and `APP_ALLOWED_ORIGINS` to the website origin, use the HTTPS callback URI, and set `COOKIE_SECURE=true`. When using Docker Compose, add the values to the local `.env` file; Compose passes them to the API container. Never commit the real secret. Google Sign-In redirects gracefully to the sign-in page until credentials are configured.
+
+The callback uses one-time state, nonce, and PKCE. The backend exchanges the authorization code and validates Google's RS256 signature, issuer, audience, expiry, nonce, and verified email before creating or linking an account. A Google verified email may link to an existing password account; an unverified email is rejected. Google-linked accounts without a mobile number are prompted to add one to their profile before booking.
+
+### Account API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login` | Create an account or start a password session |
+| GET | `/auth/me` | Read the current signed-in account |
+| POST | `/auth/logout` | Revoke the current session |
+| GET | `/auth/google/start` | Begin Google authorization-code sign-in |
+| GET | `/auth/google/callback` | Validate and finish the Google sign-in |
+| GET/PATCH | `/account/profile` | View or update the profile (email is read-only) |
+| GET/POST/PATCH/DELETE | `/account/passengers` | Manage account-owned saved passengers |
+| GET | `/account/bookings?status=all\|upcoming\|completed\|cancelled` | View private booking history |
+| GET | `/account/bookings/{pnr}` | View an account-owned booking |
+| POST | `/account/bookings/claim` | Claim a guest PNR using its booking email or phone |
+| PATCH | `/account/bookings/{pnr}/cancel` | Cancel an eligible account-owned reservation |
+
+Database initialization adds account tables and a nullable account reference to the existing bookings table. The reference uses `ON DELETE SET NULL`; historic bookings are preserved. Legacy guest bookings are not assigned automatically.
+
 ## Local run
 
 The default local database is `busbooking.db` (SQLite), so a database server is not required.
@@ -58,8 +100,8 @@ The backend checks it on every admin request using `X-Admin-Token`. For Docker C
 | GET | `/trips/{trip_id}` | Schedule, operator, bus and fare details |
 | GET | `/trips/{trip_id}/seats` | Seat layout and current availability |
 | POST | `/bookings` | Create a single or multi-seat PNR reservation |
-| GET | `/bookings/{pnr}?contact=email-or-phone` | Verify contact and retrieve all seats and passengers in a reservation |
-| PATCH | `/bookings/{pnr}/cancel` | Cancel a PNR and release its seats |
+| GET | `/bookings/{pnr}?contact=email-or-phone` | Verify guest contact or retrieve a booking from its owner session |
+| PATCH | `/bookings/{pnr}/cancel?contact=email-or-phone` | Verify guest contact or cancel from the owner session |
 | `/admin/*` | `X-Admin-Token` required | Manage cities, routes, operators, buses, schedules, fares and bookings |
 
 See [FRONTEND_API_MAPPING.md](FRONTEND_API_MAPPING.md) for request and response details.

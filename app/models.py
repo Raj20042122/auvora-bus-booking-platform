@@ -112,7 +112,7 @@ class PassengerAccount(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     full_name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
-    phone: Mapped[str] = mapped_column(String(15))
+    phone: Mapped[str | None] = mapped_column(String(15), nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(256), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive)

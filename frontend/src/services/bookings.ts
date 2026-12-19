@@ -11,8 +11,8 @@ export const bookingsApi = {
     const { data } = await apiClient.get<BookingDto>(`/bookings/${encodeURIComponent(pnr)}`, { params: contact ? { contact } : undefined });
     return data;
   },
-  async cancel(pnr: string) {
-    const { data } = await apiClient.patch<BookingDto>(`/bookings/${encodeURIComponent(pnr)}/cancel`);
+  async cancel(pnr: string, contact?: string) {
+    const { data } = await apiClient.patch<BookingDto>(`/bookings/${encodeURIComponent(pnr)}/cancel`, undefined, { params: contact ? { contact } : undefined });
     return data;
   },
   async summary(pnr: string, contact?: string): Promise<BookingSummary> {
