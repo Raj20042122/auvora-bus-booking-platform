@@ -203,7 +203,7 @@ input, select, button { accent-color: var(--terracotta); }
 .notice-panel { display: flex; gap: 1rem; margin-top: 1rem; border: 1px solid #E8D3BD; border-radius: 1rem; background: #F7EBDD; padding: 1.25rem 1.4rem; color: var(--terracotta); }
 .notice-panel svg { flex: none; }
 .notice-panel h2 { margin: 0 0 .4rem; color: var(--navy); font-size: .9rem; font-weight: 750; }
-.site-surface:has(.support-hero)::before { display:none; }
+.site-surface:has(.support-hero)::before, .site-surface:has(.about-hero)::before { display:none; }
 .support-hero { min-height:15rem; isolation:isolate; padding:clamp(1.4rem,3vw,2.75rem); }
 .support-hero::before { position:absolute; z-index:-1; inset:0 0 0 auto; width:48%; background:url('/images/plum-coach-landscape.webp') center / cover no-repeat; mask-image:linear-gradient(90deg,transparent,#000 27%),linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent); mask-composite:intersect; content:''; }
 .support-hero > div { position:relative; max-width:58%; }
