@@ -288,7 +288,12 @@ input, select, button { accent-color: var(--terracotta); }
 /* Unified My Bookings dashboard */
 .my-bookings-page { max-width: 76rem; }
 .my-bookings-heading { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-radius:1rem; background:linear-gradient(115deg,#321326,#421A32); padding:clamp(1rem,2vw,1.4rem); color:var(--cream); }
-.bookings-surface .my-bookings-heading { justify-content:flex-start; flex-wrap:wrap; padding-right:37%; background:transparent; }
+.site-surface.bookings-surface::before { display:none; }
+.bookings-surface .my-bookings-heading { position:relative; isolation:isolate; min-height:clamp(10rem,14.9vw,15rem); justify-content:flex-start; align-items:center; flex-wrap:wrap; gap:.65rem 1.2rem; overflow:hidden; padding:clamp(.8rem,2vw,1.5rem); background:transparent; border-radius:0; }
+.bookings-surface .my-bookings-heading::before { position:absolute; z-index:-1; inset:0; background:url('/images/journey-banner.svg') center / cover no-repeat; mask-image:linear-gradient(180deg,transparent,#000 12%,#000 83%,transparent); pointer-events:none; content:''; }
+.bookings-surface .my-bookings-heading > div { max-width:58%; }
+.bookings-surface .my-bookings-heading h1 { margin:.35rem 0 0; font-size:clamp(1.65rem,3vw,3rem); line-height:1.1; }
+.bookings-surface .my-bookings-new-trip { min-height:2.3rem; padding:.4rem .75rem; font-size:.72rem; }
 .my-bookings-heading h1 { margin:.25rem 0 0; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.8rem,3vw,2.35rem); letter-spacing:-.035em; }
 .my-bookings-heading > div > p:last-child { margin:.3rem 0 0; color:rgba(255,245,234,.75); font-size:.84rem; }
 .my-bookings-new-trip { display:inline-flex; min-height:2.75rem; flex:none; align-items:center; justify-content:center; gap:.55rem; border:1px solid rgba(243,154,124,.35); border-radius:.7rem; background:var(--terracotta); padding:.65rem 1rem; color:white; font-size:.82rem; font-weight:700; transition:background .16s,transform .16s; }
@@ -380,7 +385,9 @@ input, select, button { accent-color: var(--terracotta); }
 }
 @media (max-width: 700px) {
   .site-surface:not(.home-surface)::before { right:.5rem; width:10rem; }
-  .bookings-surface .my-bookings-heading { padding:3rem .5rem .75rem; }
+  .bookings-surface .my-bookings-heading { min-height:0; padding:1rem .65rem; }
+  .bookings-surface .my-bookings-heading > div { max-width:100%; }
+  .bookings-surface .my-bookings-heading::before { opacity:.28; background-position:right center; background-size:auto 100%; }
   .page-shell, .page-shell-wide { width: min(100% - 1.25rem, 38rem); padding-block: 1.25rem 2.5rem; }
   .about-hero, .support-hero { min-height: 16rem; border-radius: 1rem; padding: 1.2rem; }
   .about-hero h1, .support-hero h1 { font-size: clamp(2rem,8vw,2.75rem); }

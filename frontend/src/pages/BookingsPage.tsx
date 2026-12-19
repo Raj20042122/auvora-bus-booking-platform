@@ -182,7 +182,7 @@ export function BookingsPage() {
   if (authLoading) return <main className="page-shell"><Loading label="Checking your account…" /></main>;
 
   return <main className="page-shell page-shell-wide my-bookings-page">
-    <section className="my-bookings-heading"><div><p className="page-eyebrow page-eyebrow-light">Your journeys</p><h1>My Bookings</h1><p>All your journeys, together in one place.</p></div><Link to="/" className="my-bookings-new-trip"><span>Plan a new trip</span><ArrowRight size={17} /></Link></section>
+    <section className="my-bookings-heading"><div><p className="page-eyebrow page-eyebrow-light">My Bookings</p><h1>All your journeys, together in one place.</h1></div><Link to="/" className="my-bookings-new-trip"><span>Plan a new trip</span><ArrowRight size={17} /></Link></section>
 
     {account ? <>
       <section className="booking-overview" aria-label="Booking summary">

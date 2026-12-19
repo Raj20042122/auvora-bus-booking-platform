@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1712 255" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#321329"/><stop offset=".48" stop-color="#62275b"/><stop offset="1" stop-color="#a45591"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#ffca94" stop-opacity=".95"/><stop offset=".23" stop-color="#ff947d" stop-opacity=".72"/><stop offset="1" stop-color="#e05f86" stop-opacity="0"/></radialGradient>
+    <linearGradient id="far" x2="0" y2="1"><stop stop-color="#a45391"/><stop offset="1" stop-color="#743a78"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#873b64"/><stop offset="1" stop-color="#45203f"/></linearGradient>
+    <linearGradient id="paint" x2=".2" y2="1"><stop stop-color="#ffd0a3"/><stop offset=".28" stop-color="#f29974"/><stop offset=".62" stop-color="#e87255"/><stop offset="1" stop-color="#a84750"/></linearGradient>
+    <linearGradient id="wind" x2=".25" y2="1"><stop stop-color="#24172c"/><stop offset=".4" stop-color="#50304e"/><stop offset=".65" stop-color="#78506e"/><stop offset="1" stop-color="#2d1c35"/></linearGradient>
+    <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#ffc6a1"/><stop offset="1" stop-color="#883e58"/></linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#fff5bf"/><stop offset=".5" stop-color="#ffc77e"/><stop offset="1" stop-color="#ed8059"/></radialGradient>
+    <linearGradient id="leftfade"><stop stop-color="#321329" stop-opacity=".68"/><stop offset=".48" stop-color="#4c2047" stop-opacity=".45"/><stop offset=".75" stop-color="#542044" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1712v255H0z"/>
+  <ellipse cx="1190" cy="124" rx="265" ry="126" fill="url(#sun)"/>
+  <circle cx="1190" cy="124" r="17" fill="#ffdfb7"/>
+  <g fill="none" stroke="#f5a08c" stroke-opacity=".22" stroke-linecap="round"><path d="M996 141q125-9 225-4t197-2" stroke-width="3"/><path d="M1043 151q117-6 246-3t187-1" stroke-width="2"/><path d="M1120 115q84-4 142 0" stroke-width="2"/></g>
+  <path d="M0 205Q98 174 183 185t170 9q90-20 164-12t158 5q94-22 173-13t155 1q72-16 147-9t146-9q73-22 143-12t122 4q75-18 151 5v101H0z" fill="url(#far)"/>
+  <path d="M0 220q102-32 196-23t177 9q99-20 194-13t157 5q102-23 187-15t157 0q90-20 162-7t145-12q67-16 141-5t196-1v97H0z" fill="#783e7c"/>
+  <path d="M0 238q124-36 237-24t206 7q102-19 201-15t176-3q86-14 160-5t143-3q91-17 183-8t173-19q79-15 133 0t100 2v85H0z" fill="#613366"/>
+  <path d="M0 250q153-33 295-22t246 4q139-21 245-14t205-3q121-16 226-6t204-17q115-17 191-1t100 3v61H0z" fill="#49264f"/>
+  <path d="M866 255q188-35 348-42 181-8 298-20 87-9 112-2 31 8-4 19-55 17-126 45z" fill="url(#road)"/>
+  <path d="M887 255q194-35 335-41 208-11 285-22 89-10 117-1 30 9-10 22-67 19-122 42" fill="none" stroke="#ed9f9d" stroke-width="3"/>
+  <path d="M1032 255q146-30 264-38 132-8 220-20 73-9 96-3 20 6-17 16-65 18-117 45" fill="none" stroke="#f7b8a1" stroke-opacity=".8" stroke-width="2"/>
+  <g fill="#3d2044"><path d="m1582 202 13-41 13 41zm17 3 16-56 16 56zm21-1 13-45 13 45zm17 3 17-62 18 62zm25-2 12-39 12 39z"/></g>
+  <g transform="translate(1285 67)">
+    <ellipse cx="141" cy="151" rx="145" ry="12" fill="#32192f" opacity=".65"/>
+    <path d="M13 50Q20 18 49 13l143 11q47 4 65 27l19 67q3 15-11 22l-199 12-52-18Q2 119 6 95z" fill="url(#paint)" stroke="#642e49" stroke-width="2"/>
+    <path d="M23 35Q32 13 55 11l140 11q45 3 61 27l-12-7-186-15-43 18z" fill="url(#roof)"/>
+    <path d="M57 30 194 39q42 4 54 21l11 37-191-11z" fill="url(#wind)" stroke="#f4a28c" stroke-width="2"/>
+    <path d="M18 49q5-22 32-26l8 53-9 28-38 4z" fill="url(#wind)" stroke="#efaa92" stroke-width="2"/>
+    <path d="m76 32 7 54m27-51 7 53m27-51 8 53m27-50 9 53m24-48 12 50" fill="none" stroke="#b37e86" stroke-width="2"/>
+    <path d="m70 89 190 12 7 15-195-5z" fill="#9c4257"/>
+    <path d="m74 96 182 11m-181 14 187 2" fill="none" stroke="#f5ad8c" stroke-width="2"/>
+    <path d="m13 111 35-6 7 12-43 8z" fill="url(#lamp)"/><path d="m15 130 37-4 8 9-39 3z" fill="#813b4c"/>
+    <path d="m8 59-9 5-4 18 7 4 7-18" fill="none" stroke="#d58576" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#29192d" stroke="#65384b" stroke-width="2"><ellipse cx="89" cy="140" rx="15" ry="19"/><ellipse cx="231" cy="131" rx="13" ry="17"/></g>
+    <g fill="#b98283" stroke="#e1a28d" stroke-width="2"><ellipse cx="89" cy="140" rx="7" ry="10"/><ellipse cx="231" cy="131" rx="6" ry="9"/></g>
+    <path d="M29 22q13-10 31-10m-45 88 34-6" fill="none" stroke="#ffd0a1" stroke-width="2"/>
+    <text x="131" y="110" fill="#ffd2b2" font-family="Arial,sans-serif" font-weight="700" font-size="11" letter-spacing="1">AUVORA</text>
+  </g>
+  <path fill="url(#leftfade)" d="M0 0h1712v255H0z"/>
+</svg>
