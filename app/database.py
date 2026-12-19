@@ -1,21 +1,40 @@
 import os
 
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "sqlite:///./busbooking.db"
-)
+
+def normalize_database_url(database_url: str) -> URL:
+    """Normalize Render's PostgreSQL URLs to the installed psycopg 3 driver."""
+    url = make_url(database_url)
+    if url.drivername in {"postgres", "postgresql", "postgresql+psycopg2"}:
+        return url.set(drivername="postgresql+psycopg")
+    return url
+
+
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+IS_RENDER = os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
+DATABASE_URL_VALUE = os.getenv("DATABASE_URL", "").strip()
+
+if not DATABASE_URL_VALUE:
+    if APP_ENV == "production" or IS_RENDER:
+        raise RuntimeError("DATABASE_URL must be configured for production. Set it to the Render PostgreSQL connection string.")
+    DATABASE_URL_VALUE = "sqlite:///./busbooking.db"
+
+DATABASE_URL = normalize_database_url(DATABASE_URL_VALUE)
+if (APP_ENV == "production" or IS_RENDER) and DATABASE_URL.get_backend_name() != "postgresql":
+    raise RuntimeError("Production requires PostgreSQL. Configure DATABASE_URL with the Render PostgreSQL connection string.")
 
 connect_args = {}
 
-if DATABASE_URL.startswith("sqlite"):
+if DATABASE_URL.get_backend_name() == "sqlite":
     connect_args = {"check_same_thread": False}
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args=connect_args
+    connect_args=connect_args,
+    pool_pre_ping=True,
 )
 
 SessionLocal = sessionmaker(
@@ -129,3 +148,4 @@ def ensure_schema():
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_route_direction ON routes (origin, destination)"))
         connection.execute(text("CREATE INDEX IF NOT EXISTS ix_bookings_pnr ON bookings (pnr)"))
         connection.execute(text("CREATE INDEX IF NOT EXISTS ix_bookings_passenger_account_id ON bookings (passenger_account_id)"))
+        connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_active_trip_seat ON bookings (trip_id, seat_id) WHERE status = 'CONFIRMED'"))

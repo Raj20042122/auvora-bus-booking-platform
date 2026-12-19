@@ -62,13 +62,21 @@ def create_session(db: Session, account: PassengerAccount) -> tuple[str, object]
 
 
 def attach_session_cookie(response, raw: str, expires) -> None:
+    same_site = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
+    if same_site not in {"lax", "strict", "none"}:
+        raise RuntimeError("COOKIE_SAMESITE must be one of: lax, strict, none")
+    secure = os.getenv(
+        "COOKIE_SECURE",
+        os.getenv("APP_ENV", "development").lower() == "production",
+    ) in {True, "true", "1", "yes"}
+    if same_site == "none" and not secure:
+        raise RuntimeError("COOKIE_SECURE=true is required when COOKIE_SAMESITE=none")
     response.set_cookie(
         SESSION_COOKIE,
         raw,
         httponly=True,
-        secure=os.getenv("COOKIE_SECURE", os.getenv("APP_ENV", "development").lower() == "production")
-        in {True, "true", "1", "yes"},
-        samesite="lax",
+        secure=secure,
+        samesite=same_site,
         max_age=SESSION_DAYS * 24 * 60 * 60,
         expires=expires.replace(tzinfo=ZoneInfo("Asia/Kolkata")).astimezone(UTC),
         path="/",

@@ -124,3 +124,38 @@ docker compose up -d --build
 ```
 
 Open [http://localhost:8000](http://localhost:8000). The React production build and API are served from the same FastAPI origin. Existing deployment and database notes are in [RUNBOOK.md](RUNBOOK.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Render API and PostgreSQL deployment
+
+Deploy the backend as a Render Web Service and create a Render Managed PostgreSQL database in the same region. Set the service's `DATABASE_URL` to the database's **Internal Database URL**. Runtime URLs beginning with `postgres://` or `postgresql://` are normalized to SQLAlchemy's installed `psycopg` 3 driver. Production refuses to start with a missing URL or a SQLite URL instead of silently opening `busbooking.db`.
+
+Set these backend environment variables in the Render service dashboard:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Render PostgreSQL **Internal Database URL** (secret; use Render's database connection reference) |
+| `APP_ENV` | `production` |
+| `FRONTEND_URL` | Deployed Vercel origin, such as `https://auvora.vercel.app` |
+| `APP_ALLOWED_ORIGINS` | Exact Vercel origin(s), comma-separated if using multiple domains |
+| `COOKIE_SECURE` | `true` |
+| `COOKIE_SAMESITE` | `none` for the cross-site Vercel frontend and Render API; requires `COOKIE_SECURE=true` |
+| `ROVANA_ADMIN_TOKEN` | Optional; set a strong random secret if the admin console is enabled |
+| `GOOGLE_CLIENT_ID` | Optional Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Optional Google OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | Optional callback, `https://<render-service-host>/auth/google/callback` |
+
+Render supplies `PORT`; do not hardcode it in the service settings. For a Python runtime, use this Start Command:
+
+```sh
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+The Docker image uses the same host and reads `${PORT}` (falling back to `8000` for local Compose). Configure Render's Health Check Path as `/health`. `/health` returns only a generic status and does not include database details; `/ready` checks database connectivity and responds with a generic `503` when the database is unavailable.
+
+### Database setup and migration
+
+On startup, `ensure_schema()` creates missing tables and applies the project's existing additive schema upgrades to the configured database. This project does not currently use Alembic. The deployment does **not** copy, import, delete, or overwrite `busbooking.db`; configure a new Render PostgreSQL database explicitly. Back up any existing PostgreSQL database and rehearse upgrades against a staging database before deploying schema changes. Review duplicate confirmed trip-seat rows before upgrading: PostgreSQL will reject creation of the required active-seat uniqueness index rather than discard or alter bookings.
+
+The existing demo seeder creates simulated route, bus, trip, and seat inventory. It does not create passenger accounts or bookings. It does not import the local SQLite database. If migrating real records from SQLite is needed later, plan and verify a separate explicit data migration; SQLite and PostgreSQL files are not interchangeable.
+
+In Vercel, set `VITE_API_BASE_URL` to the Render service origin (for example, `https://auvora-api.onrender.com`, with no trailing slash). The Render `APP_ALLOWED_ORIGINS` value must contain that Vercel site's exact origin. The API enables credentialed CORS only for the configured origins; session cookies are `HttpOnly`, `Secure`, and `SameSite=None` for this cross-site setup. If using a custom domain on the same site as the API, review cookie policy for that domain pairing.
