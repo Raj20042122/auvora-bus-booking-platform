@@ -32,6 +32,7 @@ class TicketSnapshot:
     cancellation_policy: str
     fare_breakdown: str = ""
     contact: str = ""
+    demo_label: str = ""
 
 
 def confirmation_subject(ticket: TicketSnapshot) -> str:
@@ -63,6 +64,8 @@ def confirmation_html(ticket: TicketSnapshot, logo_url: str = "") -> str:
     ]
     if ticket.fare_breakdown:
         rows.insert(-1, ("Fare breakdown", ticket.fare_breakdown))
+    if ticket.demo_label:
+        rows.insert(0, ("Inventory", ticket.demo_label))
     cells = "".join(
         '<tr><td style="padding:10px 0;border-bottom:1px solid #ead8d0;'
         'color:#705863;font-size:13px;vertical-align:top;width:38%;">'
@@ -183,6 +186,8 @@ def render_ticket_pdf(ticket: TicketSnapshot) -> bytes:
     pnr_style = ParagraphStyle("pnr", parent=heading, fontSize=21, textColor=rose)
     story = [header, Spacer(1, 5 * mm), p("BOOKING REFERENCE", label),
              p(ticket.pnr, pnr_style), p(f"Status: {ticket.status}")]
+    if ticket.demo_label:
+        story.append(p(ticket.demo_label))
     story += section("Journey details", [
         ("Route", f"{ticket.origin} to {ticket.destination}"),
         ("Travel date", ticket.travel_date), ("Departure", ticket.departure),

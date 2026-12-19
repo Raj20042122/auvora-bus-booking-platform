@@ -65,6 +65,7 @@ def ticket_snapshot(
     return TicketSnapshot(
         pnr=booking.pnr, status=booking.status,
         operator=operator.name if operator else "Not provided",
+        demo_label=operator.demo_label if operator else "DEMO DATA: simulated service.",
         bus_name=trip.bus_name, bus_type=trip.bus_type,
         origin=route.origin, destination=route.destination,
         travel_date=trip.travel_date.strftime("%d %b %Y"),

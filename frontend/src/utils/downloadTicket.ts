@@ -58,6 +58,7 @@ export async function downloadTicket(summary: BookingSummary) {
   row('Departure', time(trip?.departure_at));
   row('Arrival', time(trip?.arrival_at));
   row('Bus service', [trip?.operator_name, trip?.bus_name, trip?.bus_type].filter(Boolean).join(' / ') || 'Not provided');
+  if (trip?.demo_label) row('Inventory', trip.demo_label);
   row('Boarding', boardingStop?.name ?? 'Not provided');
   row('Dropping', dropStop?.name ?? 'Not provided');
   for (const passenger of booking.passengers?.length ? booking.passengers : [{ name: booking.passenger_name, age: null, gender: null, seat_number: booking.seat_numbers[0] }]) {

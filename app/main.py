@@ -38,7 +38,13 @@ from app.schemas import (
     SeatResponse,
     TripSearchResponse,
 )
-from app.seeding import DEMO_NOTICE, OPERATORS, REFERENCE_NOTICE, REFERENCE_OPERATORS, seed_demo_data
+from app.seeding import (
+    DEMO_NOTICE,
+    LEGACY_DEMO_OPERATORS,
+    OPERATORS,
+    demo_operator_index,
+    seed_demo_data,
+)
 from app.ticket_email import email_configured, ticket_email_worker
 from app.timeutils import india_now
 
@@ -485,10 +491,11 @@ def readiness(db: Session = Depends(get_db)):
 
 @app.get("/operators/catalogue")
 def operator_catalogue(db: Session = Depends(get_db)):
-    """Reference names only; these entries do not advertise bookable services."""
-    names = {name.casefold() for name in db.scalars(select(Operator.name)).all()}
-    return [{"name": name, "notice": REFERENCE_NOTICE}
-            for name in REFERENCE_OPERATORS if name.casefold() in names]
+    """List the named operators used for simulated inventory."""
+    rows = db.scalars(select(Operator).where(Operator.name.in_(OPERATORS))).all()
+    by_name = {operator.name: operator for operator in rows}
+    return [{"name": name, "notice": by_name[name].demo_label}
+            for name in OPERATORS if name in by_name]
 
 
 @app.get("/routes", response_model=list[RouteResponse])
@@ -606,7 +613,7 @@ def ensure_demo_search_inventory(
         db.commit()
         return
 
-    # Only the fictional demo operators may be used for generated services.
+    # Only explicitly labelled demo operators may be used for generated services.
     operators = db.scalars(select(Operator).where(
         Operator.active.is_(True), Operator.name.in_(OPERATORS), Operator.demo_label == DEMO_NOTICE
     ).order_by(Operator.id)).all()
@@ -631,10 +638,13 @@ def ensure_demo_search_inventory(
         departure = datetime.combine(travel_date, times.get(kind, time(9 + index * 4)))
         if travel_date == now.date() and departure < now:
             continue
-        operator = operators[index % len(operators)]
         kind_code = {"AC Seater": "ACS", "Non-AC Seater": "NAS", "AC Sleeper": "ACSLEEP",
                      "AC Semi-Sleeper": "ACSEMI", "Volvo-style AC Seater": "VOLVO"}[kind]
         registration = f"AUTO-{route.id:05d}-{kind_code}"
+        operator_index = demo_operator_index(registration)
+        operator = next((item for item in operators if item.name == OPERATORS[operator_index]), None) if operator_index is not None else None
+        if operator is None:
+            continue
         bus = db.scalar(select(Bus).where(Bus.registration == registration))
         if bus is not None and bus.operator_id not in {item.id for item in operators}:
             continue
@@ -733,6 +743,9 @@ def get_trips(
     query = select(Trip, Route, Bus, Operator).join(Route, Trip.route_id == Route.id).outerjoin(Bus, Trip.bus_id == Bus.id).outerjoin(Operator, Bus.operator_id == Operator.id)
     query = query.where(Trip.active.is_(True), Route.status == "ACTIVE")
     query = query.where((Bus.id.is_(None)) | ((Bus.active.is_(True)) & (Operator.active.is_(True))))
+    # Legacy demo trips without a bus remain available to existing bookings,
+    # but should not appear as new operator services in search.
+    query = query.where(~(Bus.id.is_(None) & Trip.bus_name.in_(LEGACY_DEMO_OPERATORS)))
     if route_id is not None:
         query = query.where(Trip.route_id == route_id)
 

@@ -1,7 +1,8 @@
 """Idempotent simulated inventory for the AUVORA demonstration platform."""
+import re
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.database import Base, engine
@@ -55,16 +56,72 @@ ROUTE_ESTIMATES = {
 }
 PAIRS = list(ROUTE_ESTIMATES)
 DIRECTIONS = list(dict.fromkeys(direction for pair in PAIRS for direction in (pair, pair[::-1])))
-OPERATORS = ["Auvora Demo Transit", "Northern Star Coach", "Hillline Mobility", "Royal Route Demo", "Bluecrest Intercity"]
-REFERENCE_OPERATORS = ("IntrCity SmartBus", "FlixBus", "zingbus plus", "Indo Canadian Express",
-                       "Indo Canadian Transport Co", "NueGo")
+OPERATORS = ("IntrCity SmartBus", "FlixBus", "zingbus plus", "Indo Canadian Express",
+             "Indo Canadian Transport Co", "NueGo")
+LEGACY_DEMO_OPERATORS = ("Auvora Demo Transit", "Rovana Demo Transit", "Northern Star Coach",
+                         "Hillline Mobility", "Royal Route Demo", "Bluecrest Intercity")
+LEGACY_DEMO_NOTICE = "Simulated demonstration inventory; not affiliated with real-world operators."
 REFERENCE_NOTICE = "Reference only; no verified AUVORA services or affiliation."
+DEMO_NOTICE = "DEMO DATA: simulated service; no operator affiliation or verified schedule."
+
+
+def demo_operator_index(registration: str) -> int | None:
+    """Map only our synthetic fleet identifiers to illustrative operator names."""
+    match = re.fullmatch(r"(DEMO|SEARCH)-(\d{3})", registration)
+    if match:
+        number = int(match.group(2))
+        if number < 1 or number > (20 if match.group(1) == "DEMO" else 9):
+            return None
+        return (number - 1 + (2 if match.group(1) == "SEARCH" else 0)) % len(OPERATORS)
+    match = re.fullmatch(r"AUTO-\d{5,}-(ACS|NAS|ACSLEEP|ACSEMI|VOLVO)", registration)
+    if match:
+        # The example fleet is assigned by vehicle category, never by route.
+        return {"ACS": 0, "NAS": 1, "ACSLEEP": 2, "ACSEMI": 3, "VOLVO": 4}[match.group(1)]
+    return None
+
+
+def prepare_demo_operators(db: Session, counts: dict[str, int]) -> list[Operator]:
+    """Adopt reference entries for simulated inventory and migrate only legacy demo buses."""
+    existing = {operator.name.casefold(): operator for operator in db.scalars(select(Operator)).all()}
+    operators = []
+    for name in OPERATORS:
+        operator = existing.get(name.casefold())
+        if operator is None:
+            operator = Operator(name=name, demo_label=DEMO_NOTICE, active=True)
+            db.add(operator)
+            counts["operators"] += 1
+        elif operator.demo_label in (REFERENCE_NOTICE, DEMO_NOTICE):
+            operator.demo_label = DEMO_NOTICE
+            operator.active = True
+        else:
+            raise RuntimeError(f"Operator {name} already exists outside the demo catalogue; review before seeding.")
+        operators.append(operator)
+    db.flush()
+
+    legacy = {operator.id for operator in existing.values()
+              if operator.name in LEGACY_DEMO_OPERATORS and operator.demo_label == LEGACY_DEMO_NOTICE}
+    for bus in db.scalars(select(Bus).where(Bus.operator_id.in_(legacy))).all():
+        index = demo_operator_index(bus.registration)
+        if index is None:
+            continue
+        operator = operators[index]
+        bus.operator_id = operator.id
+        # Keep trip IDs, seats and bookings intact; only update the demo label.
+        db.execute(update(Trip).where(
+            Trip.bus_id == bus.id, Trip.bus_name.in_(LEGACY_DEMO_OPERATORS)
+        ).values(bus_name=operator.name))
+    db.flush()
+    for operator_id in legacy:
+        if not db.scalar(select(Bus.id).where(Bus.operator_id == operator_id).limit(1)):
+            existing_operator = db.get(Operator, operator_id)
+            if existing_operator:
+                existing_operator.active = False
+    return operators
 BUS_TYPES = ["AC Seater"] * 4 + ["Non-AC Seater"] * 4 + ["AC Sleeper"] * 4 + ["AC Semi-Sleeper"] * 4 + ["Volvo-style AC Seater"] * 4
 POPULAR = [("Delhi", "Chandigarh"), ("Delhi", "Jaipur"), ("Chandigarh", "Amritsar"), ("Chandigarh", "Delhi")]
 SEARCH_ROUTES = [("Delhi", "Chandigarh"), ("Chandigarh", "Delhi"), ("Jalandhar", "Delhi"),
                  ("Delhi", "Jalandhar"), ("Ludhiana", "Delhi"), ("Delhi", "Jaipur"),
                  ("Amritsar", "Delhi"), ("Jalandhar", "Manali"), ("Manali", "Jalandhar")]
-DEMO_NOTICE = "Simulated demonstration inventory; not affiliated with real-world operators."
 
 
 def round_fare(amount: float) -> int:
@@ -114,32 +171,7 @@ def seed_demo_data(db: Session, days: int = 60) -> dict[str, int]:
             db.add_all([Stop(route_id=route.id, name=name, sequence=index + 1) for index, name in enumerate(names)])
     db.flush()
 
-    operators: list[Operator] = []
-    for name in OPERATORS:
-        operator = db.scalar(select(Operator).where(Operator.name == name))
-        if operator is None and name == "Auvora Demo Transit":
-            # Rename only this exact fictional demo operator in place. Existing
-            # bus and trip foreign keys remain valid, and booking rows are untouched.
-            operator = db.scalar(select(Operator).where(Operator.name == "Rovana Demo Transit"))
-            if operator is not None:
-                operator.name = name
-                operator.demo_label = DEMO_NOTICE
-                for legacy_trip in db.scalars(select(Trip).where(Trip.bus_name == "Rovana Demo Transit")).all():
-                    legacy_trip.bus_name = name
-                db.flush()
-        if operator is None:
-            operator = Operator(name=name, demo_label=DEMO_NOTICE)
-            db.add(operator)
-            counts["operators"] += 1
-        operators.append(operator)
-    # Reference names have no verified services in this application. Keep them
-    # inactive so they cannot be picked up as simulated bus operators.
-    existing_names = {name.casefold() for name in db.scalars(select(Operator.name)).all()}
-    for name in REFERENCE_OPERATORS:
-        if name.casefold() not in existing_names:
-            db.add(Operator(name=name, demo_label=REFERENCE_NOTICE, active=False))
-            counts["operators"] += 1
-    db.flush()
+    operators = prepare_demo_operators(db, counts)
 
     buses: list[Bus] = []
     for index, bus_type in enumerate(BUS_TYPES):
