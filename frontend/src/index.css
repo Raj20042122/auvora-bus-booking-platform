@@ -308,7 +308,7 @@ input, select, button { accent-color: var(--terracotta); }
 .my-booking-pnr { margin:.15rem 0 0; color:var(--navy); font-size:.96rem; font-weight:800; letter-spacing:.035em; }
 .booking-status { display:inline-flex; align-items:center; gap:.35rem; border-radius:999px; padding:.35rem .65rem; font-size:.66rem; font-weight:750; text-transform:capitalize; }
 .booking-status-confirmed { background:#EAF5EE; color:#28704A; }
-.booking-status-cancelled { background:#F1F1F1; color:#62676B; }
+.booking-status-cancelled { background:#FCE5E5; color:#A83F45; }
 .my-booking-route { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.8rem; margin:1rem 0; border-radius:.7rem; background:#FFF8F1; padding:.8rem .9rem; }
 .my-booking-location { overflow:hidden; margin:0; color:var(--navy); font-size:1rem; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
 .my-booking-time { margin:.2rem 0 0; color:var(--muted); font-size:.75rem; }

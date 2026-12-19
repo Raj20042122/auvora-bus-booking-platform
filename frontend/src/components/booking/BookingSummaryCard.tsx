@@ -16,7 +16,7 @@ export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
   return <article className="booking-ticket overflow-hidden">
     <div className="ticket-head flex flex-wrap items-center justify-between gap-4 px-5 py-5 text-white sm:px-6">
       <div><p className="text-[10px] font-bold uppercase tracking-[.15em] text-blue-200">Booking reference</p><p className="mt-1 font-display text-xl font-extrabold tracking-wide">{booking.pnr}</p></div>
-      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${confirmed ? 'bg-success/10 text-success' : 'bg-slate-200 text-slate-700'}`}><TicketCheck size={14} />{status}</span>
+      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${confirmed ? 'bg-success/10 text-success' : status === 'CANCELLED' ? 'booking-status-cancelled' : 'bg-slate-200 text-slate-700'}`}><TicketCheck size={14} />{status}</span>
     </div>
     <div className="grid gap-0 md:grid-cols-2">
       <div className="space-y-4 border-b border-line p-5 sm:p-6 md:border-b-0 md:border-r">
