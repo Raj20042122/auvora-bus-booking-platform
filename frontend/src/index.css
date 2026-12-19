@@ -20,6 +20,12 @@
   --charcoal: #241820;
   --muted: #82777A;
   --beige: #E8D3BD;
+  --button-primary: #B33958;
+  --button-hover: #962D49;
+  --button-active: #A83250;
+  --button-text: #FFFFFF;
+  --button-soft: #F3D5D0;
+  --button-gold: #E8B66B;
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
@@ -464,6 +470,40 @@ input, select, button { accent-color: var(--terracotta); }
   .home-search-card h2 { font-size: 1.15rem; }
   .home-search-card > div:first-child > a { font-size: .78rem; }
   .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: start; }
+}
+/* Action colors are scoped to controls so decorative travel accents stay intact. */
+button.bg-blue, a.bg-blue, button.bg-terracotta, a.bg-terracotta,
+.auth-submit, .premium-link-button, .my-bookings-new-trip, .my-booking-ticket-link,
+.destination-arrow {
+  background-color: var(--button-primary);
+  color: var(--button-text);
+}
+button.bg-blue, a.bg-blue, button.bg-terracotta, a.bg-terracotta,
+.premium-link-button, .my-bookings-new-trip, .my-booking-ticket-link {
+  box-shadow: 0 3px 9px rgba(121, 35, 65, .16);
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+button.bg-blue:hover:not(:disabled), a.bg-blue:hover, button.bg-terracotta:hover:not(:disabled),
+a.bg-terracotta:hover, .auth-submit:hover:not(:disabled), .premium-link-button:hover,
+.my-bookings-new-trip:hover, .my-booking-ticket-link:hover, .destination-image:hover .destination-arrow {
+  background-color: var(--button-hover);
+}
+button.bg-blue:active:not(:disabled), a.bg-blue:active, button.bg-terracotta:active:not(:disabled),
+a.bg-terracotta:active, .premium-link-button:active, .my-bookings-new-trip:active,
+.my-booking-ticket-link:active, nav a.bg-terracotta, button.bg-blue[aria-pressed="true"] {
+  background-color: var(--button-active);
+}
+button.bg-blue[aria-pressed="true"] { border-color: var(--button-active); }
+.my-booking-ticket-link { border-color: var(--button-primary); }
+.my-booking-ticket-link:hover { border-color: var(--button-hover); }
+.auth-submit, .auth-submit:hover:not(:disabled) { background: var(--button-primary) !important; }
+.auth-submit:hover:not(:disabled) { background: var(--button-hover) !important; }
+.auth-submit:active:not(:disabled) { background: var(--button-active) !important; }
+button.bg-blue:disabled, button.bg-terracotta:disabled { background-color: var(--button-soft); color: var(--button-hover); }
+button.bg-blue:focus-visible, a.bg-blue:focus-visible, button.bg-terracotta:focus-visible,
+a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:focus-visible,
+.my-bookings-new-trip:focus-visible, .my-booking-ticket-link:focus-visible {
+  outline: 2px solid var(--button-gold); outline-offset: 3px;
 }
 @media print { header, footer, .print-hidden, button, a { display: none !important; } body { background: #fff; } .printable { max-width: 100%; padding: 0; } .printable * { box-shadow: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
