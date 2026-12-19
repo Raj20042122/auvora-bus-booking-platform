@@ -161,3 +161,25 @@ The existing demo seeder creates simulated route, bus, trip, and seat inventory.
 In Vercel, set the production environment variable `VITE_API_BASE_URL` to `https://auvora-bus-booking-platform.onrender.com` (no trailing slash). The tracked `frontend/.env.production` contains this non-secret default for production builds; the Vercel environment variable can override it. Keep the value in `frontend/.env.example` empty for local development so Vite continues to proxy API requests to `http://127.0.0.1:8000`.
 
 Set Render's `FRONTEND_URL` and `APP_ALLOWED_ORIGINS` to the exact Vercel production origin (for example, `https://<your-project>.vercel.app`). The API enables credentialed CORS for these exact configured origins and, in development only, `localhost`/`127.0.0.1` on ports 5173 and 5174. No wildcard origins are used. Session cookies are `HttpOnly`, `Secure`, and `SameSite=None` for this cross-site setup. If using a custom domain on the same site as the API, review cookie policy for that domain pairing.
+# Ticket email setup
+
+Ticket confirmation jobs are saved with newly confirmed bookings. The API
+process sends due jobs in the background and records provider acceptance;
+temporary failures are retried. Provider acceptance does not guarantee inbox
+delivery. Failed or expired jobs require manual review.
+
+To enable delivery on Render, verify a sending domain in Resend, then set:
+
+```text
+RESEND_API_KEY=<your Resend API key>
+TICKET_EMAIL_FROM=AUVORA <tickets@your-verified-domain>
+FRONTEND_URL=https://your-frontend.vercel.app
+```
+
+The frontend URL supplies the public email logo. Restart the backend after
+changing environment variables. Without the first two variables, jobs remain
+queued and no email is sent. Create a new test booking with an email address
+you control, then check the Resend dashboard and the attached PDF. Existing
+confirmed bookings are not automatically re-emailed.
+
+My Bookings provides **Download PDF ticket** for a saved booking.

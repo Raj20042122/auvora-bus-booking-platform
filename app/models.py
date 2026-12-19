@@ -184,7 +184,9 @@ class TicketEmailJob(Base):
     __tablename__ = "ticket_email_jobs"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     pnr: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    recipient_email: Mapped[str | None] = mapped_column(String(150), nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     next_attempt_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive, index=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    failed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive)

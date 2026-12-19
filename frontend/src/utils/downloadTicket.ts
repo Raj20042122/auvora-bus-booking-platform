@@ -31,17 +31,25 @@ export async function downloadTicket(summary: BookingSummary) {
   text(`Status: ${booking.status}`, 16, 64);
   pdf.setFillColor(cream);
   pdf.roundedRect(16, 71, 178, 20, 3, 3, 'F');
-  text(`${route?.origin ?? 'Origin'}  >  ${route?.destination ?? 'Destination'}`, 21, 83, 15);
+  const routeLabel = `${route?.origin ?? 'Origin'}  >  ${route?.destination ?? 'Destination'}`;
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(15);
+  text(routeLabel, 21, 83, Math.min(15, 15 * 166 / Math.max(166, pdf.getTextWidth(routeLabel))));
   let y = 103;
   const row = (label: string, value: string) => {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11);
+    const lines: string[] = pdf.splitTextToSize(value, 124);
+    const height = Math.max(9, lines.length * 5 + 3);
+    if (y + height > 280) { pdf.addPage(); y = 20; }
     pdf.setFont('helvetica', 'bold');
     pdf.setTextColor(rose);
     text(label.toUpperCase(), 16, y, 9);
     pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(11);
     pdf.setTextColor(plum);
-    const lines: string[] = pdf.splitTextToSize(value, 124);
     pdf.text(lines, 66, y);
-    y += Math.max(9, lines.length * 5 + 3);
+    y += height;
     pdf.setDrawColor('#e6cfc4');
     pdf.line(16, y - 3, 194, y - 3);
   };
@@ -58,6 +66,12 @@ export async function downloadTicket(summary: BookingSummary) {
   }
   if (y > 260) { pdf.addPage(); y = 20; }
   row('Seats', booking.seat_numbers.join(', '));
+  if (trip?.fare_inr != null) {
+    row('Fare breakdown', `${booking.seat_numbers.length} seat(s) at INR ${trip.fare_inr.toLocaleString('en-IN')} each`);
+  }
   row('Total fare', booking.total_fare_inr == null ? 'Not provided' : `INR ${booking.total_fare_inr.toLocaleString('en-IN')}`);
-  pdf.save(`AUVORA-${booking.pnr}.pdf`);
+  if (y > 230) { pdf.addPage(); y = 20; }
+  row('Travel notes', 'Carry your ticket and arrive at the boarding point before departure.');
+  row('Cancellation', 'Review the cancellation options in My Bookings.');
+  pdf.save(`AUVORA_Ticket_${booking.pnr}.pdf`);
 }

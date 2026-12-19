@@ -33,3 +33,13 @@ def test_pdf_is_generated_in_memory():
     pdf = render_ticket_pdf(sample_ticket())
     assert pdf.startswith(b"%PDF-")
     assert len(pdf) > 1000
+
+
+def test_pdf_contains_journey_and_all_seats(monkeypatch):
+    from reportlab import rl_config
+
+    monkeypatch.setattr(rl_config, "pageCompression", 0)
+    pdf = render_ticket_pdf(sample_ticket())
+    for value in (b"BUS-EXAMPLE", b"Delhi", b"Jaipur", b"Alex & Sam",
+                  b"Taylor", b"SEAT A1", b"SEAT A2", b"INR 1,120"):
+        assert value in pdf

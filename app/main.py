@@ -877,7 +877,7 @@ def create_booking(
         boarding_stop_id=boarding.id, drop_stop_id=dropping.id, status="CONFIRMED"
     ) for seat, passenger in zip(selected_seats, passenger_details, strict=True)]
     db.add_all(bookings)
-    db.add(TicketEmailJob(pnr=pnr))
+    db.add(TicketEmailJob(pnr=pnr, recipient_email=data.passenger_email))
 
     try:
         db.commit()

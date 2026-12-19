@@ -31,6 +31,7 @@ class TicketSnapshot:
     support: str
     cancellation_policy: str
     fare_breakdown: str = ""
+    contact: str = ""
 
 
 def confirmation_subject(ticket: TicketSnapshot) -> str:
@@ -60,6 +61,8 @@ def confirmation_html(ticket: TicketSnapshot, logo_url: str = "") -> str:
         )),
         ("Total fare", f"INR {ticket.total_fare_inr:,}"),
     ]
+    if ticket.fare_breakdown:
+        rows.insert(-1, ("Fare breakdown", ticket.fare_breakdown))
     cells = "".join(
         '<tr><td style="padding:10px 0;border-bottom:1px solid #ead8d0;'
         'color:#705863;font-size:13px;vertical-align:top;width:38%;">'
@@ -168,7 +171,7 @@ def render_ticket_pdf(ticket: TicketSnapshot) -> bytes:
             c.restoreState()
 
     header = Table([[BrandMark(), p("AUVORA", brand), p("BUS E-TICKET", right)]],
-                   colWidths=[16 * mm, 79 * mm, 79 * mm])
+                   colWidths=[23 * mm, 72 * mm, 79 * mm])
     header.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), plum),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -192,6 +195,8 @@ def render_ticket_pdf(ticket: TicketSnapshot) -> bytes:
             f" · {passenger.details}" if passenger.details else ""
         )) for passenger in ticket.passengers
     ])
+    if ticket.contact:
+        story += section("Booking contact", [("Email", ticket.contact)])
     fare_rows = [("Total fare", f"INR {ticket.total_fare_inr:,}")]
     if ticket.fare_breakdown:
         fare_rows.insert(0, ("Fare breakdown", ticket.fare_breakdown))

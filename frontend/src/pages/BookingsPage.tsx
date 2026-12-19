@@ -97,7 +97,7 @@ function AccountBookingCard({ booking, onCancel, onDownload, downloading }: {
       {passengers.length > 0 && <details className="my-booking-passengers"><summary><UsersRound size={17} /> Passenger details <span>{passengers.length}</span><ChevronDown className="my-booking-expand" size={17} /></summary><div className="my-booking-passenger-list">{passengers.map((person, index) => <div key={`${person.seat_id ?? index}-${person.name}`}><strong>{person.name}</strong><span>Seat {person.seat_number || booking.seat_numbers[index] || '—'}{person.age != null ? ` · ${person.age} years` : ''}{person.gender ? ` · ${person.gender}` : ''}</span><span>{person.email} · {person.phone}</span></div>)}</div></details>}
       <div className="my-booking-actions">
         <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-ticket-link"><TicketCheck size={15} /> View e-ticket</Link>
-        <button type="button" disabled={downloading} onClick={() => onDownload(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> {downloading ? 'Preparing PDF…' : 'Download PDF ticket'}</button>
+        {confirmed && <button type="button" disabled={downloading} onClick={() => onDownload(booking.pnr)} className="my-booking-secondary-action"><Download size={15} /> {downloading ? 'Preparing PDF…' : 'Download PDF ticket'}</button>}
         {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-cancel-action"><CircleX size={15} /> Cancel booking</button>}
       </div>
     </div>
