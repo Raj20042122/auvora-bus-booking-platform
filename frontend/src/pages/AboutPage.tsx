@@ -1,16 +1,21 @@
-import { Armchair, CalendarDays, Database, ShieldCheck, TicketCheck } from 'lucide-react';
+import { Armchair, ArrowRight, CalendarDays, Database, ShieldCheck, TicketCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const features = [
-  { icon: CalendarDays, title: 'Search bus services', detail: 'Routes, departures, sample fares and current seat counts are loaded from the booking database.' },
-  { icon: Armchair, title: 'Choose seats with confidence', detail: 'Seat availability is refreshed and validated again by the booking service.' },
-  { icon: TicketCheck, title: 'Manage with a PNR', detail: 'Retrieve a reservation with its PNR and booking contact; cancellations use the booking API.' },
-  { icon: ShieldCheck, title: 'Booking confirmed by the service', detail: 'A booking is confirmed only after the backend accepts and saves the reservation.' },
+  { icon: CalendarDays, title: 'Find a service', detail: 'Compare route schedules, departure times, sample fares and current seat availability.' },
+  { icon: Armchair, title: 'Choose your seat', detail: 'Review the seat map and confirm availability before placing a reservation.' },
+  { icon: TicketCheck, title: 'Keep your plans close', detail: 'Return to your booking with its reference, or keep it together in your passenger account.' },
+  { icon: ShieldCheck, title: 'Clear booking details', detail: 'Review your itinerary and passenger information after the booking service confirms it.' },
 ];
 
 export function AboutPage() {
-  return <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-    <header className="rounded-lg bg-navy px-6 py-9 text-white sm:px-9 sm:py-11"><p className="text-xs font-bold uppercase tracking-[.14em] text-white/80">About AUVORA</p><h1 className="mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Your Journey, Your Way.</h1><p className="mt-4 max-w-2xl text-sm leading-7 text-white/90 sm:text-base">AUVORA is a bus-booking interface for finding intercity services, selecting seats and managing reservations by PNR.</p></header>
-    <section className="mt-9"><h2 className="font-display text-2xl font-bold text-navy">A clear booking experience</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">The website uses route, trip, seat and booking data from its FastAPI service.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{features.map(({ icon: Icon, title, detail }) => <article key={title} className="rounded-lg border border-line bg-white p-5 shadow-card"><span className="grid size-10 place-items-center rounded-md bg-sky text-blue"><Icon size={19} /></span><h3 className="mt-4 font-semibold text-navy">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{detail}</p></article>)}</div></section>
-    <section className="mt-7 flex gap-4 rounded-lg border border-amber-200 bg-amber-50 p-5 text-amber-950"><Database size={19} className="mt-0.5 shrink-0" /><div><h2 className="font-semibold">Demonstration inventory</h2><p className="mt-1 text-sm leading-6">Operators, vehicles, schedules and fares are simulated examples. Distances and journey times are approximate; fares are not live quotes or guaranteed prices. AUVORA is not affiliated with any real transport operator, and the app does not process payments.</p></div></section>
-  </div>;
+  return <main className="page-shell page-shell-wide">
+    <section className="about-hero">
+      <div className="about-hero-copy"><p className="page-eyebrow page-eyebrow-light">A little about AUVORA</p><h1>A better way<br /><em>to get there.</em></h1><p>Thoughtfully chosen routes, clear trip details and a calmer way to plan your next bus journey.</p><Link to="/search" className="premium-link-button">Explore bus tickets <ArrowRight size={17} /></Link></div>
+      <div className="about-hero-note"><span>AUVORA</span><span>Travel, considered.</span></div>
+    </section>
+    <section className="about-intro"><div><p className="page-eyebrow">How it works</p><h2>A simpler journey from search to seat.</h2></div><p>AUVORA brings trip search, seat selection and reservation details into one focused experience. Route and booking information is supplied by the booking service, so you can review the details before you continue.</p></section>
+    <section className="about-feature-grid" aria-label="Booking features">{features.map(({ icon: Icon, title, detail }, index) => <article key={title} className="about-feature"><span className="about-feature-index">0{index + 1}</span><span className="about-feature-icon"><Icon size={20} strokeWidth={1.8} /></span><h3>{title}</h3><p>{detail}</p></article>)}</section>
+    <aside className="notice-panel"><Database size={20} /><div><h2>About the schedules shown</h2><p>Operators, vehicles, schedules and fares are simulated examples. Distances and journey times are approximate; fares are not live quotes or guaranteed prices. AUVORA is not affiliated with a real transport operator and does not process payments.</p></div></aside>
+  </main>;
 }

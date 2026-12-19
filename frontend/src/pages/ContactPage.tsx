@@ -1,12 +1,16 @@
-import { ArrowRight, CircleHelp, TicketCheck } from 'lucide-react';
+import { ArrowRight, CircleHelp, FileQuestion, Headset, TicketCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function ContactPage() {
-  return <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-    <span className="grid size-12 place-items-center rounded-xl bg-sky text-blue"><CircleHelp size={23} /></span>
-    <p className="mt-5 text-xs font-bold uppercase tracking-[.15em] text-blue">Contact & support</p><h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">How can we help?</h1>
-    <p className="mt-4 text-sm leading-7 text-muted">This project currently has no customer-support contact channel connected to the booking service. For an existing reservation, you can retrieve its details with the PNR and request cancellation from the booking page.</p>
-    <Link to="/bookings" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue px-5 text-sm font-semibold text-white hover:bg-blue-700"><TicketCheck size={17} /> Manage a booking <ArrowRight size={16} /></Link>
-    <div className="mt-10 rounded-2xl border border-line bg-white p-5 shadow-card"><h2 className="font-display font-bold text-navy">Can’t find a booking?</h2><p className="mt-2 text-sm leading-6 text-muted">Check that the PNR is entered as shown in the confirmation. If it still cannot be retrieved, no additional support endpoint is configured in this application.</p></div>
-  </div>;
+  return <main className="page-shell page-shell-wide">
+    <section className="support-hero"><div><p className="page-eyebrow page-eyebrow-light">Help &amp; support</p><h1>Good journeys start<br />with <em>clear answers.</em></h1><p>Manage a reservation or find quick guidance for using AUVORA.</p></div><span className="support-hero-mark"><Headset size={38} strokeWidth={1.35} /></span></section>
+    <div className="support-grid">
+      <section className="support-booking-card"><span className="support-icon"><TicketCheck size={21} /></span><p className="page-eyebrow">Need your itinerary?</p><h2>Find or manage a booking</h2><p>Retrieve a reservation with the PNR and email address or phone number used when booking. You can review its details and request cancellation when available.</p><Link to="/bookings" className="premium-link-button">Manage a booking <ArrowRight size={17} /></Link></section>
+      <section className="support-faq"><div className="support-faq-heading"><span className="support-icon"><CircleHelp size={21} /></span><div><p className="page-eyebrow">Common questions</p><h2>Quick answers</h2></div></div>
+        <details open><summary><FileQuestion size={17} />What do I need to retrieve a booking?</summary><p>Enter the PNR exactly as shown in your confirmation and the email address or phone number used for that reservation.</p></details>
+        <details><summary><TicketCheck size={17} />Can I cancel my reservation?</summary><p>Confirmed reservations can be cancelled through Manage booking. The service updates the booking and releases the seats; it does not process refunds.</p></details>
+        <details><summary><CircleHelp size={17} />Where can I get more help?</summary><p>This project does not currently have a separate customer-support contact channel. Use the booking details and guidance available in the app.</p></details>
+      </section>
+    </div>
+  </main>;
 }

@@ -6,6 +6,7 @@ import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
 import { useAuth } from '../contexts/AuthContext';
 import { apiErrorMessage } from '../services/apiClient';
+import { AuthStory } from '../components/common/AuthStory';
 
 export function RegisterPage() {
   const { account, loading, register } = useAuth();
@@ -29,6 +30,8 @@ export function RegisterPage() {
     finally { setBusy(false); }
   }
   return <section className="auth-page auth-page-register">
+    <div className="auth-layout">
+    <AuthStory mode="register" />
     <div className="auth-card">
       <header className="auth-heading">
         <p className="auth-eyebrow">Passenger account</p>
@@ -45,6 +48,7 @@ export function RegisterPage() {
         <Button className="auth-submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</Button>
       </form>
       <p className="auth-secondary">Already have an account? <Link to="/sign-in">Sign in</Link></p>
+    </div>
     </div>
   </section>;
 }

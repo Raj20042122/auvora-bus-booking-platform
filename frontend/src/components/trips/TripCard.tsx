@@ -15,10 +15,10 @@ export function TripCard({ item, route, onChoose }: TripCardProps) {
   const duration = item.trip.duration_minutes ?? route?.duration_minutes ?? 0;
   const durationLabel = duration ? `${Math.floor(duration / 60)}h${duration % 60 ? ` ${duration % 60}m` : ''}` : 'Duration unavailable';
   const fare = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(item.trip.fare_inr ?? 0);
-  return <article className="overflow-hidden rounded-lg border border-line bg-white shadow-card transition hover:border-blue/40 hover:shadow-pop">
+  return <article className="trip-card">
     <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1.1fr_1.5fr_1fr_auto] lg:items-center">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-md bg-sky text-blue"><BusFront size={21} /></span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#F6E9DC] text-terracotta"><BusFront size={22} strokeWidth={1.75} /></span>
         <div className="min-w-0"><h3 className="truncate font-display text-base font-bold text-ink">{item.trip.operator_name || item.trip.bus_name}</h3><p className="mt-1 truncate text-xs text-muted">{item.trip.bus_name} · {item.trip.bus_type}</p><p className="mt-1 text-[10px] text-muted">Service {item.trip.registration || `RV-${String(item.trip.id).padStart(5, '0')}`}</p></div>
       </div>
       <div className="flex min-w-0 items-center gap-3 rounded-xl bg-canvas px-4 py-3">

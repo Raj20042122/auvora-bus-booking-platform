@@ -145,11 +145,11 @@ export function SeatBookingPage() {
   const totalFare = (trip.fare_inr ?? 0) * selectedSeats.length;
   const decks = [...new Set(seats.map((seat) => seat.deck || 'lower'))];
 
-  return <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-11">
+  return <main className="page-shell page-shell-wide">
     <Link to="/search" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-blue"><ArrowLeft size={16} /> Back to results</Link>
     <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-        <div className="bg-navy px-5 py-5 text-white sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-200">Step 1 · Select a seat</p><h1 className="mt-2 font-display text-2xl font-bold">Choose your seat</h1><p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-blue-100"><span className="inline-flex items-center gap-1.5"><MapPin size={15} />{route.origin} → {route.destination}</span><span className="inline-flex items-center gap-1.5"><CalendarDays size={15} />{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric' })}</span></p><p className="mt-1 text-xs text-blue-100/70">{trip.bus_name}</p></div>
+      <section className="seat-layout-panel overflow-hidden">
+        <div className="ticket-head px-5 py-5 text-white sm:px-7"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-peach">Step 1 · Select a seat</p><h1 className="mt-2 font-display text-2xl font-bold">Choose your seat</h1><p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80"><span className="inline-flex items-center gap-1.5"><MapPin size={15} />{route.origin} → {route.destination}</span><span className="inline-flex items-center gap-1.5"><CalendarDays size={15} />{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric' })}</span></p><p className="mt-1 text-xs text-white/65">{trip.bus_name}</p></div>
         <div className="p-5 sm:p-7">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-navy">Seat availability</h2><p className="mt-1 text-xs text-muted">{availableSeats} of {seats.length} seats available · checked live</p></div><Button type="button" variant="secondary" size="small" onClick={refreshAvailability} disabled={refreshing}>{refreshing ? <LoaderCircle size={15} className="animate-spin" /> : <RotateCw size={15} />} Refresh</Button></div>
           <div className="mb-4 flex flex-wrap gap-4 text-xs text-slate-600"><span className="inline-flex items-center gap-2"><i className="size-3 rounded border border-slate-300 bg-white" />Available</span><span className="inline-flex items-center gap-2"><i className="size-3 rounded bg-blue" />Selected</span><span className="inline-flex items-center gap-2"><i className="size-3 rounded bg-slate-200" />Booked</span></div>
@@ -169,8 +169,8 @@ export function SeatBookingPage() {
         </div>
       </section>
 
-      <aside className="space-y-5">
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+      <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <div className="passenger-panel p-5 sm:p-6">
           <p className="text-[10px] font-bold uppercase tracking-[.16em] text-blue">Step 2 · Traveller</p><h2 className="mt-2 font-display text-xl font-bold text-navy">Passenger details</h2><p className="mt-1 text-sm text-muted">Enter traveller details for each selected seat. This is a demo reservation; no payment is processed.</p>
           <form className="mt-6 space-y-4" onSubmit={handleSubmit(reserve)} noValidate>
             {selectedSeats.map((seat, index) => <fieldset key={seat.id} className="space-y-3 rounded-xl border border-line p-4"><legend className="px-1 text-sm font-bold text-navy">Passenger {index + 1} ? Seat {seat.seat_number}</legend>
@@ -191,5 +191,5 @@ export function SeatBookingPage() {
         </div>
       </aside>
     </div>
-  </div>;
+  </main>;
 }

@@ -7,6 +7,7 @@ import { Loading } from '../components/common/Loading';
 import { useAuth } from '../contexts/AuthContext';
 import { apiErrorMessage } from '../services/apiClient';
 import { accountsApi } from '../services/accounts';
+import { AuthStory } from '../components/common/AuthStory';
 
 function GoogleMark() {
   return <svg aria-hidden="true" className="auth-google-mark" viewBox="0 0 24 24">
@@ -39,6 +40,8 @@ export function SignInPage() {
   }
 
   return <section className="auth-page">
+    <div className="auth-layout">
+    <AuthStory mode="signin" />
     <div className="auth-card">
       <header className="auth-heading">
         <p className="auth-eyebrow">Passenger account</p>
@@ -64,6 +67,7 @@ export function SignInPage() {
       <button type="button" onClick={() => accountsApi.googleSignIn()} className="auth-google-button"><GoogleMark /><span>Continue with Google</span></button>
       <p className="auth-secondary">New to AUVORA? <Link to="/register">Create an account</Link></p>
       <p className="auth-guest"><Link to="/bookings">Retrieve a guest booking</Link></p>
+    </div>
     </div>
   </section>;
 }

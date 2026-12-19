@@ -92,18 +92,14 @@ export function SearchPage() {
     setParams({ ...(values.routeId ? { route_id: String(values.routeId) } : {}), origin: values.origin, destination: values.destination, travel_date: values.travelDate });
   }
 
-  return <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8 lg:py-12">
+  return <main className="page-shell page-shell-wide">
     <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-blue"><ArrowLeft size={16} /> Back to home</Link>
-    <div className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-[.14em] text-blue">Search trips</p>
-      <h1 className="mt-2 font-display text-2xl font-bold text-navy sm:text-3xl">Find your next bus</h1>
-      <p className="mt-2 text-sm text-muted">Choose two cities and a date to see scheduled demonstration services.</p>
-      <div id="trip-search-form" className="mt-6">{routeError ? <Alert tone="error">{routeError}</Alert> : loadingRoutes ? <Loading label="Loading routes…" /> : <TripSearchForm routes={routes} initialRouteId={validRouteId ? routeId : undefined} initialOrigin={origin} initialDestination={destination} initialDate={travelDate || localDate(1)} onSearch={search} />}</div>
-    </div>
+    <section className="search-intro-panel mt-5"><p className="page-eyebrow">Trip search</p><h1>Find a better way to get there.</h1><p>Choose your cities and travel date to explore scheduled services.</p></section>
+    <div id="trip-search-form" className="search-form-panel">{routeError ? <Alert tone="error">{routeError}</Alert> : loadingRoutes ? <Loading label="Loading routes…" /> : <TripSearchForm routes={routes} initialRouteId={validRouteId ? routeId : undefined} initialOrigin={origin} initialDestination={destination} initialDate={travelDate || localDate(1)} onSearch={search} />}</div>
 
     {canSearch && <section className="mt-9" aria-live="polite">
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-lg border border-line bg-white p-4" aria-label="Bus search filters">
+        <aside className="filter-panel h-fit" aria-label="Bus search filters">
           <div className="flex items-center justify-between border-b border-line pb-3"><h3 className="font-semibold text-navy">Filter buses</h3><button type="button" onClick={clearFilters} className="text-xs font-semibold text-blue hover:text-blue-700">Clear all</button></div>
           <div className="mt-4 space-y-4">
             <div><label className="field-label" htmlFor="filter-bus-type">Bus type</label><select id="filter-bus-type" className="field-control min-h-10 py-2 text-xs" value={busType} onChange={(event) => setBusType(event.target.value)}><option value="">All types</option>{busTypes.map((type) => <option key={type}>{type}</option>)}</select></div>
@@ -117,7 +113,7 @@ export function SearchPage() {
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-blue">Search results</p><h2 className="mt-1 font-display text-xl font-bold text-navy sm:text-2xl">{route ? `${route.origin} to ${route.destination}` : origin && destination ? `${origin} to ${destination}` : 'Available buses'}</h2><p className="mt-1 text-sm text-muted">{formatDate(travelDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} | {loadingTrips ? 'Checking availability...' : `${visibleTrips.length} shown | ${trips.length} buses found`}</p></div><label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600"><ArrowUpDown size={15} className="text-blue" /><span>Sort by</span><select aria-label="Sort buses" className="field-control min-h-10 w-auto py-2 text-xs" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}><option value="departure">Departure</option><option value="arrival">Arrival</option><option value="fare">Price</option><option value="duration">Duration</option></select></label></div>
+          <div className="results-toolbar mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-blue">Search results</p><h2 className="mt-1 font-display text-xl font-bold text-navy sm:text-2xl">{route ? `${route.origin} to ${route.destination}` : origin && destination ? `${origin} to ${destination}` : 'Available buses'}</h2><p className="mt-1 text-sm text-muted">{formatDate(travelDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} | {loadingTrips ? 'Checking availability...' : `${visibleTrips.length} shown | ${trips.length} buses found`}</p></div><label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600"><ArrowUpDown size={15} className="text-blue" /><span>Sort by</span><select aria-label="Sort buses" className="field-control min-h-10 w-auto py-2 text-xs" value={sort} onChange={(event) => setSort(event.target.value as SortMode)}><option value="departure">Departure</option><option value="arrival">Arrival</option><option value="fare">Price</option><option value="duration">Duration</option></select></label></div>
           {error && <Alert tone="error" className="mb-4">{error} <button type="button" className="ml-1 font-bold underline" onClick={() => setRetryKey((value) => value + 1)}>Try again</button></Alert>}
           {loadingTrips ? <div className="grid gap-3">{[1, 2, 3].map((key) => <TripSkeleton key={key} />)}</div> : error ? null : visibleTrips.length ? <>
             <div className="grid gap-3">{visibleTrips.map((item) => <TripCard key={item.trip.id} item={item} route={routes.find((value) => value.id === item.trip.route_id) ?? (origin && destination ? { id: item.trip.route_id, name: `${origin} to ${destination}`, origin, destination } : undefined)} onChoose={() => navigate(`/booking/${item.trip.id}`)} />)}</div>
@@ -126,5 +122,5 @@ export function SearchPage() {
         </div>
       </div>
     </section>}
-  </div>;
+  </main>;
 }
