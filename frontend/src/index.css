@@ -59,13 +59,15 @@ input, select, button { accent-color: var(--terracotta); }
 .city-select-trigger svg { flex:none; color:var(--muted); transition:transform .16s; }
 .city-select-chevron-open { transform:rotate(180deg); }
 .city-select-placeholder { color:var(--charcoal); }
-.city-select-popup { position:absolute; top:calc(100% + .35rem); left:0; z-index:30; width:max(100%, 19rem); max-width:calc(100vw - 2rem); border:1px solid #dec6da; border-radius:1rem; background:#fff8f7; padding:.85rem; box-shadow:0 14px 35px rgba(50,19,38,.23),0 2px 6px rgba(50,19,38,.08); color:var(--navy); }
+.city-select-popup { position:absolute; top:calc(100% + .35rem); left:0; z-index:30; display:flex; flex-direction:column; width:max(100%, 19rem); max-width:calc(100vw - 2rem); border:1px solid #dec6da; border-radius:1rem; background:#fff8f7; padding:.85rem; box-shadow:0 14px 35px rgba(50,19,38,.23),0 2px 6px rgba(50,19,38,.08); color:var(--navy); }
+.city-select-popup-above { top:auto; bottom:calc(100% + .35rem); }
+.city-select-title, .city-select-search { flex:none; }
 .city-select-title { margin:0 0 .6rem; font-size:.94rem; font-weight:800; }
 .city-select-search { display:flex; align-items:center; gap:.6rem; min-height:2.35rem; border:1px solid #cdb4ca; border-radius:.65rem; background:#f8eef3; padding:0 .7rem; color:#694765; }
 .city-select-search:focus-within { border-color:var(--terracotta); box-shadow:0 0 0 2px rgba(217,111,77,.16); }
 .city-select-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; padding:.4rem 0; color:var(--navy); font-size:.8rem; box-shadow:none; }
-.city-select-search input:focus { outline:0; }
-.city-select-list { max-height:min(25rem, 54vh); overflow-y:auto; overscroll-behavior:contain; margin-top:.45rem; scrollbar-width:thin; scrollbar-color:#bd9ab7 transparent; }
+.city-select-search input:focus { outline:0; box-shadow:none; }
+.city-select-list { min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:.45rem; scrollbar-width:thin; scrollbar-color:#bd9ab7 transparent; }
 .city-select-group { display:flex; align-items:center; gap:.4rem; margin:.6rem .25rem .35rem; color:#694765; font-size:.68rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
 .city-select-group svg { color:var(--terracotta); }
 .city-select-option { display:flex; width:100%; align-items:center; gap:.65rem; border:0; border-radius:.4rem; background:transparent; padding:.32rem .4rem; color:var(--navy); text-align:left; cursor:pointer; }
