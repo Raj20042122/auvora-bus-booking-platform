@@ -62,13 +62,13 @@ export function HomePage() {
   return <>
     <section className="home-hero relative isolate overflow-hidden text-white">
       <Header overHero />
-      <div className="mx-auto grid w-full min-w-0 grid-cols-1 min-h-[430px] max-w-[1530px] content-center gap-10 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:pb-[7.2rem] lg:pt-32">
+      <div className="mx-auto grid w-full min-w-0 grid-cols-1 min-h-[430px] max-w-[1530px] content-center gap-10 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:pb-[8.6rem] lg:pt-32">
         <div className="w-full min-w-0 max-w-2xl self-center">
-          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.75rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
-          <p className="mt-6 w-full min-w-0 max-w-2xl text-xl leading-7 text-white/90 sm:text-2xl lg:max-w-[700px] lg:text-[22px] lg:leading-[1.4]">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg lg:mt-8 lg:gap-x-12 lg:text-[22px]">
-            <span className="inline-flex items-center gap-3"><CircleCheck size={30} className="text-terracotta" /> Clear trip details</span>
-            <span className="inline-flex items-center gap-3"><TicketCheck size={30} className="text-terracotta" /> Manage bookings online</span>
+          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.25rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
+          <p className="mt-6 w-full min-w-0 max-w-2xl text-xl leading-7 text-white/90 sm:text-2xl lg:max-w-[700px] lg:text-[20px] lg:leading-[1.4]">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg lg:mt-8 lg:gap-x-12 lg:text-[20px]">
+            <span className="inline-flex items-center gap-3"><CircleCheck size={28} className="text-terracotta" /> Clear trip details</span>
+            <span className="inline-flex items-center gap-3"><TicketCheck size={28} className="text-terracotta" /> Manage bookings online</span>
           </div>
         </div>
       </div>
