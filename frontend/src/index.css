@@ -24,6 +24,11 @@
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--ivory); }
+/* One surface spans the header and content; the header never paints an edge. */
+.bookings-surface { --bookings-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); background:var(--bookings-background) fixed; }
+.bookings-surface > header { border:0; background:var(--bookings-background) fixed; box-shadow:none; }
+.bookings-surface > main { background:transparent; }
+.bookings-surface .my-booking-card,.bookings-surface .my-bookings-section,.bookings-surface .guest-lookup-panel,.bookings-surface .guest-welcome-panel,.bookings-surface .booking-tools,.bookings-surface .booking-overview-item,.bookings-surface .claim-booking-panel { background-color:#fff; }
 button, input, select { font: inherit; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 a { text-decoration: none; }

@@ -6,7 +6,7 @@ import { Header } from './Header';
 export function SiteLayout() {
   const { pathname, search } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [pathname, search]);
-  return <div className="flex min-h-screen flex-col bg-canvas text-ink">
+  return <div className={`flex min-h-screen flex-col text-ink ${pathname === '/bookings' ? 'bookings-surface' : 'bg-canvas'}`}>
     {pathname !== '/' && <Header />}
     <main className="flex-1"><Outlet /></main>
     <Footer />
