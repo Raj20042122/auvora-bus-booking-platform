@@ -117,9 +117,9 @@ input, select, button { accent-color: var(--terracotta); }
 .home-hero { position:relative; isolation:isolate; width:100%; min-height:clamp(28rem,39vw,48rem); margin:0; overflow:hidden; border:0; border-radius:0; background:var(--navy); color:var(--cream); }
 .home-hero::before { position:absolute; z-index:-1; inset:0; background-image:linear-gradient(180deg,rgba(36,16,28,.16) 0%,rgba(36,16,28,.04) 43%,transparent 75%,rgba(36,16,28,.18) 100%),url('/images/auvora-centered-hero.png'); background-position:center,center 60%; background-size:cover; background-repeat:no-repeat; content:''; }
 .home-hero-content { display:flex; min-height:inherit; flex-direction:column; align-items:center; justify-content:flex-start; margin-inline:auto; padding:clamp(6rem,7.3vw,8.25rem) 1.25rem 1.5rem; text-align:center; }
-.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.65rem,1.7vw,1.75rem); margin:0 0 .6rem; color:#F39A7C; font-size:clamp(.7rem,1.25vw,1.3rem); font-weight:800; letter-spacing:.25em; line-height:1.4; text-transform:uppercase; }
+.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.65rem,1.4vw,1.4rem); margin:0 0 .6rem; color:#F39A7C; font-size:clamp(.65rem,1vw,.9rem); font-weight:800; letter-spacing:.25em; line-height:1.4; text-transform:uppercase; }
 .home-hero-eyebrow::before,.home-hero-eyebrow::after { width:clamp(1.5rem,4.2vw,4.75rem); height:2px; background:#F39A7C; content:''; }
-.home-hero-title { max-width:100%; margin:0; color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-size:clamp(2.5rem,5.6vw,6.25rem); font-weight:700; letter-spacing:-.045em; line-height:1.04; text-wrap:balance; text-shadow:0 2px 18px rgba(36,16,28,.2); }
+.home-hero-title { max-width:100%; margin:0; color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-size:clamp(2.2rem,4.2vw,4.25rem); font-weight:700; letter-spacing:-.04em; line-height:1.08; text-wrap:balance; text-shadow:0 2px 18px rgba(36,16,28,.2); }
 .home-hero-accent { color: var(--peach); }
 .home-hero-loading { min-height: 3.5rem; margin: 0; font-size: 1.2rem; }
 .home-hero-subtitle { max-width: 38rem; margin: 1rem 0 0; color: rgba(255,245,234,.93); font-size: clamp(.95rem, 1.8vw, 1.2rem); line-height: 1.55; text-shadow: 0 1px 10px rgba(36,16,28,.35); }
