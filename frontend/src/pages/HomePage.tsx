@@ -2,6 +2,7 @@ import { ArrowRight, Armchair, BusFront, Clock3, MapPin, ShieldCheck } from 'luc
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
+import { GuestBookingLookup } from '../components/booking/GuestBookingLookup';
 import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
 import { TripSearchForm } from '../components/trips/TripSearchForm';
@@ -91,6 +92,8 @@ export function HomePage() {
         </button>)}</div> : <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">Route schedules are being updated. Use trip search to check again soon.</p>}
       </section>
 
+
+      <div className="mt-10"><GuestBookingLookup defaultOpen /></div>
 
       <section className="home-benefits mt-10 grid gap-5 rounded-2xl sm:grid-cols-3" aria-label="Booking information"><div className="home-benefit"><span className="home-benefit-icon"><Armchair size={22} /></span><div><h3>Choose your seat</h3><p>See the seat map before you confirm your trip.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><Clock3 size={22} /></span><div><h3>Know the details</h3><p>Review departure and arrival information while booking.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><ShieldCheck size={22} /></span><div><h3>Keep plans handy</h3><p>Retrieve your booking and PNR whenever you need it.</p></div></div></section>
 

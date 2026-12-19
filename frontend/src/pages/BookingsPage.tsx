@@ -1,28 +1,20 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Armchair, BusFront, CalendarDays, Check, ChevronDown, CircleHelp, CircleX, Copy, Download, MapPin, Search, TicketCheck, UsersRound, Wallet } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { ArrowRight, Armchair, BusFront, CalendarDays, Check, ChevronDown, CircleHelp, CircleX, Copy, Download, MapPin, TicketCheck, UsersRound, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { Button } from '../components/common/Button';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Loading } from '../components/common/Loading';
-import { BookingSummaryCard } from '../components/booking/BookingSummaryCard';
+import { GuestBookingLookup } from '../components/booking/GuestBookingLookup';
 import { useAuth } from '../contexts/AuthContext';
 import { accountsApi } from '../services/accounts';
 import { apiErrorMessage } from '../services/apiClient';
 import { bookingsApi } from '../services/bookings';
-import type { AccountBookingDto, BookingSummary } from '../types/api';
+import type { AccountBookingDto } from '../types/api';
 import { formatDate } from '../utils/dates';
 
-const lookupSchema = z.object({
-  pnr: z.string().trim().min(4, 'Enter your booking reference.').max(30, 'Booking reference is too long.'),
-  contact: z.string().trim().min(5, 'Enter the email or phone used for the booking.'),
-});
-type LookupFields = z.infer<typeof lookupSchema>;
 type BookingFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
-type CancelTarget = { kind: 'account'; booking: AccountBookingDto } | { kind: 'guest' };
+type CancelTarget = { kind: 'account'; booking: AccountBookingDto };
 
 const filters: { id: BookingFilter; label: string }[] = [
   { id: 'all', label: 'All bookings' },
@@ -106,7 +98,6 @@ function AccountBookingCard({ booking, onCancel, onDownload, downloading }: {
 
 export function BookingsPage() {
   const { account, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
   const [history, setHistory] = useState<Record<BookingFilter, AccountBookingDto[]>>({ all: [], upcoming: [], completed: [], cancelled: [] });
   const [filter, setFilter] = useState<BookingFilter>('all');
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -117,14 +108,8 @@ export function BookingsPage() {
   const [claimPnr, setClaimPnr] = useState('');
   const [claimContact, setClaimContact] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
-  const [lookupSummary, setLookupSummary] = useState<BookingSummary>();
-  const [lookupContact, setLookupContact] = useState('');
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const [lookupError, setLookupError] = useState('');
-  const [lookupNotice, setLookupNotice] = useState('');
   const [cancelTarget, setCancelTarget] = useState<CancelTarget>();
   const [cancelBusy, setCancelBusy] = useState(false);
-  const { register, handleSubmit, formState: { errors } } = useForm<LookupFields>({ resolver: zodResolver(lookupSchema), defaultValues: { pnr: '', contact: '' } });
 
   async function refreshHistory() {
     if (!account) return;
@@ -146,17 +131,6 @@ export function BookingsPage() {
   const currentBookings = history[filter];
   const visibleBookings = useMemo(() => currentBookings.slice(0, visibleCount), [currentBookings, visibleCount]);
 
-  async function lookupBooking(values: LookupFields) {
-    setLookupBusy(true); setLookupError(''); setLookupNotice(''); setLookupSummary(undefined);
-    const pnr = values.pnr.trim().toUpperCase();
-    const contact = values.contact.trim();
-    try {
-      const result = await bookingsApi.summary(pnr, contact);
-      setLookupSummary(result); setLookupContact(contact); setLookupNotice('Booking details verified.');
-    } catch (cause) { setLookupError(apiErrorMessage(cause, 'The booking could not be retrieved. Check the PNR and booking contact.')); }
-    finally { setLookupBusy(false); }
-  }
-
   async function claimBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (claimPnr.trim().length < 4 || claimContact.trim().length < 5) { setHistoryError('Enter a valid PNR and the booking email or phone.'); return; }
@@ -166,11 +140,6 @@ export function BookingsPage() {
       setClaimPnr(''); setClaimContact(''); await refreshHistory(); setHistoryNotice('The verified booking is now linked to your account.');
     } catch (cause) { setHistoryError(apiErrorMessage(cause, 'Booking could not be linked. Check the PNR and booking contact.')); }
     finally { setClaimBusy(false); }
-  }
-
-  function openTicket(pnr: string, contact?: string, print = false) {
-    if (contact) sessionStorage.setItem(`auvora-booking-contact:${pnr}`, contact);
-    navigate(`/confirmation/${encodeURIComponent(pnr)}${print ? '?print=1' : ''}`);
   }
 
   async function downloadBooking(pnr: string) {
@@ -186,31 +155,18 @@ export function BookingsPage() {
 
   async function confirmCancellation() {
     if (!cancelTarget) return;
-    setCancelBusy(true); setHistoryError(''); setLookupError(''); setHistoryNotice(''); setLookupNotice('');
+    setCancelBusy(true); setHistoryError(''); setHistoryNotice('');
     try {
-      if (cancelTarget.kind === 'account') {
-        await accountsApi.cancelBooking(cancelTarget.booking.pnr);
-        await refreshHistory();
-        setHistoryNotice('The booking service confirmed that this reservation is cancelled. No refund is processed by the current service.');
-      } else if (lookupSummary) {
-        const booking = await bookingsApi.cancel(lookupSummary.booking.pnr, lookupContact);
-        setLookupSummary({ ...lookupSummary, booking });
-        setLookupNotice('The booking service confirmed cancellation. No refund is processed by the current service.');
-      }
+      await accountsApi.cancelBooking(cancelTarget.booking.pnr);
+      await refreshHistory();
+      setHistoryNotice('The booking service confirmed that this reservation is cancelled. No refund is processed by the current service.');
     } catch (cause) {
-      const message = apiErrorMessage(cause, 'Cancellation could not be completed.');
-      if (cancelTarget.kind === 'account') setHistoryError(message); else setLookupError(message);
+      setHistoryError(apiErrorMessage(cause, 'Cancellation could not be completed.'));
     } finally { setCancelBusy(false); setCancelTarget(undefined); }
   }
 
   const counts = history;
   const total = counts.all.length;
-  const guestCanCancel = lookupSummary?.booking.status.toUpperCase() === 'CONFIRMED' && canCancel({
-    status: lookupSummary.booking.status,
-    travel_date: lookupSummary.trip?.travel_date ?? '',
-    departure_at: lookupSummary.trip?.departure_at ?? null,
-  });
-
   if (authLoading) return <main className="page-shell"><Loading label="Checking your account…" /></main>;
 
   return <main className="page-shell page-shell-wide my-bookings-page">
@@ -230,22 +186,7 @@ export function BookingsPage() {
       <details className="booking-tools"><summary>Link a guest booking to your account</summary><div className="booking-tools-content"><section className="claim-booking-panel"><div><p className="page-eyebrow">Guest reservation</p><h2>Link a booking to your account</h2><p>Use the PNR and the email or phone number provided when booking. The booking service verifies those details before linking.</p></div><form className="claim-booking-form" onSubmit={claimBooking}><div><label className="field-label" htmlFor="claim-pnr">Booking reference (PNR)</label><input id="claim-pnr" required minLength={4} maxLength={30} autoComplete="off" className="field-control uppercase" placeholder="e.g. BUS-AB12CD34EF" value={claimPnr} onChange={(event) => setClaimPnr(event.target.value.toUpperCase())} /></div><div><label className="field-label" htmlFor="claim-contact">Booking email or phone</label><input id="claim-contact" required minLength={5} maxLength={150} autoComplete="email" className="field-control" placeholder="Email address or phone" value={claimContact} onChange={(event) => setClaimContact(event.target.value)} /></div><Button disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link booking'}</Button></form></section></div></details>
     </> : <section className="guest-welcome-panel"><div className="guest-welcome-copy"><span className="booking-state-icon"><CircleHelp size={22} /></span><h2>Looking for a reservation?</h2><p>Enter the PNR and the email address or phone number used when booking. We’ll verify those details before showing ticket information.</p><Link to="/sign-in" className="guest-signin-link">Sign in to see account bookings <ArrowRight size={15} /></Link></div></section>}
 
-    <details className="booking-tools">
-      <summary>Retrieve a guest booking with PNR</summary>
-      <section className="guest-lookup-panel booking-tools-content" aria-labelledby="find-booking-title">
-      <div className="guest-lookup-heading"><span className="guest-lookup-icon"><Search size={18} /></span><div><p className="page-eyebrow">Guest booking</p><h2 id="find-booking-title">Find a booking</h2><p>Retrieve a ticket using its PNR and verified booking contact.</p></div></div>
-      <form className="guest-lookup-form" onSubmit={handleSubmit(lookupBooking)} noValidate>
-        <div><label className="field-label" htmlFor="booking-pnr">Booking reference (PNR)</label><input id="booking-pnr" autoComplete="off" placeholder="e.g. BUS-AB12CD34EF" className="field-control uppercase" {...register('pnr')} />{errors.pnr && <p className="field-error">{errors.pnr.message}</p>}</div>
-        <div><label className="field-label" htmlFor="booking-contact">Booking email or phone</label><input id="booking-contact" autoComplete="email" placeholder="name@example.com or phone number" className="field-control" {...register('contact')} />{errors.contact && <p className="field-error">{errors.contact.message}</p>}</div>
-        <Button type="submit" disabled={lookupBusy}>{lookupBusy ? 'Searching…' : <><Search size={16} /> Retrieve booking</>}</Button>
-      </form>
-      {lookupError && <Alert tone="error" className="mt-4">{lookupError}</Alert>}
-      {lookupNotice && <Alert tone="success" className="mt-4">{lookupNotice}</Alert>}
-      {lookupBusy && <div className="mt-5"><Loading label="Verifying and retrieving booking…" /></div>}
-      {lookupSummary && !lookupBusy && <div className="guest-lookup-result"><BookingSummaryCard summary={lookupSummary} /><div className="guest-result-actions"><Button variant="secondary" onClick={() => openTicket(lookupSummary.booking.pnr, lookupContact)}><TicketCheck size={15} /> View e-ticket</Button><Button variant="secondary" onClick={() => openTicket(lookupSummary.booking.pnr, lookupContact, true)}><Download size={15} /> Print / save PDF</Button>{guestCanCancel && <Button variant="danger" onClick={() => setCancelTarget({ kind: 'guest' })}>Cancel booking</Button>}</div>{lookupSummary.booking.status.toUpperCase() === 'CANCELLED' && <p className="mt-3 text-sm font-medium text-muted">This booking is cancelled. Refund processing is not available through the current booking service.</p>}</div>}
-      <p className="guest-lookup-privacy"><CircleHelp size={14} /> Your booking information is shown only after the booking service verifies the PNR and contact details.</p>
-      </section>
-    </details>
+    <GuestBookingLookup />
 
     {cancelTarget && <ConfirmDialog title="Cancel this booking?" description="The booking service will apply its cancellation rules and update the reservation status. The current service does not process refunds." confirmLabel="Cancel booking" busy={cancelBusy} onConfirm={confirmCancellation} onClose={() => { if (!cancelBusy) setCancelTarget(undefined); }} />}
   </main>;
