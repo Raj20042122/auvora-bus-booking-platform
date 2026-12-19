@@ -25,12 +25,6 @@ const journeyDescriptions: Record<string, string> = {
   Chandigarh: 'Capital to the City Beautiful',
   Amritsar: 'Capital to the Spiritual City',
 };
-const destinationPhotos: Record<string, string> = {
-  Manali: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=85',
-  Jaipur: 'https://images.unsplash.com/photo-1578999935853-4ec5fa6c1f60?auto=format&fit=crop&w=1200&q=85',
-  Chandigarh: 'https://images.unsplash.com/photo-1697308539764-74be3e4bb76b?auto=format&fit=crop&w=1200&q=85',
-  Amritsar: 'https://images.unsplash.com/photo-1761924422461-2aad2800020b?auto=format&fit=crop&w=1200&q=85',
-};
 
 export function HomePage() {
   const { account, loading: authLoading } = useAuth();
@@ -53,16 +47,6 @@ export function HomePage() {
     const ordered = routePriority.map((name) => available.find((route) => `${route.origin}-${route.destination}`.toLowerCase() === name.toLowerCase())).filter((route): route is RouteDto => Boolean(route));
     return [...ordered, ...available.filter((route) => !ordered.some((item) => item.id === route.id))].slice(0, 4);
   }, [routes]);
-
-  const destinations = useMemo(() => {
-    const seen = new Set<string>();
-    return featured.filter((route) => {
-      const key = route.destination.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, 3);
-  }, [featured]);
 
   const search = (values: { routeId?: number; origin: string; destination: string; travelDate: string }) => {
     const params = new URLSearchParams({ travel_date: values.travelDate, origin: values.origin, destination: values.destination });
@@ -107,7 +91,6 @@ export function HomePage() {
         </button>)}</div> : <p className="rounded-xl border border-line bg-white p-6 text-sm text-muted">Route schedules are being updated. Use trip search to check again soon.</p>}
       </section>
 
-      {destinations.length > 0 && <section className="home-destinations mt-16" aria-labelledby="destination-title"><div className="home-destinations-heading"><div className="home-destinations-eyebrow"><span aria-hidden="true" />Pick your next escape</div><h2 id="destination-title">Places worth the ride</h2></div><div className="grid gap-5 md:grid-cols-3">{destinations.map((route) => <button key={route.id} type="button" aria-label={`Search trips from ${route.origin} to ${route.destination}`} onClick={() => navigate(`/search?route_id=${route.id}`)} className="destination-image group relative flex min-h-64 items-end overflow-hidden rounded-2xl bg-dark-navy p-6 text-left text-white shadow-card" style={{ backgroundImage: `url("${destinationPhotos[route.destination] || destinationPhotos.Chandigarh}")` }}><span className="destination-card-copy relative z-10"><span className="destination-origin">From {route.origin}</span><span className="destination-name">{route.destination}</span></span><span className="destination-arrow" aria-hidden="true"><ArrowRight size={20} /></span></button>)}</div></section>}
 
       <section className="home-benefits mt-10 grid gap-5 rounded-2xl sm:grid-cols-3" aria-label="Booking information"><div className="home-benefit"><span className="home-benefit-icon"><Armchair size={22} /></span><div><h3>Choose your seat</h3><p>See the seat map before you confirm your trip.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><Clock3 size={22} /></span><div><h3>Know the details</h3><p>Review departure and arrival information while booking.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><ShieldCheck size={22} /></span><div><h3>Keep plans handy</h3><p>Retrieve your booking and PNR whenever you need it.</p></div></div></section>
 
