@@ -49,7 +49,7 @@ export function Header({ overHero = false }: { overHero?: boolean }) {
       <div className="hidden items-center gap-2 md:flex">
         {!loading && (account ? <div className="relative" ref={profileRef}>
           <button type="button" aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)} className={`profile-trigger inline-flex min-h-11 items-center gap-2.5 px-4 font-semibold ${overHero ? 'min-h-[52px] text-base' : 'text-sm'}`}>
-            <CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span className="profile-trigger-name">{firstName || 'My profile'}</span><span className="profile-trigger-dot" aria-hidden="true" /><ChevronDown size={17} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
+            <CircleUserRound size={overHero ? 23 : 21} strokeWidth={1.9} /><span className="profile-trigger-name">{firstName || 'My profile'}</span><ChevronDown size={17} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
           </button>
           {profileOpen && <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 text-ink shadow-pop" role="menu">
             <div className="border-b border-line px-4 py-3"><p className="truncate text-sm font-semibold text-navy">{account.full_name}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
