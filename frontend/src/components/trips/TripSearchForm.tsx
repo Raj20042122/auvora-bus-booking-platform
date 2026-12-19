@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeftRight, ArrowRight, CalendarDays, MapPin, Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { tripsApi } from '../../services/trips';
 import type { CityDto, RouteDto } from '../../types/api';
 import { localDate } from '../../utils/dates';
 import { Button } from '../common/Button';
+import { CitySelect } from './CitySelect';
 
 const schema = z.object({ origin: z.string().min(1, 'Choose a departure city.'), destination: z.string().min(1, 'Choose a destination.'), travelDate: z.string().min(1, 'Choose your travel date.') }).refine((value) => value.origin !== value.destination, { path: ['destination'], message: 'Choose two different cities.' });
 type Fields = z.infer<typeof schema>;
@@ -18,10 +19,9 @@ export function TripSearchForm({ routes, initialRouteId, initialOrigin, initialD
   const initialRoute = routes.find((route) => route.id === initialRouteId);
   const initialFrom = initialRoute?.origin ?? initialOrigin ?? '';
   const initialTo = initialRoute?.destination ?? initialDestination ?? '';
-  const { register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<Fields>({ resolver: zodResolver(schema), defaultValues: { origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate(1) } });
+  const { control, register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<Fields>({ resolver: zodResolver(schema), defaultValues: { origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate(1) } });
   const origin = watch('origin');
   const destination = watch('destination');
-  const sortedCities = useMemo(() => [...cities].sort((a, b) => a.name.localeCompare(b.name)), [cities]);
 
   useEffect(() => {
     let active = true;
@@ -36,9 +36,9 @@ export function TripSearchForm({ routes, initialRouteId, initialOrigin, initialD
     onSearch({ ...(route ? { routeId: route.id } : {}), origin: values.origin, destination: values.destination, travelDate: values.travelDate });
   });
   return <form className={`grid gap-4 ${compact ? 'md:grid-cols-[1fr_auto_1fr_1fr_auto]' : 'md:grid-cols-[1fr_auto_1fr_1fr_auto]'}`} onSubmit={submit}>
-    <div><label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-slate-500" htmlFor="search-origin"><MapPin size={14} className="text-blue" /> From</label><select id="search-origin" className="field-control" disabled={disabled || !cities.length} {...register('origin')}><option value="">Choose departure</option>{sortedCities.map((city) => <option key={city.id} value={city.name}>{city.name}, {city.state}</option>)}</select>{errors.origin && <p className="field-error">{errors.origin.message}</p>}</div>
+    <div><label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-slate-500" htmlFor="search-origin"><MapPin size={14} className="text-blue" /> From</label><Controller name="origin" control={control} render={({ field }) => <CitySelect id="search-origin" kind="departure" cities={cities} value={field.value} disabled={disabled || !cities.length} error={Boolean(errors.origin)} onChange={field.onChange} onBlur={field.onBlur} />} />{errors.origin && <p className="field-error">{errors.origin.message}</p>}</div>
     <button type="button" title="Swap origin and destination" aria-label="Swap origin and destination" className="mt-6 grid size-11 place-items-center self-end rounded-xl border border-line bg-white text-blue transition hover:bg-sky disabled:opacity-50" disabled={disabled || !origin || !destination} onClick={() => { setValue('origin', destination, { shouldValidate: true }); setValue('destination', origin, { shouldValidate: true }); }}><ArrowLeftRight size={18} /></button>
-    <div><label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-slate-500" htmlFor="search-destination"><MapPin size={14} className="text-blue" /> To</label><select id="search-destination" className="field-control" disabled={disabled || !cities.length} {...register('destination')}><option value="">Choose destination</option>{sortedCities.map((city) => <option key={city.id} value={city.name}>{city.name}, {city.state}</option>)}</select>{errors.destination && <p className="field-error">{errors.destination.message}</p>}</div>
+    <div><label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-slate-500" htmlFor="search-destination"><MapPin size={14} className="text-blue" /> To</label><Controller name="destination" control={control} render={({ field }) => <CitySelect id="search-destination" kind="destination" cities={cities} value={field.value} disabled={disabled || !cities.length} error={Boolean(errors.destination)} onChange={field.onChange} onBlur={field.onBlur} />} />{errors.destination && <p className="field-error">{errors.destination.message}</p>}</div>
     <div><label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-slate-500" htmlFor="travel-date"><CalendarDays size={14} className="text-blue" /> Travel date</label><input id="travel-date" type="date" min={localDate()} className="field-control" disabled={disabled} {...register('travelDate')} />{errors.travelDate && <p className="field-error">{errors.travelDate.message}</p>}</div>
     <div className="flex items-end"><Button type="submit" disabled={disabled || !routes.length || !cities.length} className="w-full md:w-auto"><Search size={17} /> Find buses <ArrowRight size={16} /></Button></div>
     {cityError && <p role="alert" className="field-error md:col-span-full">{cityError}</p>}
