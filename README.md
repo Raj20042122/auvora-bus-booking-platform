@@ -135,7 +135,7 @@ Set these backend environment variables in the Render service dashboard:
 |---|---|
 | `DATABASE_URL` | Render PostgreSQL **Internal Database URL** (secret; use Render's database connection reference) |
 | `APP_ENV` | `production` |
-| `FRONTEND_URL` | Deployed Vercel origin, such as `https://auvora.vercel.app` |
+| `FRONTEND_URL` | Exact deployed Vercel origin, such as `https://<your-project>.vercel.app` |
 | `APP_ALLOWED_ORIGINS` | Exact Vercel origin(s), comma-separated if using multiple domains |
 | `COOKIE_SECURE` | `true` |
 | `COOKIE_SAMESITE` | `none` for the cross-site Vercel frontend and Render API; requires `COOKIE_SECURE=true` |
@@ -158,4 +158,6 @@ On startup, `ensure_schema()` creates missing tables and applies the project's e
 
 The existing demo seeder creates simulated route, bus, trip, and seat inventory. It does not create passenger accounts or bookings. It does not import the local SQLite database. If migrating real records from SQLite is needed later, plan and verify a separate explicit data migration; SQLite and PostgreSQL files are not interchangeable.
 
-In Vercel, set `VITE_API_BASE_URL` to the Render service origin (for example, `https://auvora-api.onrender.com`, with no trailing slash). The Render `APP_ALLOWED_ORIGINS` value must contain that Vercel site's exact origin. The API enables credentialed CORS only for the configured origins; session cookies are `HttpOnly`, `Secure`, and `SameSite=None` for this cross-site setup. If using a custom domain on the same site as the API, review cookie policy for that domain pairing.
+In Vercel, set the production environment variable `VITE_API_BASE_URL` to `https://auvora-bus-booking-platform.onrender.com` (no trailing slash). The tracked `frontend/.env.production` contains this non-secret default for production builds; the Vercel environment variable can override it. Keep the value in `frontend/.env.example` empty for local development so Vite continues to proxy API requests to `http://127.0.0.1:8000`.
+
+Set Render's `FRONTEND_URL` and `APP_ALLOWED_ORIGINS` to the exact Vercel production origin (for example, `https://<your-project>.vercel.app`). The API enables credentialed CORS for these exact configured origins and, in development only, `localhost`/`127.0.0.1` on ports 5173 and 5174. No wildcard origins are used. Session cookies are `HttpOnly`, `Secure`, and `SameSite=None` for this cross-site setup. If using a custom domain on the same site as the API, review cookie policy for that domain pairing.

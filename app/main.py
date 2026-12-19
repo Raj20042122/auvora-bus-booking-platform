@@ -45,11 +45,28 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+is_production = (
+    os.getenv("APP_ENV", "development").strip().lower() == "production"
+    or os.getenv("RENDER", "").strip().lower() in {"1", "true", "yes"}
+)
 allowed_origins = [
     origin.strip().rstrip("/")
     for origin in os.getenv("APP_ALLOWED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+frontend_origin = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_origin:
+    allowed_origins.append(frontend_origin)
+if not is_production:
+    allowed_origins.extend(
+        [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:5174",
+            "http://127.0.0.1:5174",
+        ]
+    )
+allowed_origins = list(dict.fromkeys(allowed_origins))
 if allowed_origins:
     app.add_middleware(
         CORSMiddleware,
