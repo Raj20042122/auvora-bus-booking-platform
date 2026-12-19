@@ -62,25 +62,26 @@ export function HomePage() {
     <section className="home-hero relative isolate overflow-hidden text-white">
       <div className="mx-auto grid min-h-[430px] max-w-7xl content-center gap-10 px-5 pb-28 pt-16 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-10 lg:pb-32">
         <div className="max-w-2xl self-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[.15em] text-white/90 backdrop-blur-sm"><BusFront size={16} /> Travel well, arrive ready</div>
-          {authLoading ? <p className="min-h-24 text-lg font-medium text-white/80" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="max-w-xl break-words text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
-          <p className="mt-5 max-w-lg text-base leading-7 text-white/80 sm:text-lg">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/85">
-            <span className="inline-flex items-center gap-2"><CircleCheck size={17} className="text-terracotta" /> Clear trip details</span>
-            <span className="inline-flex items-center gap-2"><TicketCheck size={17} className="text-terracotta" /> Manage bookings online</span>
+          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[5rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
+          <p className="mt-5 max-w-2xl text-lg leading-7 text-white/90 sm:text-xl">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg">
+            <span className="inline-flex items-center gap-3"><CircleCheck size={22} className="text-terracotta" /> Clear trip details</span>
+            <span className="inline-flex items-center gap-3"><TicketCheck size={22} className="text-terracotta" /> Manage bookings online</span>
           </div>
         </div>
       </div>
     </section>
 
-    <div className="relative z-10 mx-auto -mt-20 max-w-7xl px-5 sm:px-8 lg:px-10">
-      <section className="home-search-card rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div><p className="mb-1 text-xs font-bold uppercase tracking-[.16em] text-blue">Plan your trip</p><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
-          <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">Manage a booking <ArrowRight size={16} /></Link>
-        </div>
-        {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
-      </section>
+    <div className="home-search-wrap">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <section className="home-search-card rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div><p className="mb-1 text-xs font-bold uppercase tracking-[.16em] text-blue">Plan your trip</p><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
+            <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">Manage a booking <ArrowRight size={16} /></Link>
+          </div>
+          {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
+        </section>
+      </div>
     </div>
 
     <main className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 lg:px-10">
