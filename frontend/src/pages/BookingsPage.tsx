@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Armchair, BusFront, CalendarDays, Check, ChevronDown, CircleHelp, CircleX, Copy, Download, MapPin, TicketCheck, UsersRound, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
-import { Button } from '../components/common/Button';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Loading } from '../components/common/Loading';
-import { GuestBookingLookup } from '../components/booking/GuestBookingLookup';
 import { useAuth } from '../contexts/AuthContext';
 import { accountsApi } from '../services/accounts';
 import { apiErrorMessage } from '../services/apiClient';
@@ -106,9 +104,6 @@ export function BookingsPage() {
   const [historyNotice, setHistoryNotice] = useState('');
   const [downloadPnr, setDownloadPnr] = useState<string>();
   const [visibleCount, setVisibleCount] = useState(8);
-  const [claimPnr, setClaimPnr] = useState('');
-  const [claimContact, setClaimContact] = useState('');
-  const [claimBusy, setClaimBusy] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<CancelTarget>();
   const [cancelBusy, setCancelBusy] = useState(false);
 
@@ -131,17 +126,6 @@ export function BookingsPage() {
 
   const currentBookings = history[filter];
   const visibleBookings = useMemo(() => currentBookings.slice(0, visibleCount), [currentBookings, visibleCount]);
-
-  async function claimBooking(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (claimPnr.trim().length < 4 || claimContact.trim().length < 5) { setHistoryError('Enter a valid PNR and the booking email or phone.'); return; }
-    setClaimBusy(true); setHistoryError(''); setHistoryNotice('');
-    try {
-      await accountsApi.claimBooking(claimPnr.trim().toUpperCase(), claimContact.trim());
-      setClaimPnr(''); setClaimContact(''); await refreshHistory(); setHistoryNotice('The verified booking is now linked to your account.');
-    } catch (cause) { setHistoryError(apiErrorMessage(cause, 'Booking could not be linked. Check the PNR and booking contact.')); }
-    finally { setClaimBusy(false); }
-  }
 
   async function downloadBooking(pnr: string) {
     setDownloadPnr(pnr); setHistoryError('');
@@ -184,10 +168,8 @@ export function BookingsPage() {
         <div className="booking-filter-tabs" role="tablist" aria-label="Filter bookings">{filters.map((item) => <button key={item.id} type="button" role="tab" aria-selected={filter === item.id} onClick={() => { setFilter(item.id); setVisibleCount(8); }} className={filter === item.id ? 'booking-filter-active' : ''}>{item.label}<span>{counts[item.id].length}</span></button>)}</div>
         {historyLoading ? <div className="booking-state-card"><Loading label="Loading your bookings…" /></div> : currentBookings.length ? <div className="my-bookings-list">{visibleBookings.map((booking) => <AccountBookingCard key={booking.pnr} booking={booking} onCancel={(item) => setCancelTarget({ kind: 'account', booking: item })} onDownload={(pnr) => void downloadBooking(pnr)} downloading={downloadPnr === booking.pnr} />)}{currentBookings.length > visibleCount && <button type="button" className="show-more-bookings" onClick={() => setVisibleCount((count) => count + 8)}>Show more bookings <ArrowRight size={15} /></button>}</div> : <div className="booking-state-card"><span className="booking-state-icon"><TicketCheck size={22} /></span><h3>{filter === 'all' ? 'No bookings yet' : `No ${filter} bookings`}</h3><p>{filter === 'all' ? 'When you book a bus, its ticket and trip details will appear here.' : `Your ${filter} journeys will appear here when available.`}</p><Link to="/" className="my-bookings-new-trip"><span>Find a bus</span><ArrowRight size={16} /></Link></div>}
       </section>
-      <details className="booking-tools"><summary>Link a guest booking to your account</summary><div className="booking-tools-content"><section className="claim-booking-panel"><div><p className="page-eyebrow">Guest reservation</p><h2>Link a booking to your account</h2><p>Use the PNR and the email or phone number provided when booking. The booking service verifies those details before linking.</p></div><form className="claim-booking-form" onSubmit={claimBooking}><div><label className="field-label" htmlFor="claim-pnr">Booking reference (PNR)</label><input id="claim-pnr" required minLength={4} maxLength={30} autoComplete="off" className="field-control uppercase" placeholder="e.g. BUS-AB12CD34EF" value={claimPnr} onChange={(event) => setClaimPnr(event.target.value.toUpperCase())} /></div><div><label className="field-label" htmlFor="claim-contact">Booking email or phone</label><input id="claim-contact" required minLength={5} maxLength={150} autoComplete="email" className="field-control" placeholder="Email address or phone" value={claimContact} onChange={(event) => setClaimContact(event.target.value)} /></div><Button disabled={claimBusy}>{claimBusy ? 'Linking…' : 'Link booking'}</Button></form></section></div></details>
     </> : <section className="guest-welcome-panel"><div className="guest-welcome-copy"><span className="booking-state-icon"><CircleHelp size={22} /></span><h2>Looking for a reservation?</h2><p>Enter the PNR and the email address or phone number used when booking. We’ll verify those details before showing ticket information.</p><Link to="/sign-in" className="guest-signin-link">Sign in to see account bookings <ArrowRight size={15} /></Link></div></section>}
 
-    <GuestBookingLookup />
 
     {cancelTarget && <ConfirmDialog title="Cancel this booking?" description="The booking service will apply its cancellation rules and update the reservation status. The current service does not process refunds." confirmLabel="Cancel booking" busy={cancelBusy} onConfirm={confirmCancellation} onClose={() => { if (!cancelBusy) setCancelTarget(undefined); }} />}
   </main>;
