@@ -5,6 +5,7 @@ import { Alert } from '../components/common/Alert';
 import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
 import { TripSearchForm } from '../components/trips/TripSearchForm';
+import { Header } from '../components/layout/Header';
 import { useAuth } from '../contexts/AuthContext';
 import { tripsApi } from '../services/trips';
 import type { RouteDto } from '../types/api';
@@ -60,21 +61,22 @@ export function HomePage() {
 
   return <>
     <section className="home-hero relative isolate overflow-hidden text-white">
-      <div className="mx-auto grid min-h-[430px] max-w-7xl content-center gap-10 px-5 pb-28 pt-16 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-10 lg:pb-32">
-        <div className="max-w-2xl self-center">
-          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[5rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
-          <p className="mt-5 max-w-2xl text-lg leading-7 text-white/90 sm:text-xl">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg">
-            <span className="inline-flex items-center gap-3"><CircleCheck size={22} className="text-terracotta" /> Clear trip details</span>
-            <span className="inline-flex items-center gap-3"><TicketCheck size={22} className="text-terracotta" /> Manage bookings online</span>
+      <Header overHero />
+      <div className="mx-auto grid w-full min-w-0 grid-cols-1 min-h-[430px] max-w-[1530px] content-center gap-10 px-5 pb-28 pt-28 sm:px-8 lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:pb-[8.2rem] lg:pt-40">
+        <div className="w-full min-w-0 max-w-2xl self-center">
+          {authLoading ? <p className="min-h-28 text-xl font-medium text-white/85" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title max-w-2xl break-words text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[5.75rem]">{account ? <>Welcome,<br /><span className="home-hero-accent">{displayName}.</span></> : <>Your journey,<br /><span className="home-hero-accent">your way.</span></>}</h1>}
+          <p className="mt-7 w-full min-w-0 max-w-2xl text-xl leading-7 text-white/90 sm:text-2xl lg:max-w-[700px] lg:text-[28px] lg:leading-[1.45]">Thoughtfully chosen routes and an easier way to get where life is taking you.</p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-base font-medium text-white sm:text-lg lg:mt-10 lg:gap-x-14 lg:text-[26px]">
+            <span className="inline-flex items-center gap-4"><CircleCheck size={38} className="text-terracotta" /> Clear trip details</span>
+            <span className="inline-flex items-center gap-4"><TicketCheck size={38} className="text-terracotta" /> Manage bookings online</span>
           </div>
         </div>
       </div>
     </section>
 
     <div className="home-search-wrap">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <section className="home-search-card rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
+      <div className="mx-auto max-w-[1540px] px-5 sm:px-8 lg:px-6 2xl:px-0">
+        <section className="home-search-card w-full min-w-0 rounded-2xl border border-line p-5 shadow-[0_24px_70px_rgba(41,19,35,.15)] sm:p-8" aria-labelledby="search-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><p className="mb-1 text-xs font-bold uppercase tracking-[.16em] text-blue">Plan your trip</p><h2 id="search-title" className="text-2xl font-bold tracking-tight text-ink">Book bus tickets</h2></div>
             <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">Manage a booking <ArrowRight size={16} /></Link>

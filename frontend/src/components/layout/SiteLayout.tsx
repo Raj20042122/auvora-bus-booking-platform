@@ -7,7 +7,7 @@ export function SiteLayout() {
   const { pathname, search } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [pathname, search]);
   return <div className="flex min-h-screen flex-col bg-canvas text-ink">
-    <Header />
+    {pathname !== '/' && <Header />}
     <main className="flex-1"><Outlet /></main>
     <Footer />
   </div>;
