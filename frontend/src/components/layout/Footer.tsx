@@ -5,7 +5,7 @@ import { Brand } from './Brand';
 export function Footer() {
   return <footer className="site-footer mt-16 border-t text-cream">
     <div className="site-footer-grid mx-auto grid max-w-7xl gap-9 px-4 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
-      <div><Brand compact dark /><p className="mt-3 max-w-sm text-sm leading-6 text-white/65">Search intercity bus services, choose seats and keep your booking details together.</p></div>
+      <div><Brand dark /><p className="mt-3 max-w-sm text-sm leading-6 text-white/65">Search intercity bus services, choose seats and keep your booking details together.</p></div>
       <div><h2 className="text-xs font-bold uppercase tracking-[.14em] text-terracotta">Explore</h2><div className="mt-4 grid gap-3 text-sm text-white/75"><Link className="site-footer-link inline-block" to="/">Start a journey</Link><Link className="site-footer-link inline-block" to="/bookings">My Bookings</Link><Link className="site-footer-link inline-block" to="/about">About Us</Link><Link className="site-footer-link inline-block" to="/contact">Help &amp; Support</Link></div></div>
       <div><h2 className="text-xs font-bold uppercase tracking-[.14em] text-terracotta">Booking help</h2><p className="mt-4 text-sm leading-6 text-white/65">Retrieve a reservation with its PNR and the email address or phone used to book.</p><Link className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-terracotta transition hover:text-white" to="/contact"><Headset size={16} /> Help &amp; Support <ArrowUpRight size={14} /></Link><Link className="mt-3 flex items-center gap-2 text-sm font-semibold text-white/85 transition hover:text-terracotta" to="/bookings"><CircleHelp size={15} /> Find a booking</Link></div>
     </div>
