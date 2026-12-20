@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { GuestBookingLookup } from '../components/booking/GuestBookingLookup';
-import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
 import { TripSearchForm } from '../components/trips/TripSearchForm';
 import { JourneyIllustration } from '../components/trips/JourneyIllustration';
@@ -157,7 +156,6 @@ export function HomePage() {
             <h2>Your next trip <em>starts here.</em></h2>
             <p className="home-final-cta-sub">Pick your route, choose your preferred seat, and receive your PDF e-ticket right away.</p>
           </div>
-          <Button className="home-final-cta-btn" onClick={() => document.getElementById('search-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Plan your journey <ArrowRight size={17} /></Button>
         </div>
       </section>
     </main>
