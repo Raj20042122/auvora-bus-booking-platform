@@ -1,8 +1,7 @@
-import asyncio
 import hmac
 import os
 import uuid
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -26,7 +25,6 @@ from app.models import (
     Route,
     Seat,
     Stop,
-    TicketEmailJob,
     Trip,
 )
 from app.schemas import (
@@ -45,7 +43,6 @@ from app.seeding import (
     demo_operator_index,
     seed_demo_data,
 )
-from app.ticket_email import email_configured, ticket_email_worker
 from app.timeutils import india_now
 
 
@@ -54,14 +51,7 @@ async def lifespan(_app: FastAPI):
     ensure_schema()
     with next(get_db()) as db:
         seed_demo_data(db, days=int(os.getenv("ROVANA_SEED_DAYS", "60")))
-    worker = asyncio.create_task(ticket_email_worker()) if email_configured() else None
-    try:
-        yield
-    finally:
-        if worker:
-            worker.cancel()
-            with suppress(asyncio.CancelledError):
-                await worker
+    yield
 
 
 app = FastAPI(
@@ -903,7 +893,6 @@ def create_booking(
         boarding_stop_id=boarding.id, drop_stop_id=dropping.id, status="CONFIRMED"
     ) for seat, passenger in zip(selected_seats, passenger_details, strict=True)]
     db.add_all(bookings)
-    db.add(TicketEmailJob(pnr=pnr, recipient_email=data.passenger_email))
 
     try:
         db.commit()

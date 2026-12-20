@@ -89,10 +89,6 @@ def ensure_schema():
             "passenger_gender": "VARCHAR(20)",
             "passenger_account_id": "INTEGER REFERENCES passenger_accounts(id) ON DELETE SET NULL",
         },
-        "ticket_email_jobs": {
-            "failed_at": "DATETIME",
-            "recipient_email": "VARCHAR(150)",
-        },
     }
     inspector = inspect(engine)
     if engine.dialect.name == "sqlite" and "bookings" in inspector.get_table_names():
