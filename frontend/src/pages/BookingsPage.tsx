@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Armchair, Ban, BusFront, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, CircleHelp, CircleX, Copy, MapPin, Printer, Ticket, TicketCheck, UsersRound, Wallet } from 'lucide-react';
+import { ArrowRight, Armchair, Ban, BusFront, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, CircleHelp, CircleX, Copy, Lock, MapPin, Printer, Ticket, TicketCheck, UsersRound, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -157,7 +157,7 @@ export function BookingsPage() {
         ))}
       </section>
       <section className="my-bookings-section" aria-labelledby="history-title">
-        <div className="my-bookings-section-heading"><div><p className="page-eyebrow">Passenger account</p><h2 id="history-title">Your reservations</h2><p>{total ? `${total} reservation${total === 1 ? '' : 's'} linked to ${account.email}` : 'Bookings from this account appear here.'}</p></div><span className="my-bookings-secure"><span aria-hidden="true">🔒</span> Private to your account</span></div>
+        <div className="my-bookings-section-heading"><div><p className="page-eyebrow">Passenger account</p><h2 id="history-title">Your reservations</h2><p>{total ? `${total} reservation${total === 1 ? '' : 's'} linked to ${account.email}` : 'Bookings from this account appear here.'}</p></div><span className="my-bookings-secure"><Lock size={14} strokeWidth={2.2} aria-hidden="true" /> Private to your account</span></div>
         {historyError && <Alert tone="error" className="mb-4">{historyError}</Alert>}
         {historyNotice && <Alert tone="success" className="mb-4">{historyNotice}</Alert>}
         <div className="booking-filter-tabs" role="tablist" aria-label="Filter bookings">{filters.map((item) => <button key={item.id} type="button" role="tab" aria-selected={filter === item.id} onClick={() => { setFilter(item.id); setVisibleCount(8); }} className={filter === item.id ? 'booking-filter-active' : ''}>{item.label}<span>{counts[item.id].length}</span></button>)}</div>
