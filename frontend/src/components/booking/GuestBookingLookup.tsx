@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleHelp, Download, Search, TicketCheck } from 'lucide-react';
+import { Download, Mail, Search, ShieldCheck, Ticket, TicketCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,7 +19,7 @@ const lookupSchema = z.object({
 });
 type LookupFields = z.infer<typeof lookupSchema>;
 
-export function GuestBookingLookup({ defaultOpen = false }: { defaultOpen?: boolean }) {
+export function GuestBookingLookup({ defaultOpen: _defaultOpen = false }: { defaultOpen?: boolean }) {
   const navigate = useNavigate();
   const [summary, setSummary] = useState<BookingSummary>();
   const [contact, setContact] = useState('');
@@ -63,21 +63,47 @@ export function GuestBookingLookup({ defaultOpen = false }: { defaultOpen?: bool
   const departureDate = departure ? new Date(departure.replace(' ', 'T')) : new Date(`${summary?.trip?.travel_date}T23:59:00`);
   const canCancel = summary?.booking.status.toUpperCase() === 'CONFIRMED' && departureDate > new Date();
 
-  return <details className="booking-tools guest-booking-lookup" open={defaultOpen || undefined}>
-    <summary>Retrieve a guest booking with PNR</summary>
-    <section className="guest-lookup-panel booking-tools-content" aria-labelledby="guest-lookup-title">
-      <div className="guest-lookup-heading"><span className="guest-lookup-icon"><Search size={18} /></span><div><p className="page-eyebrow">Guest booking</p><h2 id="guest-lookup-title">Find a booking</h2><p>Retrieve a ticket using its PNR and verified booking contact.</p></div></div>
-      <form className="guest-lookup-form" onSubmit={handleSubmit(lookup)} noValidate>
-        <div><label className="field-label" htmlFor="guest-lookup-pnr">Booking reference (PNR)</label><input id="guest-lookup-pnr" autoComplete="off" placeholder="e.g. BUS-AB12CD34EF" className="field-control uppercase" {...register('pnr')} />{errors.pnr && <p className="field-error">{errors.pnr.message}</p>}</div>
-        <div><label className="field-label" htmlFor="guest-lookup-contact">Booking email or phone</label><input id="guest-lookup-contact" autoComplete="email" placeholder="name@example.com or phone number" className="field-control" {...register('contact')} />{errors.contact && <p className="field-error">{errors.contact.message}</p>}</div>
-        <Button type="submit" disabled={busy}><Search size={16} /> {busy ? 'Searching…' : 'Retrieve booking'}</Button>
-      </form>
-      {error && <Alert tone="error" className="mt-4">{error}</Alert>}
-      {notice && <Alert tone="success" className="mt-4">{notice}</Alert>}
-      {busy && <div className="mt-5"><Loading label="Verifying and retrieving booking…" /></div>}
+  return <section className="guest-card" aria-labelledby="guest-lookup-title">
+    <div className="guest-card-grid">
+      <div className="guest-card-intro">
+        <span className="guest-card-badge" aria-hidden="true"><Ticket size={20} strokeWidth={1.8} /></span>
+        <p className="guest-card-eyebrow">Guest booking</p>
+        <h2 id="guest-lookup-title">Retrieve your booking</h2>
+        <p className="guest-card-copy">View your e-ticket, save a PDF copy, or manage a reservation with your PNR and booking contact.</p>
+      </div>
+      <div className="guest-card-body">
+        <form className="guest-card-form" onSubmit={handleSubmit(lookup)} noValidate>
+          <div className="guest-card-fields">
+            <div>
+              <label className="field-label" htmlFor="guest-lookup-pnr">Booking reference (PNR)</label>
+              <div className="guest-input-wrap">
+                <Ticket size={16} aria-hidden="true" />
+                <input id="guest-lookup-pnr" autoComplete="off" placeholder="e.g. BUS-AB12CD34EF" className="field-control guest-input uppercase placeholder:normal-case" {...register('pnr')} />
+              </div>
+              {errors.pnr && <p className="field-error">{errors.pnr.message}</p>}
+            </div>
+            <div>
+              <label className="field-label" htmlFor="guest-lookup-contact">Booking email or phone</label>
+              <div className="guest-input-wrap">
+                <Mail size={16} aria-hidden="true" />
+                <input id="guest-lookup-contact" autoComplete="email" placeholder="name@example.com or phone number" className="field-control guest-input" {...register('contact')} />
+              </div>
+              {errors.contact && <p className="field-error">{errors.contact.message}</p>}
+            </div>
+          </div>
+          <div className="guest-card-footer">
+            <p className="guest-card-privacy"><ShieldCheck size={15} aria-hidden="true" /><span>Shown only after your PNR and contact details are verified.</span></p>
+            <Button type="submit" disabled={busy} className="shrink-0"><Search size={16} /> {busy ? 'Searching…' : 'Retrieve booking'}</Button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {(error || notice || busy || summary) && <div className="guest-card-status">
+      {error && <Alert tone="error">{error}</Alert>}
+      {notice && <Alert tone="success">{notice}</Alert>}
+      {busy && <div className="py-2"><Loading label="Verifying and retrieving booking…" /></div>}
       {summary && !busy && <div className="guest-lookup-result"><BookingSummaryCard summary={summary} /><div className="guest-result-actions"><Button variant="secondary" onClick={() => openTicket(summary.booking.pnr)}><TicketCheck size={15} /> View e-ticket</Button><Button variant="secondary" onClick={() => openTicket(summary.booking.pnr, true)}><Download size={15} /> Print / save PDF</Button>{canCancel && <Button variant="danger" onClick={() => setCancelOpen(true)}>Cancel booking</Button>}</div>{summary.booking.status.toUpperCase() === 'CANCELLED' && <p className="mt-3 text-sm font-medium text-muted">This booking is cancelled. Refund processing is not available through the current booking service.</p>}</div>}
-      <p className="guest-lookup-privacy"><CircleHelp size={14} /> Your booking information is shown only after the booking service verifies the PNR and contact details.</p>
-    </section>
+    </div>}
     {cancelOpen && <ConfirmDialog title="Cancel this booking?" description="The booking service will apply its cancellation rules and update the reservation status. The current service does not process refunds." confirmLabel="Cancel booking" busy={cancelBusy} onConfirm={cancel} onClose={() => { if (!cancelBusy) setCancelOpen(false); }} />}
-  </details>;
+  </section>;
 }
