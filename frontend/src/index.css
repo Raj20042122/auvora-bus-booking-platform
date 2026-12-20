@@ -33,9 +33,10 @@ body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; backgro
 .site-surface { position:relative; isolation:isolate; min-width:0; overflow-x:clip; --site-background:#FFF7F0; background:var(--site-background) fixed; }
 .site-surface.bookings-surface,
 .site-surface.themed-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
+.site-surface.themed-surface { background:var(--site-background) scroll; }
 .site-surface > header { border:0; background:#321329; box-shadow:none; }
-.site-surface.bookings-surface > header,
-.site-surface.themed-surface > header { background:var(--site-background) fixed; }
+.site-surface.bookings-surface > header { background:var(--site-background) fixed; }
+.site-surface.themed-surface > header { background:#321329; }
 .site-surface:has(.auth-page-signin) { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface:has(.auth-page-signin) > header { background:var(--site-background) fixed; }
 .site-surface > main { background:transparent; }
