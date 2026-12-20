@@ -174,8 +174,15 @@ const features = [
 export function AboutPage() {
   return <main className="page-shell page-shell-wide">
     <section className="about-hero">
-      <div className="about-hero-copy"><p className="page-eyebrow page-eyebrow-light">A little about AUVORA</p><h1>A better way<br /><em>to get there.</em></h1><p>Thoughtfully chosen routes, clear trip details and a calmer way to plan your next bus journey.</p><Link to="/search" className="premium-link-button">Explore bus tickets <ArrowRight size={17} /></Link></div>
-      <div className="about-hero-note"><span>AUVORA</span><span>Travel, considered.</span></div>
+      <div className="about-hero-copy">
+        <p className="about-hero-eyebrow"><i aria-hidden="true" />A little about AUVORA</p>
+        <h1>A better way<br /><em>to get there.</em></h1>
+        <p>Thoughtfully chosen routes, clear trip details and a calmer way to plan your next bus journey.</p>
+        <Link to="/search" className="about-hero-btn">Explore bus tickets <ArrowRight size={17} /></Link>
+      </div>
+      <div className="about-hero-art" aria-hidden="true">
+        <img src="/images/auvora-about-coach.webp" alt="" />
+      </div>
     </section>
     <section className="about-intro">
       <div>
