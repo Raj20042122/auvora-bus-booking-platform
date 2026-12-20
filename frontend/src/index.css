@@ -204,9 +204,11 @@ input, select, button { accent-color: var(--terracotta); }
 @media (max-width: 1023px) { .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 480px) { .journey-grid { grid-template-columns:1fr; } }
 @media (min-width: 1024px) {
-  .home-opening { --home-hero-height:clamp(21rem,calc(100svh - 17.5rem),min(40vw,46rem)); position:relative; isolation:isolate; background-color:#321329; background-image:linear-gradient(180deg,rgba(42,15,32,.14) 0%,transparent 30%,transparent 72%,#321329 100%),url('/images/auvora-centered-hero.png'); background-size:cover,118% auto; background-position:center,center calc(var(--home-hero-height) - 52.2vw - 1rem); background-repeat:no-repeat; }
+  .home-opening { --home-hero-height:clamp(calc(20.5vw + 15rem),calc(100svh - 17.5rem),max(calc(20.5vw + 15rem),min(40vw,46rem))); position:relative; isolation:isolate; background-color:#321329; background-image:linear-gradient(180deg,#321329 0%,rgba(50,19,41,.72) 12%,transparent 38%,transparent 70%,#321329 100%),url('/images/auvora-centered-hero.png'); background-size:cover,100% auto; background-position:center,center calc(var(--home-hero-height) - 45.5vw); background-repeat:no-repeat; }
   .home-opening .home-hero { min-height:var(--home-hero-height); background:transparent; }
   .home-opening .home-hero::before { background:none; }
+  .home-opening .home-hero-content { padding-top:clamp(6.75rem,6.4vw,7.5rem); align-items:center; text-align:center; }
+  .home-opening .home-hero-title { font-size:clamp(2.2rem,3.6vw,4rem); text-shadow:0 2px 16px rgba(36,16,28,.45); }
   .home-opening .home-search-wrap { margin-top:-1rem; padding-bottom:1.75rem; }
   .home-opening .home-search-card { --search-card-bg:rgba(249,232,232,.87); border-color:rgba(255,246,240,.8); backdrop-filter:blur(14px); box-shadow:0 12px 32px rgba(36,16,28,.22); }
   .home-hero-content { padding-bottom:1.5rem; }
