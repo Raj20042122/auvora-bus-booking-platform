@@ -685,7 +685,7 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 /* Sign-in has its own compact editorial layout. */
 .auth-page-signin { min-height: calc(100svh - 5.25rem); padding:clamp(1rem,3vh,2rem) 1.25rem; background:transparent; }
 .auth-page-signin .auth-layout { width:min(100%,64rem); grid-template-columns:minmax(0,1fr) minmax(0,.87fr); align-items:stretch; gap:clamp(1rem,2.5vw,2rem); }
-.auth-page-signin .auth-story { min-height:36rem; padding:clamp(1.5rem,2.6vw,2.15rem) clamp(1.75rem,3vw,2.4rem); border-radius:1.5rem; background-color:#26101D; background-image:linear-gradient(180deg,rgba(36,14,28,.52) 0%,rgba(36,14,28,.04) 22%,rgba(36,14,28,0) 50%,rgba(32,12,24,.78) 68%,rgba(28,10,21,.98) 92%),url('/images/auvora-auth-hero.webp'); background-size:100% 100%,cover; background-position:center,center 96%; background-repeat:no-repeat; box-shadow:inset 0 0 0 1px rgba(233,177,140,.14),0 22px 48px rgba(42,16,32,.18); }
+.auth-page-signin .auth-story { min-height:36rem; padding:clamp(1.5rem,2.6vw,2.15rem) clamp(1.75rem,3vw,2.4rem); border-radius:1.5rem; background-color:#220A19; background-image:linear-gradient(180deg,rgba(32,10,24,.42) 0%,rgba(32,10,24,0) 24%,rgba(32,10,24,0) 56%,rgba(28,10,21,.76) 72%,rgba(24,8,18,.98) 94%),url('/images/auvora-auth-hero.webp'); background-size:100% 100%,cover; background-position:center,center 86%; background-repeat:no-repeat; box-shadow:inset 0 0 0 1px rgba(233,177,140,.16),0 22px 48px rgba(42,16,32,.22); }
 .auth-page-signin .auth-story::before { display:none; }
 .auth-story-brand { position:absolute; top:clamp(1.4rem,2.4vw,1.9rem); left:clamp(1.75rem,3vw,2.4rem); }
 .auth-page-signin .auth-story-kicker { color:#F8B69F; }
