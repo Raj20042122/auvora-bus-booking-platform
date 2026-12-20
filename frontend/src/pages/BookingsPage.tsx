@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Armchair, BusFront, CalendarDays, Check, ChevronDown, CircleHelp, CircleX, Copy, MapPin, Printer, TicketCheck, UsersRound, Wallet } from 'lucide-react';
+import { ArrowRight, Armchair, Ban, BusFront, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, CircleHelp, CircleX, Copy, MapPin, Printer, Ticket, TicketCheck, UsersRound, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -143,7 +143,18 @@ export function BookingsPage() {
 
     {account ? <>
       <section className="booking-overview" aria-label="Booking summary">
-        {[{ label: 'All bookings', value: counts.all.length, key: 'all' as const }, { label: 'Upcoming', value: counts.upcoming.length, key: 'upcoming' as const }, { label: 'Completed', value: counts.completed.length, key: 'completed' as const }, { label: 'Cancelled', value: counts.cancelled.length, key: 'cancelled' as const }].map((item) => <button type="button" key={item.key} onClick={() => { setFilter(item.key); setVisibleCount(8); }} className={`booking-overview-item ${filter === item.key ? 'booking-overview-active' : ''}`}><span>{item.label}</span><strong>{item.value}</strong></button>)}
+        {[
+          { label: 'All bookings', hint: 'Total reservations', value: counts.all.length, key: 'all' as const, Icon: Ticket, tone: 'all' },
+          { label: 'Upcoming', hint: 'Scheduled ahead', value: counts.upcoming.length, key: 'upcoming' as const, Icon: CalendarClock, tone: 'upcoming' },
+          { label: 'Completed', hint: 'Past journeys', value: counts.completed.length, key: 'completed' as const, Icon: CheckCircle2, tone: 'completed' },
+          { label: 'Cancelled', hint: 'Released seats', value: counts.cancelled.length, key: 'cancelled' as const, Icon: Ban, tone: 'cancelled' },
+        ].map(({ label, hint, value, key, Icon, tone }) => (
+          <button type="button" key={key} onClick={() => { setFilter(key); setVisibleCount(8); }} className={`booking-overview-item booking-overview-${tone} ${filter === key ? 'booking-overview-active' : ''}`} aria-pressed={filter === key}>
+            <span className="booking-overview-icon" aria-hidden="true"><Icon size={19} strokeWidth={1.85} /></span>
+            <span className="booking-overview-copy"><span className="booking-overview-label">{label}</span><span className="booking-overview-hint">{hint}</span></span>
+            <strong className="booking-overview-count">{value}</strong>
+          </button>
+        ))}
       </section>
       <section className="my-bookings-section" aria-labelledby="history-title">
         <div className="my-bookings-section-heading"><div><p className="page-eyebrow">Passenger account</p><h2 id="history-title">Your reservations</h2><p>{total ? `${total} reservation${total === 1 ? '' : 's'} linked to ${account.email}` : 'Bookings from this account appear here.'}</p></div><span className="my-bookings-secure"><span aria-hidden="true">🔒</span> Private to your account</span></div>
