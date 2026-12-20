@@ -1,4 +1,4 @@
-import { Armchair, ArrowRight, CalendarDays, Database, ShieldCheck, TicketCheck } from 'lucide-react';
+import { Armchair, ArrowRight, CalendarDays, ShieldCheck, TicketCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const features = [
@@ -16,6 +16,5 @@ export function AboutPage() {
     </section>
     <section className="about-intro"><div><p className="page-eyebrow">How it works</p><h2>A simpler journey from search to seat.</h2></div><p>AUVORA brings trip search, seat selection and reservation details into one focused experience. Route and booking information is supplied by the booking service, so you can review the details before you continue.</p></section>
     <section className="about-feature-grid" aria-label="Booking features">{features.map(({ icon: Icon, title, detail }, index) => <article key={title} className="about-feature"><span className="about-feature-index">0{index + 1}</span><span className="about-feature-icon"><Icon size={20} strokeWidth={1.8} /></span><h3>{title}</h3><p>{detail}</p></article>)}</section>
-    <aside className="notice-panel"><Database size={20} /><div><h2>About the schedules shown</h2><p>Operators, vehicles, schedules and fares are simulated examples. Distances and journey times are approximate; fares are not live quotes or guaranteed prices. AUVORA is not affiliated with a real transport operator and does not process payments.</p></div></aside>
   </main>;
 }
