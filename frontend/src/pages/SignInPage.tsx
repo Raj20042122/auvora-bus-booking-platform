@@ -39,7 +39,7 @@ export function SignInPage() {
     finally { setBusy(false); }
   }
 
-  return <section className="auth-page">
+  return <section className="auth-page auth-page-signin">
     <div className="auth-layout">
     <AuthStory mode="signin" />
     <div className="auth-card">
