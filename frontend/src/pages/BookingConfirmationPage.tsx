@@ -42,35 +42,33 @@ export function BookingConfirmationPage() {
 
   const firstNameRaw = summary.booking.passenger_name.trim().split(/\s+/)[0] || 'Traveller';
   const firstName = firstNameRaw.charAt(0).toUpperCase() + firstNameRaw.slice(1);
-  const isConfirmed = summary.booking.status.toUpperCase() === 'CONFIRMED';
 
   return <main className="confirmation-shell">
-    <div className="confirmation-hero-row print:hidden">
-      <span className={`confirmation-hero-icon ${isConfirmed ? '' : 'is-cancelled'}`} aria-hidden="true"><Check size={20} strokeWidth={2.5} /></span>
-      <div>
-        <p className="confirmation-hero-eyebrow">Booking {summary.booking.status.toLowerCase()}</p>
-        <h1>You’re all set, {firstName}.</h1>
-      </div>
-      <p className="confirmation-hero-note">Keep your booking reference handy for boarding or managing your reservation.</p>
-    </div>
-
     {error && <Alert tone="info" className="mb-4 print:hidden">{error}</Alert>}
-
-    <div className="printable"><BookingSummaryCard summary={summary} /></div>
-
-    <div className="confirmation-actions print:hidden">
-      <button type="button" onClick={() => void copyReference()} className="confirmation-btn-secondary">
-        {copied ? <Check size={16} /> : <Clipboard size={16} />}
-        <span>{copied ? 'PNR copied' : 'Copy PNR'}</span>
-      </button>
-      <button type="button" onClick={() => window.print()} className="confirmation-btn-primary">
-        <Printer size={16} />
-        <span>Print / save as PDF</span>
-      </button>
-      <Link to="/bookings" className="confirmation-btn-link">
-        <span>My Bookings</span>
-        <ArrowRight size={16} />
-      </Link>
+    <div className="printable">
+      <BookingSummaryCard
+        summary={summary}
+        greeting={`You’re all set, ${firstName}.`}
+        footer={
+          <div className="boarding-pass-footer print:hidden">
+            <p className="boarding-pass-footer-note">Keep this PNR handy for boarding or managing your reservation.</p>
+            <div className="boarding-pass-footer-actions">
+              <button type="button" onClick={() => void copyReference()} className="confirmation-btn-secondary">
+                {copied ? <Check size={15} /> : <Clipboard size={15} />}
+                <span>{copied ? 'PNR copied' : 'Copy PNR'}</span>
+              </button>
+              <button type="button" onClick={() => window.print()} className="confirmation-btn-primary">
+                <Printer size={15} />
+                <span>Print / save as PDF</span>
+              </button>
+              <Link to="/bookings" className="confirmation-btn-link">
+                <span>My Bookings</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        }
+      />
     </div>
   </main>;
 }

@@ -1,4 +1,5 @@
-import { Armchair, BusFront, CalendarDays, Mail, MapPin, Phone, TicketCheck, UserRound, Wallet } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Armchair, BusFront, CalendarDays, CheckCircle2, Mail, MapPin, Phone, TicketCheck, UserRound, Wallet } from 'lucide-react';
 import type { BookingSummary, PassengerDto } from '../../types/api';
 import { formatDate } from '../../utils/dates';
 
@@ -8,7 +9,14 @@ function timeLabel(value?: string | null) {
   return Number.isNaN(parsed.getTime()) ? 'Time unavailable' : parsed.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 }
 
-export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
+function durationLabel(minutes?: number) {
+  if (!minutes || minutes <= 0) return null;
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return `${hrs}h${mins ? ` ${mins}m` : ''}`;
+}
+
+export function BookingSummaryCard({ summary, greeting, footer }: { summary: BookingSummary; greeting?: string; footer?: ReactNode }) {
   const { booking, trip, route } = summary;
   const status = booking.status.toUpperCase();
   const confirmed = status === 'CONFIRMED';
@@ -16,19 +24,38 @@ export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
   const operatorLabel = trip ? [trip.operator_name, trip.bus_name !== trip.operator_name ? trip.bus_name : undefined, trip.bus_type].filter(Boolean).join(' · ') : '';
   const seatLabel = (summary.seats?.length ? summary.seats.map((seat) => seat.seat_number).join(', ') : summary.seat?.seat_number) || 'Details unavailable';
   const fareFormatted = booking.total_fare_inr != null ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(booking.total_fare_inr) : null;
+  const journeyDuration = durationLabel(trip?.duration_minutes ?? route?.duration_minutes);
 
   return <article className="boarding-pass">
     <div className="boarding-pass-head">
       <div className="boarding-pass-brand">
         <img src="/images/auvora-mark.svg" alt="" aria-hidden="true" />
-        <div>
-          <p className="boarding-pass-pnr-label">Booking reference (PNR)</p>
-          <p className="boarding-pass-pnr">{booking.pnr}</p>
+        <div className="boarding-pass-brand-copy">
+          {greeting ? (
+            <>
+              <p className="boarding-pass-kicker"><CheckCircle2 size={13} aria-hidden="true" /> Booking {status.toLowerCase()}</p>
+              <h1 className="boarding-pass-greeting">{greeting}</h1>
+            </>
+          ) : (
+            <>
+              <p className="boarding-pass-pnr-label">Booking reference (PNR)</p>
+              <p className="boarding-pass-pnr">{booking.pnr}</p>
+            </>
+          )}
         </div>
       </div>
-      <span className={`boarding-pass-status ${confirmed ? 'is-confirmed' : status === 'CANCELLED' ? 'is-cancelled' : 'is-neutral'}`}>
-        <TicketCheck size={14} />{status}
-      </span>
+
+      <div className="boarding-pass-head-right">
+        {greeting && (
+          <div className="boarding-pass-pnr-box">
+            <span>PNR</span>
+            <strong>{booking.pnr}</strong>
+          </div>
+        )}
+        <span className={`boarding-pass-status ${confirmed ? 'is-confirmed' : status === 'CANCELLED' ? 'is-cancelled' : 'is-neutral'}`}>
+          <TicketCheck size={14} />{status}
+        </span>
+      </div>
     </div>
 
     <div className="boarding-pass-body">
@@ -43,6 +70,7 @@ export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
           </div>
           <div className="boarding-pass-track" aria-hidden="true">
             <span className="boarding-pass-bus"><BusFront size={17} /></span>
+            {journeyDuration && <span className="boarding-pass-duration">{journeyDuration}</span>}
           </div>
           <div className="boarding-pass-stop is-end">
             <span className="boarding-pass-icon"><MapPin size={19} /></span>
@@ -121,5 +149,14 @@ export function BookingSummaryCard({ summary }: { summary: BookingSummary }) {
         </div>
       </div>
     </div>
+
+    {footer && (
+      <div className="boarding-pass-perforation" aria-hidden="true">
+        <span className="bp-notch bp-notch-left" />
+        <span className="bp-dash" />
+        <span className="bp-notch bp-notch-right" />
+      </div>
+    )}
+    {footer}
   </article>;
 }
