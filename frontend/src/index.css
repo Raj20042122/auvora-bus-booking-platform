@@ -167,7 +167,7 @@ input, select, button { accent-color: var(--terracotta); }
 .home-search-card > div:first-child { margin-bottom: 1rem; }
 .home-search-heading { display:flex; align-items:center; gap:.75rem; }
 .home-search-icon { display:grid; width:2.65rem; height:2.65rem; flex:none; place-items:center; border-radius:.75rem; background:#f3d4cc; color:#982943; }
-.home-search-card h2 { color:#48152a; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.35rem,2vw,1.85rem); font-weight:700; letter-spacing:-.035em; line-height:1.2; }
+.home-search-card h2 { color:#4A1028; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.5rem,2.5vw,2.25rem); font-weight:700; letter-spacing:-.035em; line-height:1.2; }
 .home-search-card > div:first-child > a { color:#9c2946; font-size:.92rem; }
 .home-search-card form { grid-template-columns: minmax(0,1fr); gap: .65rem; min-width:0; }
 .home-search-card form > *, .home-search-card .field-control { min-width:0; max-width:100%; }
@@ -595,7 +595,7 @@ input, select, button { accent-color: var(--terracotta); }
   .home-search-container { width:calc(100% - 1.5rem); }
   .home-search-card form, .home-search-card form > * { width: 100%; min-width: 0; max-width: 100%; }
   .home-search-card > div:first-child { align-items: center; margin-bottom: .85rem; }
-  .home-search-card h2 { font-size: 1.15rem; }
+  .home-search-card h2 { font-size: 1.4rem; }
   .home-search-card > div:first-child > a { font-size: .78rem; }
   .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: start; }
 }
