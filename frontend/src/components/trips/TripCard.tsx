@@ -19,7 +19,7 @@ export function TripCard({ item, route, onChoose }: TripCardProps) {
     <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1.1fr_1.5fr_1fr_auto] lg:items-center">
       <div className="flex items-center gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#F6E9DC] text-terracotta"><BusFront size={22} strokeWidth={1.75} /></span>
-        <div className="min-w-0"><h3 className="truncate font-display text-base font-bold text-ink">{item.trip.operator_name || item.trip.bus_name}</h3><p className="mt-1 truncate text-xs text-muted">{item.trip.bus_name} · {item.trip.bus_type}</p><p className="mt-1 text-[10px] text-muted">Service {item.trip.registration || `RV-${String(item.trip.id).padStart(5, '0')}`}</p>{item.trip.demo_label && <p className="mt-1 text-[11px] font-semibold text-muted">{item.trip.demo_label}</p>}</div>
+        <div className="min-w-0"><h3 className="truncate font-display text-base font-bold text-ink">{item.trip.operator_name || item.trip.bus_name}</h3><p className="mt-1 truncate text-xs text-muted">{item.trip.bus_name} · {item.trip.bus_type}</p><p className="mt-1 text-[10px] text-muted">Service {item.trip.registration || `RV-${String(item.trip.id).padStart(5, '0')}`}</p></div>
       </div>
       <div className="flex min-w-0 items-center gap-3 rounded-xl bg-canvas px-4 py-3">
         <div className="min-w-0"><p className="truncate font-semibold text-navy">{formatTime(item.trip.departure_at)}</p><p className="mt-1 text-[11px] text-muted">{route?.origin || 'Origin unavailable'}</p></div>
@@ -33,6 +33,6 @@ export function TripCard({ item, route, onChoose }: TripCardProps) {
       </div>
       <Button onClick={onChoose} disabled={soldOut} className="w-full lg:w-auto">{soldOut ? 'Unavailable' : 'View seats'} <ArrowRight size={16} /></Button>
     </div>
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[11px] text-muted sm:px-6"><span className="inline-flex items-center gap-2"><MapPin size={13} className="text-blue" />Board {route?.origin || 'Origin'} · Drop {route?.destination || 'Destination'} · Approx. {item.trip.distance_km ?? route?.distance_km ?? '—'} km · {durationLabel}</span><span>{item.trip.amenities?.join(' · ') || item.trip.demo_label || 'Simulated demonstration inventory'}</span></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[11px] text-muted sm:px-6"><span className="inline-flex items-center gap-2"><MapPin size={13} className="text-blue" />Board {route?.origin || 'Origin'} · Drop {route?.destination || 'Destination'} · Approx. {item.trip.distance_km ?? route?.distance_km ?? '—'} km · {durationLabel}</span>{item.trip.amenities?.length ? <span>{item.trip.amenities.join(' · ')}</span> : null}</div>
   </article>;
 }
