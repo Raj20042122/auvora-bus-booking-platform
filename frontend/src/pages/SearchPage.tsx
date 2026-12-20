@@ -18,9 +18,10 @@ export function SearchPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const routeId = Number(params.get('route_id'));
-  const travelDate = params.get('travel_date') || '';
+  const validRouteId = Number.isInteger(routeId) && routeId > 0;
   const origin = params.get('origin') || '';
   const destination = params.get('destination') || '';
+  const travelDate = params.get('travel_date') || (validRouteId || (origin && destination) ? localDate(1) : '');
   const [routes, setRoutes] = useState<RouteDto[]>([]);
   const [trips, setTrips] = useState<TripAvailability[]>([]);
   const [routeError, setRouteError] = useState('');
@@ -38,7 +39,6 @@ export function SearchPage() {
   const [maxFare, setMaxFare] = useState(0);
   const [operator, setOperator] = useState('');
   const route = routes.find((item) => item.id === routeId);
-  const validRouteId = Number.isInteger(routeId) && routeId > 0;
   const canSearch = Boolean(travelDate) && (validRouteId || Boolean(origin && destination));
 
   useEffect(() => {
@@ -48,6 +48,11 @@ export function SearchPage() {
       .finally(() => { if (active) setLoadingRoutes(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!canSearch) return;
+    document.getElementById('search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [canSearch, routeId, origin, destination, travelDate]);
 
   useEffect(() => {
     if (!canSearch) { setTrips([]); return; }
@@ -97,7 +102,7 @@ export function SearchPage() {
     <section className="search-intro-panel mt-5"><p className="page-eyebrow">Trip search</p><h1>Find a better way to get there.</h1><p>Choose your cities and travel date to explore scheduled services.</p></section>
     <div id="trip-search-form" className="search-form-panel">{routeError ? <Alert tone="error">{routeError}</Alert> : loadingRoutes ? <Loading label="Loading routes…" /> : <TripSearchForm routes={routes} initialRouteId={validRouteId ? routeId : undefined} initialOrigin={origin} initialDestination={destination} initialDate={travelDate || localDate(1)} onSearch={search} />}</div>
 
-    {canSearch && <section className="mt-9" aria-live="polite">
+    {canSearch && <section id="search-results" className="mt-9 scroll-mt-24" aria-live="polite">
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
         <aside className="filter-panel h-fit" aria-label="Bus search filters">
           <div className="flex items-center justify-between border-b border-line pb-3"><h3 className="font-semibold text-navy">Filter buses</h3><button type="button" onClick={clearFilters} className="text-xs font-semibold text-blue hover:text-blue-700">Clear all</button></div>
