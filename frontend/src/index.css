@@ -36,7 +36,6 @@ body { min-width: 320px; min-height: 100vh; margin: 0; background: #FFF7F0; }
 .site-surface.bookings-surface > header { background:var(--site-background) fixed; }
 .site-surface:has(.auth-page-signin) { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface:has(.auth-page-signin) > header { background:var(--site-background) fixed; }
-.site-surface:has(.auth-page-signin)::before { content:''; position:absolute; top:5.25rem; right:5%; width:min(42vw,40rem); height:12rem; background:url('/images/journey-banner-scenery.webp') right center / contain no-repeat; mask-image:linear-gradient(90deg,transparent,#000 24%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 70%,transparent); mask-composite:intersect; pointer-events:none; z-index:-1; }
 .site-surface > main { background:transparent; }
 .brand-lockup { display:inline-flex; flex:none; align-items:center; gap:.65rem; text-decoration:none; }
 .brand-mark { display:block; width:3.1rem; height:auto; flex:none; }
@@ -672,7 +671,6 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 .auth-page-signin .auth-submit, .auth-page-signin .auth-google-button { min-height:3.25rem !important; border-radius:.8rem !important; }
 .auth-page-signin .auth-guest { margin-top:.8rem; }
 @media (max-width: 700px) {
-  .site-surface:has(.auth-page-signin)::before { display:none; }
   .auth-page-signin { padding:1rem .75rem 2rem; }
   .auth-page-signin .auth-layout { grid-template-columns:minmax(0,1fr); width:100%; max-width:30rem; }
   .auth-page-signin .auth-story { min-height:10rem; padding:1.1rem 1.25rem; border-radius:1rem; background-size:100% 100%,cover; background-position:center,65% center; }
