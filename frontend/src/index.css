@@ -34,6 +34,9 @@ body { min-width: 320px; min-height: 100vh; margin: 0; background: #FFF7F0; }
 .site-surface.bookings-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface > header { border:0; background:#321329; box-shadow:none; }
 .site-surface.bookings-surface > header { background:var(--site-background) fixed; }
+.site-surface:has(.auth-page-signin) { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
+.site-surface:has(.auth-page-signin) > header { background:var(--site-background) fixed; }
+.site-surface:has(.auth-page-signin)::before { content:''; position:absolute; top:5.25rem; right:5%; width:min(42vw,40rem); height:12rem; background:url('/images/journey-banner-scenery.webp') right center / contain no-repeat; mask-image:linear-gradient(90deg,transparent,#000 24%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 70%,transparent); mask-composite:intersect; pointer-events:none; z-index:-1; }
 .site-surface > main { background:transparent; }
 .brand-lockup { display:inline-flex; flex:none; align-items:center; gap:.65rem; text-decoration:none; }
 .brand-mark { display:block; width:3.1rem; height:auto; flex:none; }
@@ -647,7 +650,7 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
   outline: 2px solid var(--button-gold); outline-offset: 3px;
 }
 /* Sign-in has its own compact editorial layout. */
-.auth-page-signin { min-height: calc(100svh - 5.25rem); padding: clamp(1.5rem,4vw,3.5rem) 1.25rem; background: radial-gradient(ellipse at 20% 15%,#F4DDE0 0%,transparent 48%),#FFF7F0; }
+.auth-page-signin { min-height: calc(100svh - 5.25rem); padding: clamp(1.5rem,4vw,3.5rem) 1.25rem; background:transparent; }
 .auth-page-signin .auth-layout { width:min(100%,64rem); grid-template-columns:minmax(0,1fr) minmax(0,.87fr); gap:clamp(1rem,2.5vw,2rem); }
 .auth-page-signin .auth-story { min-height:32rem; padding:clamp(1.6rem,3vw,2.5rem); border-radius:1.5rem; background-position:62% center; background-image:linear-gradient(180deg,rgba(36,16,28,.15) 0%,rgba(36,16,28,.25) 34%,rgba(36,16,28,.92) 100%),url('/images/auvora-sunset-coach-final.png'); }
 .auth-page-signin .auth-story::before { display:none; }
@@ -662,6 +665,7 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 .auth-page-signin .auth-submit, .auth-page-signin .auth-google-button { min-height:3.25rem !important; border-radius:.8rem !important; }
 .auth-page-signin .auth-guest { margin-top:.8rem; }
 @media (max-width: 700px) {
+  .site-surface:has(.auth-page-signin)::before { display:none; }
   .auth-page-signin { padding:1rem .75rem 2rem; }
   .auth-page-signin .auth-layout { grid-template-columns:minmax(0,1fr); width:100%; max-width:30rem; }
   .auth-page-signin .auth-story { min-height:10rem; padding:1.1rem 1.25rem; border-radius:1rem; }
