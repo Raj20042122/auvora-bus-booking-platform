@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, CircleHelp, FileQuestion, Headset, TicketCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, CircleHelp, FileQuestion, Headset, TicketCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function ContactPage() {
@@ -9,8 +9,8 @@ export function ContactPage() {
         <h1>Good journeys start<br />with <em>clear answers.</em></h1>
         <p className="support-hero-sub">Manage a reservation, check cancellation rules, or find quick guidance for using AUVORA.</p>
         <div className="support-hero-actions">
-          <Link to="/bookings" className="support-hero-primary">Manage a booking <ArrowRight size={16} /></Link>
-          <a href="#support-faq" className="support-hero-secondary">Browse FAQs <ArrowDown size={15} /></a>
+          <Link to="/bookings" className="support-hero-primary">Manage a booking <ChevronRight size={16} strokeWidth={2.4} /></Link>
+          <a href="#support-faq" className="support-hero-secondary">Browse FAQs <ChevronRight size={16} strokeWidth={2.2} /></a>
         </div>
       </div>
       <div className="support-hero-art" aria-hidden="true">
