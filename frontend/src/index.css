@@ -165,14 +165,13 @@ input, select, button { accent-color: var(--terracotta); }
 .home-hero { position:relative; isolation:isolate; width:100%; min-height:clamp(28rem,35.5vw,43rem); margin:0; overflow:hidden; border:0; border-radius:0; background:var(--navy); color:var(--cream); }
 .home-hero::before { position:absolute; z-index:-1; inset:0; background-image:linear-gradient(180deg,rgba(36,16,28,.08) 0%,transparent 45%,transparent 80%,rgba(36,16,28,.08) 100%),url('/images/auvora-centered-hero.png'); background-position:center,center 78%; background-size:cover; background-repeat:no-repeat; content:''; }
 .home-hero-content { display:flex; min-height:inherit; flex-direction:column; align-items:center; justify-content:flex-start; margin-inline:auto; padding:clamp(6rem,7.3vw,8.25rem) 1.25rem 1.5rem; text-align:center; }
-.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.55rem,1.2vw,1.1rem); margin:0 0 .5rem; color:#F59B82; font-size:clamp(.62rem,.96vw,.92rem); font-weight:600; letter-spacing:.28em; line-height:1.4; text-transform:uppercase; text-shadow:0 1px 12px rgba(36,16,28,.45); }
+.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.75rem,1.4vw,1.35rem); margin:0 0 .55rem; color:#FFF4E6; font-size:clamp(.62rem,.96vw,.92rem); font-weight:600; letter-spacing:.32em; line-height:1.4; text-transform:uppercase; text-shadow:0 1px 12px rgba(24,6,16,.38); }
 .home-hero-eyebrow::before,.home-hero-eyebrow::after { display:none; content:none; }
-.home-hero-ornament { width:clamp(3.2rem,8.4vw,7.4rem); height:auto; flex:none; color:#F59B82; filter:drop-shadow(0 0 6px rgba(245,155,130,.28)); }
+.home-hero-ornament { width:clamp(3.6rem,9.5vw,8.6rem); height:auto; flex:none; }
 .home-hero-ornament-right { transform:scaleX(-1); }
-.home-hero-svg-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
-.home-hero-title { max-width:min(100%,26ch); margin:0; color:#FFF7E6; font-family:'Playfair Display',Georgia,'Times New Roman',serif; font-size:clamp(2.25rem,4.4vw,4.9rem); font-weight:700; letter-spacing:.015em; line-height:1.06; text-wrap:balance; text-shadow:0 0 18px rgba(255,224,182,.42),0 2px 20px rgba(36,16,28,.36); }
-.home-hero-accent { color:#F27C5F; letter-spacing:.025em; text-shadow:0 0 20px rgba(242,124,95,.5),0 2px 20px rgba(36,16,28,.32); }
-.home-hero-name { text-transform:uppercase; letter-spacing:.04em; }
+.home-hero-title { max-width:min(100%,26ch); margin:0; color:#FBF0DF; font-family:'Playfair Display',Georgia,'Times New Roman',serif; font-size:clamp(2.25rem,4.4vw,4.9rem); font-weight:700; letter-spacing:.01em; line-height:1.06; text-wrap:balance; text-shadow:0 2px 18px rgba(24,6,16,.28); }
+.home-hero-accent { color:#ED8C72; letter-spacing:.02em; text-shadow:0 2px 18px rgba(24,6,16,.26); }
+.home-hero-name { text-transform:uppercase; letter-spacing:.035em; }
 .home-hero-loading { min-height: 3.5rem; margin: 0; font-size: 1.2rem; }
 .home-hero-subtitle { max-width: 38rem; margin: 1rem 0 0; color: rgba(255,245,234,.93); font-size: clamp(.95rem, 1.8vw, 1.2rem); line-height: 1.55; text-shadow: 0 1px 10px rgba(36,16,28,.35); }
 .home-search-wrap { position:relative; z-index:2; width:100%; margin:calc(-1 * clamp(1.25rem,2vw,2.5rem)) auto 0; padding:0 0 2.75rem; background:transparent; }
@@ -222,8 +221,8 @@ input, select, button { accent-color: var(--terracotta); }
   .home-opening .home-hero { min-height:var(--home-hero-height); background:transparent; }
   .home-opening .home-hero::before { background:none; }
   .home-opening .home-hero-content { padding-top:clamp(6.75rem,6.4vw,7.5rem); align-items:center; text-align:center; }
-  .home-opening .home-hero-title { font-size:clamp(3rem,4.4vw,4.65rem); text-shadow:none; filter:url(#auvora-inline-serif); }
-  .home-opening .home-hero-accent { text-shadow:none; }
+  .home-opening .home-hero-title { font-size:clamp(3rem,4.4vw,4.8rem); text-shadow:0 2px 18px rgba(24,6,16,.32); }
+  .home-opening .home-hero-accent { text-shadow:0 2px 18px rgba(24,6,16,.28); }
   .home-opening .home-search-wrap { margin-top:-1rem; padding-bottom:1.75rem; }
   .home-opening .home-search-card { --search-card-bg:rgba(249,232,232,.87); border-color:rgba(255,246,240,.8); backdrop-filter:blur(14px); box-shadow:0 12px 32px rgba(36,16,28,.22); }
   .home-hero-content { padding-bottom:1.5rem; }

@@ -28,20 +28,26 @@ const journeyDescriptions: Record<string, string> = {
 };
 
 function HeroEyebrowOrnament({ flipped = false }: { flipped?: boolean }) {
+  const gradId = flipped ? 'auvora-line-right' : 'auvora-line-left';
   return (
     <svg
       className={`home-hero-ornament${flipped ? ' home-hero-ornament-right' : ''}`}
-      viewBox="0 0 116 28"
+      viewBox="0 0 132 28"
       fill="none"
       aria-hidden="true"
     >
-      <line x1="0" y1="14" x2="88" y2="14" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.9" />
-      <line x1="42" y1="10.5" x2="86" y2="10.5" stroke="currentColor" strokeWidth="0.95" strokeOpacity="0.72" />
-      <line x1="42" y1="17.5" x2="86" y2="17.5" stroke="currentColor" strokeWidth="0.95" strokeOpacity="0.72" />
-      <g transform="translate(102 14)" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round">
-        <path d="M0 -12.5 L2.1 -2.9 L12.5 0 L2.1 2.9 L0 12.5 L-2.1 2.9 L-12.5 0 L-2.1 -2.9 Z" fill="rgba(245,155,130,0.14)" />
-        <path d="M-7.6 -7.6 L-1.6 -2.4 M7.6 -7.6 L1.6 -2.4 M7.6 7.6 L1.6 2.4 M-7.6 7.6 L-1.6 2.4" strokeOpacity="0.88" />
-        <circle cx="0" cy="0" r="2.7" fill="#321329" />
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="14" x2="96" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F5E5D6" stopOpacity="0" />
+          <stop offset="55%" stopColor="#F5E5D6" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#FFF5EA" stopOpacity="0.96" />
+        </linearGradient>
+      </defs>
+      <path d="M0 14 L96 13.3 V14.7 Z" fill={`url(#${gradId})`} />
+      <g transform="translate(115 14)">
+        <path d="M0 -13 L2.1 -2.8 L13 0 L2.1 2.8 L0 13 L-2.1 2.8 L-13 0 L-2.1 -2.8 Z" fill="#F29B80" />
+        <path d="M0 -13 L2.1 -2.8 L0 0 Z M13 0 L2.1 2.8 L0 0 Z M0 13 L-2.1 2.8 L0 0 Z M-13 0 L-2.1 -2.8 L0 0 Z" fill="#B85348" fillOpacity="0.52" />
+        <path d="M-7.8 -7.8 L-0.8 -2.1 L0 0 L-2.1 -0.8 Z M7.8 -7.8 L2.1 -0.8 L0 0 L0.8 -2.1 Z M7.8 7.8 L0.8 2.1 L0 0 L2.1 0.8 Z M-7.8 7.8 L-2.1 0.8 L0 0 L-0.8 2.1 Z" fill="#F6B298" fillOpacity="0.9" />
       </g>
     </svg>
   );
@@ -82,30 +88,6 @@ export function HomePage() {
     <section className="home-hero relative isolate overflow-hidden text-white">
       <Header overHero />
       <div className="home-hero-content">
-        <svg className="home-hero-svg-defs" width="0" height="0" aria-hidden="true">
-          <defs>
-            <filter id="auvora-inline-serif" x="-12%" y="-18%" width="124%" height="136%" colorInterpolationFilters="sRGB">
-              <feMorphology in="SourceAlpha" operator="erode" radius="2.4" result="coreMask" />
-              <feComposite in="SourceGraphic" in2="coreMask" operator="out" result="rails" />
-              <feComponentTransfer in="SourceGraphic" result="dimFill">
-                <feFuncA type="linear" slope="0.22" />
-              </feComponentTransfer>
-              <feComposite in="dimFill" in2="coreMask" operator="in" result="softCore" />
-              <feMerge result="engraved">
-                <feMergeNode in="softCore" />
-                <feMergeNode in="rails" />
-              </feMerge>
-              <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="glowBlur" />
-              <feComponentTransfer in="glowBlur" result="glowSoft">
-                <feFuncA type="linear" slope="0.34" />
-              </feComponentTransfer>
-              <feMerge>
-                <feMergeNode in="glowSoft" />
-                <feMergeNode in="engraved" />
-              </feMerge>
-            </filter>
-          </defs>
-        </svg>
         <p className="home-hero-eyebrow">
           <HeroEyebrowOrnament />
           <span>Travel by Auvora</span>
