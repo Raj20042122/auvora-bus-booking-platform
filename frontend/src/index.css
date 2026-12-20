@@ -31,9 +31,11 @@
 html { min-width: 320px; overflow-x: clip; scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; background: #FFF7F0; }
 .site-surface { position:relative; isolation:isolate; min-width:0; overflow-x:clip; --site-background:#FFF7F0; background:var(--site-background) fixed; }
-.site-surface.bookings-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
+.site-surface.bookings-surface,
+.site-surface.themed-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface > header { border:0; background:#321329; box-shadow:none; }
-.site-surface.bookings-surface > header { background:var(--site-background) fixed; }
+.site-surface.bookings-surface > header,
+.site-surface.themed-surface > header { background:var(--site-background) fixed; }
 .site-surface:has(.auth-page-signin) { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface:has(.auth-page-signin) > header { background:var(--site-background) fixed; }
 .site-surface > main { background:transparent; }
@@ -70,6 +72,10 @@ body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; backgro
 .profile-menu-item:hover, .profile-menu-item:focus-visible, .profile-menu-item[aria-current="page"] { background:#f3d5d0; }
 .profile-menu-signout { margin-top:.25rem; border-top:1px solid #e6bdb5; border-radius:0 0 .7rem .7rem; }
 .bookings-surface .my-booking-card,.bookings-surface .my-bookings-section,.bookings-surface .guest-lookup-panel,.bookings-surface .guest-welcome-panel,.bookings-surface .booking-tools,.bookings-surface .booking-overview-item,.bookings-surface .claim-booking-panel { background-color:#fff; }
+.themed-surface .support-booking-card,.themed-surface .support-faq { background-color:#fff; }
+.themed-surface .about-intro .page-eyebrow { color:#8f2546; }
+.themed-surface .about-intro h2 { color:#2d0e21; }
+.themed-surface .about-intro > p { color:#4a3142; }
 button, input, select { font: inherit; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 a { text-decoration: none; }
@@ -793,6 +799,7 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 @media (max-width: 1024px) {
   .site-surface,
   .site-surface.bookings-surface > header,
+  .site-surface.themed-surface > header,
   .site-surface:has(.auth-page-signin) > header { background-attachment: scroll; }
 }
 @media (max-width: 640px) {
