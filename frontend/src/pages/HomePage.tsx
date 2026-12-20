@@ -58,6 +58,7 @@ export function HomePage() {
   const displayName = account ? account.full_name.trim() || 'Traveller' : '';
 
   return <>
+    <div className="home-opening">
     <section className="home-hero relative isolate overflow-hidden text-white">
       <Header overHero />
       <div className="home-hero-content">
@@ -76,6 +77,7 @@ export function HomePage() {
           {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
         </section>
       </div>
+    </div>
     </div>
 
     <main className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 lg:px-10">
