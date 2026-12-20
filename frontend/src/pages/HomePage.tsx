@@ -99,7 +99,24 @@ export function HomePage() {
 
       <section className="home-benefits mt-10 grid gap-5 rounded-2xl sm:grid-cols-3" aria-label="Booking information"><div className="home-benefit"><span className="home-benefit-icon"><Armchair size={22} /></span><div><h3>Choose your seat</h3><p>See the seat map before you confirm your trip.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><Clock3 size={22} /></span><div><h3>Know the details</h3><p>Review departure and arrival information while booking.</p></div></div><div className="home-benefit"><span className="home-benefit-icon"><ShieldCheck size={22} /></span><div><h3>Keep plans handy</h3><p>Retrieve your booking and PNR whenever you need it.</p></div></div></section>
 
-      <section className="home-final-cta mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl text-white sm:flex-row sm:items-center"><div><p>Ready when you are</p><h2>Your next trip starts here.</h2></div><Button onClick={() => document.getElementById('search-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Plan your journey <ArrowRight size={17} /></Button></section>
+      <section className="home-final-cta mt-12">
+        <svg className="home-final-cta-art" viewBox="0 0 560 180" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <path d="M-20 156 C140 120, 220 44, 380 58 C460 65, 510 40, 580 18" stroke="rgba(233,177,140,0.22)" strokeWidth="1.5" strokeDasharray="5 7" strokeLinecap="round" />
+          <path d="M80 190 C210 132, 310 92, 590 76" stroke="rgba(233,177,140,0.14)" strokeWidth="1.2" />
+          <circle cx="214" cy="90" r="4" fill="#E9B18C" fillOpacity="0.45" />
+          <circle cx="380" cy="58" r="5" fill="#FFF5ED" fillOpacity="0.7" />
+          <circle cx="380" cy="58" r="11" stroke="#E9B18C" strokeOpacity="0.28" strokeWidth="1.2" />
+          <circle cx="510" cy="40" r="3.5" fill="#E9B18C" fillOpacity="0.4" />
+        </svg>
+        <div className="home-final-cta-content">
+          <div className="home-final-cta-copy">
+            <p className="home-final-cta-eyebrow"><i aria-hidden="true" />Ready when you are</p>
+            <h2>Your next trip <em>starts here.</em></h2>
+            <p className="home-final-cta-sub">Pick your route, choose your preferred seat, and receive your PDF e-ticket right away.</p>
+          </div>
+          <Button className="home-final-cta-btn" onClick={() => document.getElementById('search-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Plan your journey <ArrowRight size={17} /></Button>
+        </div>
+      </section>
     </main>
   </>;
 }
