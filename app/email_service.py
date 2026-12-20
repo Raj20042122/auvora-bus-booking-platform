@@ -1,13 +1,14 @@
-"""Gmail SMTP booking confirmation email service and persistent delivery queue."""
+"""Gmail API (OAuth 2.0 HTTPS) booking confirmation email service and queue."""
 from __future__ import annotations
 
 import asyncio
+import base64
 import html
 import logging
 import os
 import re
-import smtplib
-import ssl
+import threading
+import time
 from collections.abc import Callable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from datetime import datetime, timedelta
 from email.message import EmailMessage
 from email.utils import parseaddr
 
+import httpx
 from sqlalchemy import inspect, select, update
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
@@ -31,10 +33,15 @@ from app.models import (
     Trip,
     utc_now_naive,
 )
+from app.pdf_ticket import render_booking_ticket_pdf, safe_ticket_filename
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_SMTP_TIMEOUT_SECONDS = 15.0
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GMAIL_SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+DEFAULT_HTTP_TIMEOUT_SECONDS = 20.0
+TOKEN_EXPIRY_SKEW_SECONDS = 60.0
+
 MAX_EMAIL_ATTEMPTS = 5
 LOCK_LEASE_SECONDS = 300
 POLL_INTERVAL_SECONDS = 10.0
@@ -49,11 +56,11 @@ class EmailError(Exception):
 
 
 class EmailPermanentError(EmailError):
-    """Non-retryable error (bad config, bad recipient, auth or 5xx rejection)."""
+    """Non-retryable error (bad config, bad recipient, auth or 4xx rejection)."""
 
 
 class EmailConfigurationError(EmailPermanentError):
-    """SMTP environment variables are missing or invalid."""
+    """Gmail API environment variables are missing or invalid."""
 
 
 class InvalidRecipientError(EmailPermanentError):
@@ -61,26 +68,25 @@ class InvalidRecipientError(EmailPermanentError):
 
 
 class EmailAuthenticationError(EmailPermanentError):
-    """SMTP authentication failed."""
+    """Google OAuth 2.0 token refresh or Gmail authorization failed."""
 
 
 class EmailTransientError(EmailError):
-    """Temporary SMTP or network error eligible for retry."""
+    """Temporary Gmail API or network error eligible for retry."""
 
 
 @dataclass(frozen=True)
-class SMTPConfig:
-    host: str
-    port: int
-    username: str
-    password: str
-    from_email: str
-    timeout: float = DEFAULT_SMTP_TIMEOUT_SECONDS
+class GmailAPIConfig:
+    client_id: str
+    client_secret: str
+    refresh_token: str
+    sender_email: str
+    timeout: float = DEFAULT_HTTP_TIMEOUT_SECONDS
 
 
 @dataclass(frozen=True)
 class EmailAttachment:
-    """Attachment contract kept ready for future document features."""
+    """Binary attachment added to the multipart MIME message."""
 
     filename: str
     content: bytes
@@ -94,6 +100,7 @@ class PassengerEmailDetail:
     seat_number: str
     age: int | None
     gender: str | None
+    phone: str | None = None
 
 
 @dataclass(frozen=True)
@@ -112,7 +119,23 @@ class BookingEmailSnapshot:
     passengers: tuple[PassengerEmailDetail, ...]
     total_fare_inr: int | None
     bus_type: str | None = None
-    demo_label: str | None = None
+    bus_registration: str | None = None
+    arrival_time: str | None = None
+
+
+_token_lock = threading.Lock()
+_cached_access_token: str | None = None
+_cached_token_key: tuple[str, str] | None = None
+_cached_token_expires_at: float = 0.0
+
+
+def clear_access_token_cache() -> None:
+    """Clear the cached Gmail OAuth access token."""
+    global _cached_access_token, _cached_token_key, _cached_token_expires_at
+    with _token_lock:
+        _cached_access_token = None
+        _cached_token_key = None
+        _cached_token_expires_at = 0.0
 
 
 def validate_email_address(address: str, field_name: str = "recipient") -> str:
@@ -130,60 +153,55 @@ def validate_email_address(address: str, field_name: str = "recipient") -> str:
     return parsed
 
 
-def load_smtp_config() -> SMTPConfig:
-    """Load and validate Gmail SMTP configuration from environment variables."""
-    host = os.getenv("SMTP_HOST", "").strip()
-    port_raw = os.getenv("SMTP_PORT", "587").strip() or "587"
-    username = os.getenv("SMTP_USERNAME", "").strip()
-    password = os.getenv("SMTP_PASSWORD", "").strip()
-    from_email = os.getenv("SMTP_FROM_EMAIL", "").strip()
+def load_gmail_api_config() -> GmailAPIConfig:
+    """Load and validate Gmail API OAuth 2.0 configuration from env vars."""
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    refresh_token = os.getenv("GOOGLE_REFRESH_TOKEN", "").strip()
+    sender_email = os.getenv("GOOGLE_SENDER_EMAIL", "").strip()
 
     missing = [
         name
         for name, value in (
-            ("SMTP_HOST", host),
-            ("SMTP_USERNAME", username),
-            ("SMTP_PASSWORD", password),
-            ("SMTP_FROM_EMAIL", from_email),
+            ("GOOGLE_CLIENT_ID", client_id),
+            ("GOOGLE_CLIENT_SECRET", client_secret),
+            ("GOOGLE_REFRESH_TOKEN", refresh_token),
+            ("GOOGLE_SENDER_EMAIL", sender_email),
         )
         if not value
     ]
     if missing:
         raise EmailConfigurationError(
-            f"Missing SMTP environment variables: {', '.join(missing)}"
+            f"Missing Gmail API environment variables: {', '.join(missing)}"
         )
-    if "\r" in host or "\n" in host:
-        raise EmailConfigurationError("Invalid SMTP_HOST value")
     try:
-        port = int(port_raw)
-    except ValueError as exc:
-        raise EmailConfigurationError("SMTP_PORT must be a valid integer") from exc
-    if not 1 <= port <= 65535:
-        raise EmailConfigurationError("SMTP_PORT must be between 1 and 65535")
-    try:
-        validated_from = validate_email_address(from_email, field_name="sender")
+        validated_sender = validate_email_address(sender_email, field_name="sender")
     except InvalidRecipientError as exc:
-        raise EmailConfigurationError("SMTP_FROM_EMAIL is not a valid email") from exc
+        raise EmailConfigurationError(
+            "GOOGLE_SENDER_EMAIL is not a valid email"
+        ) from exc
 
-    return SMTPConfig(
-        host=host,
-        port=port,
-        username=username,
-        password=password,
-        from_email=validated_from,
+    return GmailAPIConfig(
+        client_id=client_id,
+        client_secret=client_secret,
+        refresh_token=refresh_token,
+        sender_email=validated_sender,
     )
 
 
-def is_smtp_configured() -> bool:
-    """Return True when all required SMTP env vars are present and valid."""
+def is_gmail_api_configured() -> bool:
+    """Return True when all required Gmail API env vars are present and valid."""
     try:
-        load_smtp_config()
+        load_gmail_api_config()
     except EmailConfigurationError:
         return False
     return True
 
 
-def _format_departure_time(value: datetime | None) -> str | None:
+is_email_configured = is_gmail_api_configured
+
+
+def _format_time_ist(value: datetime | None) -> str | None:
     if value is None:
         return None
     hour_24 = value.hour
@@ -214,7 +232,7 @@ def _render_plain_text(snapshot: BookingEmailSnapshot) -> str:
         "",
         f"Hello {snapshot.customer_name},",
         "",
-        "Your bus reservation is confirmed.",
+        "Your bus reservation is confirmed. Your PDF e-ticket is attached.",
         "",
         f"Booking PNR: {snapshot.pnr}",
         f"Route: {snapshot.origin} to {snapshot.destination}",
@@ -222,6 +240,8 @@ def _render_plain_text(snapshot: BookingEmailSnapshot) -> str:
     ]
     if snapshot.departure_time:
         lines.append(f"Departure Time: {snapshot.departure_time}")
+    if snapshot.arrival_time:
+        lines.append(f"Arrival Time: {snapshot.arrival_time}")
     lines.extend(
         [
             f"Bus Operator: {snapshot.operator_name}",
@@ -242,8 +262,6 @@ def _render_plain_text(snapshot: BookingEmailSnapshot) -> str:
             extras.append(passenger.gender)
         suffix = f" ({', '.join(extras)})" if extras else ""
         lines.append(f"- {passenger.name} | Seat {passenger.seat_number}{suffix}")
-    if snapshot.demo_label:
-        lines.extend(["", snapshot.demo_label])
     lines.extend(
         [
             "",
@@ -287,6 +305,15 @@ def _render_html(snapshot: BookingEmailSnapshot) -> str:
             'font-size:14px;font-weight:600;">'
             f"{esc(snapshot.departure_time)}</td></tr>"
         )
+    arrival_row = ""
+    if snapshot.arrival_time:
+        arrival_row = (
+            '<tr><td style="padding:8px 0;color:#6d4756;font-size:13px;">'
+            "Arrival Time</td>"
+            '<td align="right" style="padding:8px 0;color:#351426;'
+            'font-size:14px;font-weight:600;">'
+            f"{esc(snapshot.arrival_time)}</td></tr>"
+        )
     amount_row = ""
     if snapshot.total_fare_inr is not None:
         amount_row = (
@@ -299,13 +326,6 @@ def _render_html(snapshot: BookingEmailSnapshot) -> str:
     operator_meta = esc(snapshot.operator_name)
     if snapshot.bus_type:
         operator_meta = f"{operator_meta} &middot; {esc(snapshot.bus_type)}"
-    demo_note = ""
-    if snapshot.demo_label:
-        demo_note = (
-            '<p style="margin:16px 0 0;padding:10px 12px;border-radius:8px;'
-            'background:#f8eae0;color:#6d4756;font-size:12px;line-height:1.5;">'
-            f"{esc(snapshot.demo_label)}</p>"
-        )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -323,7 +343,7 @@ def _render_html(snapshot: BookingEmailSnapshot) -> str:
 <td style="background-color:#351426;padding:28px 28px 24px;">
 <p style="margin:0;color:#E9B18C;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;">AUVORA</p>
 <h1 style="margin:8px 0 0;color:#FFF5ED;font-size:24px;line-height:1.25;font-weight:800;">Booking Confirmed</h1>
-<p style="margin:10px 0 0;color:#f3dfd2;font-size:14px;line-height:1.5;">Hello {esc(snapshot.customer_name)}, your reservation is confirmed.</p>
+<p style="margin:10px 0 0;color:#f3dfd2;font-size:14px;line-height:1.5;">Hello {esc(snapshot.customer_name)}, your reservation is confirmed and your PDF e-ticket is attached.</p>
 </td>
 </tr>
 <tr>
@@ -353,6 +373,7 @@ def _render_html(snapshot: BookingEmailSnapshot) -> str:
 <td align="right" style="padding:8px 0;color:#351426;font-size:14px;font-weight:600;">{esc(snapshot.travel_date)}</td>
 </tr>
 {departure_row}
+{arrival_row}
 <tr>
 <td style="padding:8px 0;color:#6d4756;font-size:13px;">Boarding Point</td>
 <td align="right" style="padding:8px 0;color:#351426;font-size:14px;font-weight:600;">{esc(snapshot.boarding_point)}</td>
@@ -371,8 +392,7 @@ def _render_html(snapshot: BookingEmailSnapshot) -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #ead8cb;">
 {''.join(passenger_rows)}
 </table>
-{demo_note}
-<p style="margin:22px 0 0;color:#6d4756;font-size:12px;line-height:1.6;">Please keep your PNR handy when boarding or managing your reservation.</p>
+<p style="margin:22px 0 0;color:#6d4756;font-size:12px;line-height:1.6;">Please keep the attached PDF e-ticket and your PNR handy when boarding or managing your reservation.</p>
 </td>
 </tr>
 <tr>
@@ -420,48 +440,135 @@ def build_booking_confirmation_message(
     return message
 
 
-def send_email(
-    message: EmailMessage,
-    recipient_email: str,
-    config: SMTPConfig | None = None,
-) -> None:
-    """Send an email message over STARTTLS using Python smtplib."""
-    validated_to = validate_email_address(recipient_email, field_name="recipient")
-    smtp_config = config or load_smtp_config()
-    tls_context = ssl.create_default_context()
+def _extract_oauth_error_code(response: httpx.Response) -> str:
+    try:
+        payload = response.json()
+    except ValueError:
+        return ""
+    if isinstance(payload, dict):
+        error = payload.get("error")
+        if isinstance(error, str):
+            return error[:60]
+    return ""
+
+
+def fetch_google_access_token(
+    config: GmailAPIConfig,
+    *,
+    force_refresh: bool = False,
+) -> str:
+    """Exchange OAuth 2.0 refresh token for a short-lived Gmail access token."""
+    global _cached_access_token, _cached_token_key, _cached_token_expires_at
+    key = (config.client_id, config.refresh_token)
+    now = time.monotonic()
+
+    if not force_refresh:
+        with _token_lock:
+            if (
+                _cached_access_token
+                and _cached_token_key == key
+                and now < _cached_token_expires_at
+            ):
+                return _cached_access_token
 
     try:
-        with smtplib.SMTP(
-            smtp_config.host,
-            smtp_config.port,
-            timeout=smtp_config.timeout,
-        ) as client:
-            client.ehlo()
-            client.starttls(context=tls_context)
-            client.ehlo()
-            client.login(smtp_config.username, smtp_config.password)
-            client.send_message(message, from_addr=smtp_config.from_email, to_addrs=[validated_to])
-    except smtplib.SMTPAuthenticationError as exc:
-        logger.error("SMTP authentication failed for booking email delivery")
-        raise EmailAuthenticationError("SMTP authentication failed") from exc
-    except smtplib.SMTPRecipientsRefused as exc:
-        raise EmailPermanentError("SMTP server refused recipient address") from exc
-    except smtplib.SMTPResponseException as exc:
-        code = int(exc.smtp_code or 0)
-        if 400 <= code < 500:
-            raise EmailTransientError(f"Temporary SMTP error ({code})") from exc
-        raise EmailPermanentError(f"Permanent SMTP error ({code})") from exc
-    except (
-        smtplib.SMTPConnectError,
-        smtplib.SMTPServerDisconnected,
-        smtplib.SMTPHeloError,
-        smtplib.SMTPNotSupportedError,
-        TimeoutError,
-        OSError,
-    ) as exc:
-        raise EmailTransientError("SMTP connection failed") from exc
-    except smtplib.SMTPException as exc:
-        raise EmailTransientError("SMTP delivery failed") from exc
+        response = httpx.post(
+            GOOGLE_TOKEN_URL,
+            data={
+                "client_id": config.client_id,
+                "client_secret": config.client_secret,
+                "refresh_token": config.refresh_token,
+                "grant_type": "refresh_token",
+            },
+            timeout=config.timeout,
+        )
+    except httpx.TimeoutException as exc:
+        raise EmailTransientError("Google OAuth token request timed out") from exc
+    except httpx.HTTPError as exc:
+        raise EmailTransientError("Google OAuth token request failed") from exc
+
+    if response.status_code in {400, 401, 403}:
+        code = _extract_oauth_error_code(response)
+        label = f" ({code})" if code else ""
+        logger.error("Google OAuth token refresh rejected: HTTP %s%s", response.status_code, label)
+        raise EmailAuthenticationError(f"Gmail OAuth token refresh failed{label}")
+    if response.status_code == 429 or response.status_code >= 500:
+        raise EmailTransientError(
+            f"Temporary Google OAuth error (HTTP {response.status_code})"
+        )
+    if response.status_code >= 400:
+        raise EmailPermanentError(
+            f"Google OAuth error (HTTP {response.status_code})"
+        )
+
+    try:
+        payload = response.json()
+        access_token = payload.get("access_token")
+        expires_in = float(payload.get("expires_in", 3600))
+    except (ValueError, TypeError) as exc:
+        raise EmailPermanentError("Invalid Google OAuth token response") from exc
+    if not isinstance(access_token, str) or not access_token:
+        raise EmailPermanentError("Google OAuth response missing access_token")
+
+    ttl = max(0.0, expires_in - TOKEN_EXPIRY_SKEW_SECONDS)
+    with _token_lock:
+        _cached_access_token = access_token
+        _cached_token_key = key
+        _cached_token_expires_at = time.monotonic() + ttl
+    return access_token
+
+
+def _post_gmail_message(
+    raw_b64: str,
+    access_token: str,
+    timeout: float,
+) -> httpx.Response:
+    return httpx.post(
+        GMAIL_SEND_URL,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+        json={"raw": raw_b64},
+        timeout=timeout,
+    )
+
+
+def send_email_via_gmail_api(
+    message: EmailMessage,
+    config: GmailAPIConfig | None = None,
+) -> None:
+    """Send a MIME EmailMessage over HTTPS using Google's Gmail API."""
+    gmail_config = config or load_gmail_api_config()
+    raw_b64 = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
+
+    access_token = fetch_google_access_token(gmail_config)
+    try:
+        response = _post_gmail_message(raw_b64, access_token, gmail_config.timeout)
+        if response.status_code == 401:
+            # Token may have been revoked early; refresh once and retry.
+            clear_access_token_cache()
+            access_token = fetch_google_access_token(gmail_config, force_refresh=True)
+            response = _post_gmail_message(raw_b64, access_token, gmail_config.timeout)
+    except httpx.TimeoutException as exc:
+        raise EmailTransientError("Gmail API send timed out") from exc
+    except httpx.HTTPError as exc:
+        raise EmailTransientError("Gmail API connection failed") from exc
+
+    if 200 <= response.status_code < 300:
+        return
+    if response.status_code in {401, 403}:
+        logger.error("Gmail API authorization failed: HTTP %s", response.status_code)
+        raise EmailAuthenticationError(
+            f"Gmail API authorization failed (HTTP {response.status_code})"
+        )
+    if response.status_code == 429 or response.status_code >= 500:
+        raise EmailTransientError(
+            f"Temporary Gmail API error (HTTP {response.status_code})"
+        )
+    raise EmailPermanentError(
+        f"Gmail API rejected message (HTTP {response.status_code})"
+    )
 
 
 def email_job_schema_ready(session: Session) -> bool:
@@ -513,7 +620,6 @@ def enqueue_booking_email_job(
             db.commit()
             return True
     except IntegrityError:
-        # Another concurrent request already created the job for this PNR.
         return False
     except (OperationalError, ProgrammingError):
         logger.warning(
@@ -526,7 +632,7 @@ def enqueue_booking_email_job(
 
 
 def build_booking_snapshot(db: Session, pnr: str) -> BookingEmailSnapshot | None:
-    """Load real confirmed booking data for the confirmation email."""
+    """Load real confirmed booking data for the confirmation email and PDF."""
     rows = db.scalars(
         select(Booking).where(Booking.pnr == pnr).order_by(Booking.id)
     ).all()
@@ -550,8 +656,9 @@ def build_booking_snapshot(db: Session, pnr: str) -> BookingEmailSnapshot | None
     bus = db.get(Bus, trip.bus_id) if trip.bus_id else None
     operator = db.get(Operator, bus.operator_id) if bus else None
     operator_name = operator.name if operator else trip.bus_name
-    demo_label = operator.demo_label if operator else None
-    total_fare = trip.fare_inr * len(seat_ids) if trip.fare_inr and trip.fare_inr > 0 else None
+    total_fare = (
+        trip.fare_inr * len(seat_ids) if trip.fare_inr and trip.fare_inr > 0 else None
+    )
 
     passengers = tuple(
         PassengerEmailDetail(
@@ -559,6 +666,7 @@ def build_booking_snapshot(db: Session, pnr: str) -> BookingEmailSnapshot | None
             seat_number=seat_names[row.seat_id],
             age=row.passenger_age,
             gender=row.passenger_gender,
+            phone=row.passenger_phone or None,
         )
         for row in rows
     )
@@ -570,19 +678,20 @@ def build_booking_snapshot(db: Session, pnr: str) -> BookingEmailSnapshot | None
         origin=route.origin,
         destination=route.destination,
         travel_date=trip.travel_date.strftime("%d %b %Y"),
-        departure_time=_format_departure_time(trip.departure_at),
+        departure_time=_format_time_ist(trip.departure_at),
+        arrival_time=_format_time_ist(trip.arrival_at),
         boarding_point=boarding.name,
         dropping_point=dropping.name,
         seat_numbers=tuple(seat_names[row.seat_id] for row in rows),
         passengers=passengers,
         total_fare_inr=total_fare,
         bus_type=trip.bus_type or None,
-        demo_label=demo_label,
+        bus_registration=bus.registration if bus else None,
     )
 
 
 def claim_next_email_job(db: Session) -> BookingEmailJob | None:
-    """Atomically claim one due email job without holding locks across SMTP I/O."""
+    """Atomically claim one due email job without holding locks across HTTPS I/O."""
     now = utc_now_naive()
     stale_cutoff = now - timedelta(seconds=LOCK_LEASE_SECONDS)
     dialect = db.get_bind().dialect.name
@@ -671,12 +780,9 @@ def _mark_job_failed(
 
 def process_next_email_job(
     session_factory: Callable[[], Session] = SessionLocal,
-    config: SMTPConfig | None = None,
+    config: GmailAPIConfig | None = None,
 ) -> bool:
-    """Claim and process a single pending confirmation email job.
-
-    Returns True if a job was claimed and processed (sent or updated).
-    """
+    """Claim one pending job, render its PDF ticket, and send via Gmail API."""
     with session_factory() as db:
         if not email_job_schema_ready(db):
             logger.warning(
@@ -702,13 +808,21 @@ def process_next_email_job(
 
     recipient = stored_recipient or snapshot.primary_email
     try:
-        smtp_config = config or load_smtp_config()
+        gmail_config = config or load_gmail_api_config()
+        pdf_bytes = render_booking_ticket_pdf(snapshot)
+        attachment = EmailAttachment(
+            filename=safe_ticket_filename(snapshot.pnr),
+            content=pdf_bytes,
+            maintype="application",
+            subtype="pdf",
+        )
         message = build_booking_confirmation_message(
             snapshot=snapshot,
             recipient_email=recipient,
-            from_email=smtp_config.from_email,
+            from_email=gmail_config.sender_email,
+            attachments=[attachment],
         )
-        send_email(message, recipient_email=recipient, config=smtp_config)
+        send_email_via_gmail_api(message, config=gmail_config)
     except EmailPermanentError as exc:
         logger.warning(
             "Permanent email failure for PNR %s: %s", pnr, _sanitize_error(exc)
@@ -733,7 +847,7 @@ def process_next_email_job(
         return True
 
     _mark_job_sent(session_factory, job_id)
-    logger.info("Sent booking confirmation email for PNR %s", pnr)
+    logger.info("Sent PDF ticket email via Gmail API for PNR %s", pnr)
     return True
 
 
@@ -741,7 +855,7 @@ async def booking_email_worker(
     wake_event: asyncio.Event,
     session_factory: Callable[[], Session] = SessionLocal,
 ) -> None:
-    """Background asyncio task delivering queued confirmation emails."""
+    """Background asyncio task delivering queued PDF ticket emails via Gmail API."""
     try:
         with session_factory() as db:
             ready = email_job_schema_ready(db)
@@ -754,6 +868,7 @@ async def booking_email_worker(
         )
         return
 
+    logger.info("Booking PDF email worker started (Gmail API HTTPS transport)")
     while True:
         wake_event.clear()
         try:

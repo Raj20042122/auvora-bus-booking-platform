@@ -21,7 +21,7 @@ from app.database import ensure_schema, get_db
 from app.email_service import (
     booking_email_worker,
     enqueue_booking_email_job,
-    is_smtp_configured,
+    is_gmail_api_configured,
 )
 from app.models import (
     Booking,
@@ -68,7 +68,7 @@ async def lifespan(_app: FastAPI):
     with next(get_db()) as db:
         seed_demo_data(db, days=int(os.getenv("ROVANA_SEED_DAYS", "60")))
     worker: asyncio.Task[None] | None = None
-    if is_smtp_configured():
+    if is_gmail_api_configured():
         _email_loop = asyncio.get_running_loop()
         _email_wake_event = asyncio.Event()
         worker = asyncio.create_task(booking_email_worker(_email_wake_event))

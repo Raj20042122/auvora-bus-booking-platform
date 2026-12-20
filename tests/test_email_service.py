@@ -1,12 +1,15 @@
-"""Automated tests for Gmail SMTP confirmation emails using mocked SMTP."""
+"""Automated tests for Gmail API (HTTPS OAuth 2.0) PDF ticket delivery."""
 from __future__ import annotations
 
+import base64
 import logging
-import smtplib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
-from unittest.mock import MagicMock, patch
+from email import policy
+from email.parser import BytesParser
+from unittest.mock import patch
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
@@ -15,21 +18,26 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, get_db
 from app.email_service import (
+    GMAIL_SEND_URL,
+    GOOGLE_TOKEN_URL,
     MAX_EMAIL_ATTEMPTS,
+    EmailAttachment,
     EmailAuthenticationError,
     EmailConfigurationError,
     EmailPermanentError,
     EmailTransientError,
+    GmailAPIConfig,
     InvalidRecipientError,
-    SMTPConfig,
     build_booking_confirmation_message,
     build_booking_snapshot,
     claim_next_email_job,
+    clear_access_token_cache,
     enqueue_booking_email_job,
-    is_smtp_configured,
-    load_smtp_config,
+    fetch_google_access_token,
+    is_gmail_api_configured,
+    load_gmail_api_config,
     process_next_email_job,
-    send_email,
+    send_email_via_gmail_api,
     validate_email_address,
 )
 from app.main import app
@@ -45,26 +53,32 @@ from app.models import (
     Trip,
     utc_now_naive,
 )
+from app.pdf_ticket import render_booking_ticket_pdf, safe_ticket_filename
 from app.timeutils import india_now
 
 
-def _sample_config() -> SMTPConfig:
-    return SMTPConfig(
-        host="smtp.gmail.com",
-        port=587,
-        username="sender@example.com",
-        password="test-app-password-secret",
-        from_email="sender@example.com",
+@pytest.fixture(autouse=True)
+def _reset_token_cache():
+    clear_access_token_cache()
+    yield
+    clear_access_token_cache()
+
+
+def _sample_config() -> GmailAPIConfig:
+    return GmailAPIConfig(
+        client_id="test-client-id.apps.googleusercontent.com",
+        client_secret="test-client-secret-value",
+        refresh_token="test-refresh-token-value",
+        sender_email="sender@example.com",
     )
 
 
-def _set_smtp_env(monkeypatch: pytest.MonkeyPatch, **overrides: str | None) -> None:
+def _set_gmail_env(monkeypatch: pytest.MonkeyPatch, **overrides: str | None) -> None:
     defaults = {
-        "SMTP_HOST": "smtp.gmail.com",
-        "SMTP_PORT": "587",
-        "SMTP_USERNAME": "sender@example.com",
-        "SMTP_PASSWORD": "test-app-password-secret",
-        "SMTP_FROM_EMAIL": "sender@example.com",
+        "GOOGLE_CLIENT_ID": "test-client-id.apps.googleusercontent.com",
+        "GOOGLE_CLIENT_SECRET": "test-client-secret-value",
+        "GOOGLE_REFRESH_TOKEN": "test-refresh-token-value",
+        "GOOGLE_SENDER_EMAIL": "sender@example.com",
     }
     defaults.update(overrides)
     for key, value in defaults.items():
@@ -74,8 +88,16 @@ def _set_smtp_env(monkeypatch: pytest.MonkeyPatch, **overrides: str | None) -> N
             monkeypatch.setenv(key, value)
 
 
+def _mock_response(status_code: int, json_data: dict | None = None) -> httpx.Response:
+    return httpx.Response(
+        status_code=status_code,
+        json=json_data if json_data is not None else {},
+        request=httpx.Request("POST", "https://example.com"),
+    )
+
+
 def _make_isolated_db(tmp_path):
-    db_path = tmp_path / "test_email.db"
+    db_path = tmp_path / "test_gmail_api.db"
     engine = create_engine(
         f"sqlite:///{db_path}",
         connect_args={"check_same_thread": False},
@@ -184,67 +206,92 @@ def _seed_booking_fixture(factory, *, fare_inr: int = 799, status: str = "CONFIR
             "boarding_stop_id": boarding.id,
             "drop_stop_id": dropping.id,
             "pnr": "BUS-TESTPNR001",
-            "travel_date": future_day,
         }
 
 
-def test_smtp_config_loading(monkeypatch: pytest.MonkeyPatch):
-    _set_smtp_env(monkeypatch, SMTP_PORT="587")
-    config = load_smtp_config()
-    assert config.host == "smtp.gmail.com"
-    assert config.port == 587
-    assert config.username == "sender@example.com"
-    assert config.from_email == "sender@example.com"
-    assert is_smtp_configured() is True
+def test_gmail_api_config_loading(monkeypatch: pytest.MonkeyPatch):
+    _set_gmail_env(monkeypatch)
+    config = load_gmail_api_config()
+    assert config.client_id == "test-client-id.apps.googleusercontent.com"
+    assert config.sender_email == "sender@example.com"
+    assert is_gmail_api_configured() is True
 
 
 @pytest.mark.parametrize(
     "missing_var",
-    ["SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM_EMAIL"],
+    [
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN",
+        "GOOGLE_SENDER_EMAIL",
+    ],
 )
-def test_missing_smtp_credentials(monkeypatch: pytest.MonkeyPatch, missing_var: str):
-    _set_smtp_env(monkeypatch, **{missing_var: None})
-    assert is_smtp_configured() is False
+def test_missing_gmail_api_credentials(
+    monkeypatch: pytest.MonkeyPatch, missing_var: str
+):
+    _set_gmail_env(monkeypatch, **{missing_var: None})
+    assert is_gmail_api_configured() is False
     with pytest.raises(EmailConfigurationError, match=missing_var):
-        load_smtp_config()
+        load_gmail_api_config()
 
 
-def test_invalid_smtp_port_and_from_email(monkeypatch: pytest.MonkeyPatch):
-    _set_smtp_env(monkeypatch, SMTP_PORT="not-a-number")
-    with pytest.raises(EmailConfigurationError, match="SMTP_PORT"):
-        load_smtp_config()
-
-    _set_smtp_env(monkeypatch, SMTP_FROM_EMAIL="invalid-email")
-    with pytest.raises(EmailConfigurationError, match="SMTP_FROM_EMAIL"):
-        load_smtp_config()
+def test_invalid_sender_email(monkeypatch: pytest.MonkeyPatch):
+    _set_gmail_env(monkeypatch, GOOGLE_SENDER_EMAIL="bad-email")
+    with pytest.raises(EmailConfigurationError, match="GOOGLE_SENDER_EMAIL"):
+        load_gmail_api_config()
 
 
 @pytest.mark.parametrize(
     "bad_email",
-    ["", "not-an-email", "a@b", "user@example.com\r\nBcc: evil@example.com", "Name <a@b.com>"],
+    [
+        "",
+        "not-an-email",
+        "a@b",
+        "user@example.com\r\nBcc: evil@example.com",
+        "Name <a@b.com>",
+    ],
 )
 def test_invalid_recipient_rejected(bad_email: str):
     with pytest.raises(InvalidRecipientError):
         validate_email_address(bad_email)
 
 
-def test_successful_smtp_auth_and_delivery(tmp_path):
+def test_safe_ticket_filename():
+    assert safe_ticket_filename("BUS-AB12CD34EF") == "AUVORA-Ticket-BUS-AB12CD34EF.pdf"
+    assert safe_ticket_filename("../bad pnr!") == "AUVORA-Ticket-BADPNR.pdf"
+
+
+def test_pdf_generation_and_email_attachment(tmp_path):
     engine, factory = _make_isolated_db(tmp_path)
     try:
         fixture = _seed_booking_fixture(factory, fare_inr=799)
         with factory() as db:
             snapshot = build_booking_snapshot(db, fixture["pnr"])
         assert snapshot is not None
+        assert snapshot.arrival_time == "1:30 PM IST"
+        assert snapshot.bus_registration == "TEST-001"
+
+        pdf_bytes = render_booking_ticket_pdf(snapshot)
+        assert pdf_bytes.startswith(b"%PDF-")
+        assert pdf_bytes.rstrip().endswith(b"%%EOF")
+        assert len(pdf_bytes) > 1500
+
         message = build_booking_confirmation_message(
             snapshot,
             recipient_email="asha@example.com",
             from_email="sender@example.com",
+            attachments=[
+                EmailAttachment(
+                    filename=safe_ticket_filename(snapshot.pnr),
+                    content=pdf_bytes,
+                    maintype="application",
+                    subtype="pdf",
+                )
+            ],
         )
-        assert message.get_payload(decode=False)
         html_part = message.get_body(preferencelist=("html",)).get_content()
         plain_part = message.get_body(preferencelist=("plain",)).get_content()
 
-        # Real DB values, AUVORA palette, HTML escaping, no PDF, no fake payment text.
         for color in ("#351426", "#FFF5ED", "#E9B18C", "#98536A"):
             assert color in html_part
         assert "BUS-TESTPNR001" in html_part
@@ -257,21 +304,15 @@ def test_successful_smtp_auth_and_delivery(tmp_path):
         assert "Asha &lt;Verma&gt;" in html_part
         assert "Asha <Verma>" not in html_part
         assert "Rohan Verma" in plain_part
+        assert "DEMO DATA" not in html_part
+        assert "DEMO DATA" not in plain_part
         assert "payment" not in html_part.lower()
-        assert list(message.iter_attachments()) == []
 
-        mock_smtp = MagicMock()
-        mock_smtp.__enter__.return_value = mock_smtp
-        with patch("app.email_service.smtplib.SMTP", return_value=mock_smtp) as cls:
-            send_email(message, "asha@example.com", config=_sample_config())
-
-        cls.assert_called_once_with("smtp.gmail.com", 587, timeout=15.0)
-        assert mock_smtp.ehlo.call_count == 2
-        mock_smtp.starttls.assert_called_once()
-        mock_smtp.login.assert_called_once_with(
-            "sender@example.com", "test-app-password-secret"
-        )
-        mock_smtp.send_message.assert_called_once()
+        attachments = list(message.iter_attachments())
+        assert len(attachments) == 1
+        assert attachments[0].get_filename() == "AUVORA-Ticket-BUS-TESTPNR001.pdf"
+        assert attachments[0].get_content_type() == "application/pdf"
+        assert attachments[0].get_payload(decode=True).startswith(b"%PDF-")
     finally:
         engine.dispose()
 
@@ -284,6 +325,8 @@ def test_booking_amount_omitted_when_unavailable(tmp_path):
             snapshot = build_booking_snapshot(db, fixture["pnr"])
         assert snapshot is not None
         assert snapshot.total_fare_inr is None
+        pdf_bytes = render_booking_ticket_pdf(snapshot)
+        assert pdf_bytes.startswith(b"%PDF-")
         message = build_booking_confirmation_message(
             snapshot, "asha@example.com", "sender@example.com"
         )
@@ -293,7 +336,61 @@ def test_booking_amount_omitted_when_unavailable(tmp_path):
         engine.dispose()
 
 
-def test_smtp_connection_failure(tmp_path):
+def test_oauth_token_cache_and_gmail_api_send(tmp_path):
+    engine, factory = _make_isolated_db(tmp_path)
+    try:
+        fixture = _seed_booking_fixture(factory)
+        with factory() as db:
+            snapshot = build_booking_snapshot(db, fixture["pnr"])
+        pdf_bytes = render_booking_ticket_pdf(snapshot)
+        message = build_booking_confirmation_message(
+            snapshot,
+            recipient_email="asha@example.com",
+            from_email="sender@example.com",
+            attachments=[
+                EmailAttachment(
+                    filename=safe_ticket_filename(snapshot.pnr),
+                    content=pdf_bytes,
+                    maintype="application",
+                    subtype="pdf",
+                )
+            ],
+        )
+
+        calls = []
+
+        def fake_post(url, **kwargs):
+            calls.append((url, kwargs))
+            if url == GOOGLE_TOKEN_URL:
+                return _mock_response(
+                    200, {"access_token": "ya29.mock-token", "expires_in": 3600}
+                )
+            assert url == GMAIL_SEND_URL
+            return _mock_response(200, {"id": "msg-123"})
+
+        with patch("app.email_service.httpx.post", side_effect=fake_post):
+            send_email_via_gmail_api(message, config=_sample_config())
+            # Second call reuses cached token without hitting token endpoint again.
+            send_email_via_gmail_api(message, config=_sample_config())
+
+        token_calls = [c for c in calls if c[0] == GOOGLE_TOKEN_URL]
+        send_calls = [c for c in calls if c[0] == GMAIL_SEND_URL]
+        assert len(token_calls) == 1
+        assert len(send_calls) == 2
+
+        sent_headers = send_calls[0][1]["headers"]
+        assert sent_headers["Authorization"] == "Bearer ya29.mock-token"
+        raw_mime = base64.urlsafe_b64decode(send_calls[0][1]["json"]["raw"])
+        parsed = BytesParser(policy=policy.default).parsebytes(raw_mime)
+        assert parsed["To"] == "asha@example.com"
+        assert parsed["From"] == "AUVORA <sender@example.com>"
+        att = list(parsed.iter_attachments())
+        assert len(att) == 1 and att[0].get_content_type() == "application/pdf"
+    finally:
+        engine.dispose()
+
+
+def test_gmail_api_refreshes_once_on_401(tmp_path):
     engine, factory = _make_isolated_db(tmp_path)
     try:
         fixture = _seed_booking_fixture(factory)
@@ -302,43 +399,95 @@ def test_smtp_connection_failure(tmp_path):
         message = build_booking_confirmation_message(
             snapshot, "asha@example.com", "sender@example.com"
         )
+
+        token_count = 0
+        send_count = 0
+
+        def fake_post(url, **kwargs):
+            nonlocal token_count, send_count
+            if url == GOOGLE_TOKEN_URL:
+                token_count += 1
+                return _mock_response(
+                    200, {"access_token": f"tok-{token_count}", "expires_in": 3600}
+                )
+            send_count += 1
+            if send_count == 1:
+                return _mock_response(401, {"error": "unauthenticated"})
+            return _mock_response(200, {"id": "msg-456"})
+
+        with patch("app.email_service.httpx.post", side_effect=fake_post):
+            send_email_via_gmail_api(message, config=_sample_config())
+
+        assert token_count == 2
+        assert send_count == 2
+    finally:
+        engine.dispose()
+
+
+def test_oauth_error_hides_secrets(caplog):
+    def fake_post(url, **kwargs):
+        return _mock_response(
+            400,
+            {
+                "error": "invalid_grant",
+                "error_description": "Bad test-client-secret-value test-refresh-token-value",
+            },
+        )
+
+    with caplog.at_level(logging.ERROR), patch(
+        "app.email_service.httpx.post", side_effect=fake_post
+    ):
+        with pytest.raises(EmailAuthenticationError, match="invalid_grant") as exc_info:
+            fetch_google_access_token(_sample_config())
+
+    assert "test-client-secret-value" not in str(exc_info.value)
+    assert "test-refresh-token-value" not in str(exc_info.value)
+    assert "test-client-secret-value" not in caplog.text
+    assert "test-refresh-token-value" not in caplog.text
+
+
+def test_gmail_api_transient_and_permanent_errors(tmp_path):
+    engine, factory = _make_isolated_db(tmp_path)
+    try:
+        fixture = _seed_booking_fixture(factory)
+        with factory() as db:
+            snapshot = build_booking_snapshot(db, fixture["pnr"])
+        message = build_booking_confirmation_message(
+            snapshot, "asha@example.com", "sender@example.com"
+        )
+
+        # Timeout -> transient
         with patch(
-            "app.email_service.smtplib.SMTP",
-            side_effect=TimeoutError("timed out"),
+            "app.email_service.httpx.post",
+            side_effect=httpx.TimeoutException("timed out"),
         ):
             with pytest.raises(EmailTransientError):
-                send_email(message, "asha@example.com", config=_sample_config())
+                send_email_via_gmail_api(message, config=_sample_config())
+
+        # HTTP 503 -> transient
+        def fake_503(url, **kwargs):
+            if url == GOOGLE_TOKEN_URL:
+                return _mock_response(200, {"access_token": "tok", "expires_in": 3600})
+            return _mock_response(503)
+
+        with patch("app.email_service.httpx.post", side_effect=fake_503):
+            with pytest.raises(EmailTransientError):
+                send_email_via_gmail_api(message, config=_sample_config())
+
+        # HTTP 400 -> permanent
+        def fake_400(url, **kwargs):
+            if url == GOOGLE_TOKEN_URL:
+                return _mock_response(200, {"access_token": "tok", "expires_in": 3600})
+            return _mock_response(400)
+
+        with patch("app.email_service.httpx.post", side_effect=fake_400):
+            with pytest.raises(EmailPermanentError):
+                send_email_via_gmail_api(message, config=_sample_config())
     finally:
         engine.dispose()
 
 
-def test_smtp_authentication_failure_hides_password(tmp_path, caplog):
-    engine, factory = _make_isolated_db(tmp_path)
-    try:
-        fixture = _seed_booking_fixture(factory)
-        with factory() as db:
-            snapshot = build_booking_snapshot(db, fixture["pnr"])
-        message = build_booking_confirmation_message(
-            snapshot, "asha@example.com", "sender@example.com"
-        )
-        mock_smtp = MagicMock()
-        mock_smtp.__enter__.return_value = mock_smtp
-        mock_smtp.login.side_effect = smtplib.SMTPAuthenticationError(
-            535, b"Bad credentials test-app-password-secret"
-        )
-        with caplog.at_level(logging.ERROR), patch(
-            "app.email_service.smtplib.SMTP", return_value=mock_smtp
-        ):
-            with pytest.raises(EmailAuthenticationError) as exc_info:
-                send_email(message, "asha@example.com", config=_sample_config())
-
-        assert "test-app-password-secret" not in str(exc_info.value)
-        assert "test-app-password-secret" not in caplog.text
-    finally:
-        engine.dispose()
-
-
-def test_duplicate_email_prevention_and_atomic_claim(tmp_path):
+def test_duplicate_prevention_atomic_claim_and_sent_tracking(tmp_path):
     engine, factory = _make_isolated_db(tmp_path)
     try:
         fixture = _seed_booking_fixture(factory)
@@ -348,7 +497,6 @@ def test_duplicate_email_prevention_and_atomic_claim(tmp_path):
             is False
         )
 
-        # Verify DB-level unique PNR constraint directly.
         with factory() as db:
             db.add(
                 BookingEmailJob(
@@ -362,7 +510,6 @@ def test_duplicate_email_prevention_and_atomic_claim(tmp_path):
                 db.commit()
             db.rollback()
 
-        # Two concurrent workers must not both claim the same job.
         def try_claim(_):
             with factory() as db:
                 job = claim_next_email_job(db)
@@ -372,7 +519,6 @@ def test_duplicate_email_prevention_and_atomic_claim(tmp_path):
             claims = list(pool.map(try_claim, range(2)))
         assert sum(1 for item in claims if item is not None) == 1
 
-        # Reset lock, send once, and verify subsequent processing skips it.
         with factory() as db:
             job = db.scalar(
                 select(BookingEmailJob).where(BookingEmailJob.pnr == fixture["pnr"])
@@ -380,12 +526,29 @@ def test_duplicate_email_prevention_and_atomic_claim(tmp_path):
             job.locked_at = None
             db.commit()
 
-        mock_smtp = MagicMock()
-        mock_smtp.__enter__.return_value = mock_smtp
-        with patch("app.email_service.smtplib.SMTP", return_value=mock_smtp):
+        send_calls = 0
+
+        def fake_post(url, **kwargs):
+            nonlocal send_count_ref
+            if url == GOOGLE_TOKEN_URL:
+                return _mock_response(200, {"access_token": "tok", "expires_in": 3600})
+            send_count_ref += 1
+            return _mock_response(200, {"id": "msg-ok"})
+
+        send_count_ref = send_calls
+        with patch("app.email_service.httpx.post", side_effect=fake_post):
             assert process_next_email_job(factory, config=_sample_config()) is True
             assert process_next_email_job(factory, config=_sample_config()) is False
-        assert mock_smtp.send_message.call_count == 1
+
+        assert send_count_ref == 1
+        with factory() as db:
+            job = db.scalar(
+                select(BookingEmailJob).where(BookingEmailJob.pnr == fixture["pnr"])
+            )
+            assert job.sent_at is not None
+            assert job.failed_at is None
+            assert job.locked_at is None
+            assert job.last_error is None
     finally:
         engine.dispose()
 
@@ -396,11 +559,12 @@ def test_retry_handling_and_permanent_failure(tmp_path):
         fixture = _seed_booking_fixture(factory)
         assert enqueue_booking_email_job(fixture["pnr"], "asha@example.com", factory)
 
-        # Transient failure retries with backoff until MAX_EMAIL_ATTEMPTS.
-        with patch(
-            "app.email_service.smtplib.SMTP",
-            side_effect=smtplib.SMTPConnectError(421, b"Try again later"),
-        ):
+        def fake_429(url, **kwargs):
+            if url == GOOGLE_TOKEN_URL:
+                return _mock_response(200, {"access_token": "tok", "expires_in": 3600})
+            return _mock_response(429)
+
+        with patch("app.email_service.httpx.post", side_effect=fake_429):
             for expected_attempt in range(1, MAX_EMAIL_ATTEMPTS):
                 assert process_next_email_job(factory, config=_sample_config()) is True
                 with factory() as db:
@@ -417,7 +581,6 @@ def test_retry_handling_and_permanent_failure(tmp_path):
                     job.next_attempt_at = utc_now_naive() - timedelta(seconds=1)
                     db.commit()
 
-            # Final attempt marks permanently failed.
             assert process_next_email_job(factory, config=_sample_config()) is True
             with factory() as db:
                 job = db.scalar(
@@ -427,7 +590,7 @@ def test_retry_handling_and_permanent_failure(tmp_path):
                 assert job.failed_at is not None
                 assert job.sent_at is None
 
-        # Permanent error stops retrying immediately on attempt 1.
+        # Reset and verify permanent OAuth failure stops retrying on attempt 1.
         with factory() as db:
             job = db.scalar(
                 select(BookingEmailJob).where(BookingEmailJob.pnr == fixture["pnr"])
@@ -437,12 +600,11 @@ def test_retry_handling_and_permanent_failure(tmp_path):
             job.next_attempt_at = utc_now_naive() - timedelta(seconds=1)
             db.commit()
 
-        mock_smtp = MagicMock()
-        mock_smtp.__enter__.return_value = mock_smtp
-        mock_smtp.login.side_effect = smtplib.SMTPAuthenticationError(
-            535, b"Bad credentials"
-        )
-        with patch("app.email_service.smtplib.SMTP", return_value=mock_smtp):
+        clear_access_token_cache()
+        with patch(
+            "app.email_service.httpx.post",
+            return_value=_mock_response(400, {"error": "invalid_grant"}),
+        ):
             assert process_next_email_job(factory, config=_sample_config()) is True
         with factory() as db:
             job = db.scalar(
@@ -450,19 +612,22 @@ def test_retry_handling_and_permanent_failure(tmp_path):
             )
             assert job.attempts == 1
             assert job.failed_at is not None
-            assert job.last_error == "SMTP authentication failed"
+            assert "invalid_grant" in (job.last_error or "")
     finally:
         engine.dispose()
 
 
-def test_unconfirmed_booking_does_not_send_email(tmp_path):
+def test_unconfirmed_booking_does_not_generate_pdf_or_send(tmp_path):
     engine, factory = _make_isolated_db(tmp_path)
     try:
         fixture = _seed_booking_fixture(factory, status="CANCELLED")
         assert enqueue_booking_email_job(fixture["pnr"], "asha@example.com", factory)
-        with patch("app.email_service.smtplib.SMTP") as smtp_cls:
+        with patch("app.email_service.httpx.post") as post_mock, patch(
+            "app.email_service.render_booking_ticket_pdf"
+        ) as pdf_mock:
             assert process_next_email_job(factory, config=_sample_config()) is True
-        smtp_cls.assert_not_called()
+        post_mock.assert_not_called()
+        pdf_mock.assert_not_called()
         with factory() as db:
             job = db.scalar(
                 select(BookingEmailJob).where(BookingEmailJob.pnr == fixture["pnr"])
@@ -473,7 +638,7 @@ def test_unconfirmed_booking_does_not_send_email(tmp_path):
         engine.dispose()
 
 
-def test_post_bookings_enqueues_email_and_survives_email_failure(tmp_path):
+def test_post_bookings_enqueues_and_survives_email_failure(tmp_path):
     engine, factory = _make_isolated_db(tmp_path)
     try:
         with factory() as db:
@@ -544,7 +709,6 @@ def test_post_bookings_enqueues_email_and_survives_email_failure(tmp_path):
         app.dependency_overrides[get_db] = override_get_db
         client = TestClient(app)
 
-        # Confirm POST /bookings uses persisted primary passenger email (passengers[0].email).
         payload = {
             "trip_id": ids["trip_id"],
             "seat_ids": [ids["seat1_id"]],
@@ -573,23 +737,23 @@ def test_post_bookings_enqueues_email_and_survives_email_failure(tmp_path):
             assert job is not None
             assert job.recipient_email == "priya@example.com"
 
-        # Failed booking (duplicate seat -> 409) does NOT enqueue another email job.
+        # Duplicate seat booking fails with 409 and does NOT enqueue a second job.
         dup_response = client.post("/bookings", json=payload)
         assert dup_response.status_code == 409
         with factory() as db:
             assert len(db.scalars(select(BookingEmailJob)).all()) == 1
 
-        # SMTP failure must NOT invalidate the confirmed booking.
+        # Network/API failure does NOT invalidate the confirmed booking.
         with patch(
-            "app.email_service.smtplib.SMTP",
-            side_effect=OSError("Network unreachable"),
+            "app.email_service.httpx.post",
+            side_effect=httpx.ConnectError("unreachable"),
         ):
             assert process_next_email_job(factory, config=_sample_config()) is True
         with factory() as db:
             booking = db.scalar(select(Booking).where(Booking.pnr == pnr))
             assert booking is not None and booking.status == "CONFIRMED"
 
-        # Even if enqueue fails completely, POST /bookings still confirms seat2.
+        # Schema-missing queue failure does NOT block booking creation.
         payload2 = {
             **payload,
             "seat_ids": [ids["seat2_id"]],
@@ -603,10 +767,7 @@ def test_post_bookings_enqueues_email_and_survives_email_failure(tmp_path):
                 }
             ],
         }
-        with patch(
-            "app.email_service.email_job_schema_ready",
-            return_value=False,
-        ):
+        with patch("app.email_service.email_job_schema_ready", return_value=False):
             resp2 = client.post("/bookings", json=payload2)
         assert resp2.status_code == 201
         assert resp2.json()["status"] == "CONFIRMED"
@@ -614,23 +775,4 @@ def test_post_bookings_enqueues_email_and_survives_email_failure(tmp_path):
             assert len(db.scalars(select(BookingEmailJob)).all()) == 1
     finally:
         app.dependency_overrides.clear()
-        engine.dispose()
-
-
-def test_permanent_smtp_recipient_refused(tmp_path):
-    engine, factory = _make_isolated_db(tmp_path)
-    try:
-        fixture = _seed_booking_fixture(factory)
-        with factory() as db:
-            snapshot = build_booking_snapshot(db, fixture["pnr"])
-        message = build_booking_confirmation_message(
-            snapshot, "asha@example.com", "sender@example.com"
-        )
-        mock_smtp = MagicMock()
-        mock_smtp.__enter__.return_value = mock_smtp
-        mock_smtp.send_message.side_effect = smtplib.SMTPRecipientsRefused({})
-        with patch("app.email_service.smtplib.SMTP", return_value=mock_smtp):
-            with pytest.raises(EmailPermanentError):
-                send_email(message, "asha@example.com", config=_sample_config())
-    finally:
         engine.dispose()
