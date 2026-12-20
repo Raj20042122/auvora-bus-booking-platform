@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, SearchX } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, SearchX, SlidersHorizontal } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
 import { Loading, TripSkeleton } from '../components/common/Loading';
@@ -38,6 +38,7 @@ export function SearchPage() {
   const [minFare, setMinFare] = useState(0);
   const [maxFare, setMaxFare] = useState(0);
   const [operator, setOperator] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const route = routes.find((item) => item.id === routeId);
   const canSearch = Boolean(travelDate) && (validRouteId || Boolean(origin && destination));
 
@@ -105,8 +106,15 @@ export function SearchPage() {
     {canSearch && <section id="search-results" className="mt-9 scroll-mt-24" aria-live="polite">
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
         <aside className="filter-panel h-fit" aria-label="Bus search filters">
-          <div className="flex items-center justify-between border-b border-line pb-3"><h3 className="font-semibold text-navy">Filter buses</h3><button type="button" onClick={clearFilters} className="text-xs font-semibold text-blue hover:text-blue-700">Clear all</button></div>
-          <div className="mt-4 space-y-4">
+          <div className="flex items-center justify-between gap-2 lg:border-b lg:border-line lg:pb-3">
+            <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className="inline-flex flex-1 items-center gap-2 text-left font-semibold text-navy lg:pointer-events-none">
+              <SlidersHorizontal size={15} className="text-blue lg:hidden" />
+              <span>Filter buses</span>
+              <span className="ml-auto text-xs font-medium text-muted lg:hidden">{filtersOpen ? 'Hide' : 'Show'}</span>
+            </button>
+            <button type="button" onClick={clearFilters} className="shrink-0 text-xs font-semibold text-blue hover:text-blue-700">Clear all</button>
+          </div>
+          <div className={`${filtersOpen ? 'mt-4 block border-t border-line pt-4' : 'hidden'} space-y-4 lg:mt-4 lg:block lg:border-0 lg:pt-0`}>
             <div><label className="field-label" htmlFor="filter-bus-type">Bus type</label><select id="filter-bus-type" className="field-control min-h-10 py-2 text-xs" value={busType} onChange={(event) => setBusType(event.target.value)}><option value="">All types</option>{busTypes.map((type) => <option key={type}>{type}</option>)}</select></div>
             <div><p className="field-label">Category</p><div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-slate-700">{[['ac','AC'],['non-ac','Non-AC'],['sleeper','Sleeper'],['seater','Seater']].map(([value,label]) => <label key={value} className="flex items-center gap-2"><input type="radio" name="coach-category" checked={coach === value} onChange={() => setCoach(coach === value ? '' : value)} />{label}</label>)}</div></div>
             <div><label className="field-label" htmlFor="filter-departure">Departure time</label><select id="filter-departure" className="field-control min-h-10 py-2 text-xs" value={departurePeriod} onChange={(event) => setDeparturePeriod(event.target.value)}><option value="">Any time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></div>

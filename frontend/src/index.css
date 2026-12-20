@@ -28,9 +28,9 @@
   --button-gold: #E8B66B;
 }
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: #FFF7F0; }
-.site-surface { position:relative; isolation:isolate; --site-background:#FFF7F0; background:var(--site-background) fixed; }
+html { min-width: 320px; overflow-x: clip; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; background: #FFF7F0; }
+.site-surface { position:relative; isolation:isolate; min-width:0; overflow-x:clip; --site-background:#FFF7F0; background:var(--site-background) fixed; }
 .site-surface.bookings-surface { --site-background:linear-gradient(180deg,#321329 0px,#321329 72px,#542044 150px,#70416F 245px,#E9D9EF 450px); }
 .site-surface > header { border:0; background:#321329; box-shadow:none; }
 .site-surface.bookings-surface > header { background:var(--site-background) fixed; }
@@ -437,8 +437,9 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .my-bookings-section-heading h2,.claim-booking-panel h2,.guest-lookup-heading h2 { margin:.2rem 0 0; color:var(--navy); font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; font-weight:700; }
 .my-bookings-section-heading > div > p:last-child,.claim-booking-panel > div > p:last-child,.guest-lookup-heading > div > p:last-child { margin:.35rem 0 0; color:var(--muted); font-size:.82rem; }
 .my-bookings-secure { display:inline-flex; align-items:center; gap:.35rem; border-radius:999px; background:#EAF5EE; padding:.45rem .65rem; color:#28704A; font-size:.7rem; font-weight:700; white-space:nowrap; }
-.booking-filter-tabs { display:flex; gap:.4rem; overflow-x:auto; border-bottom:1px solid var(--beige); }
-.booking-filter-tabs button { display:inline-flex; flex:none; align-items:center; gap:.45rem; border:0; border-bottom:2px solid transparent; background:transparent; padding:.65rem .7rem; color:var(--muted); font-size:.78rem; font-weight:650; cursor:pointer; }
+.booking-filter-tabs { display:flex; gap:.4rem; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; border-bottom:1px solid var(--beige); }
+.booking-filter-tabs::-webkit-scrollbar { display:none; }
+.booking-filter-tabs button { display:inline-flex; flex:none; align-items:center; gap:.45rem; white-space:nowrap; border:0; border-bottom:2px solid transparent; background:transparent; padding:.65rem .7rem; color:var(--muted); font-size:.78rem; font-weight:650; cursor:pointer; }
 .booking-filter-tabs button span { display:grid; min-width:1.35rem; height:1.35rem; place-items:center; border-radius:999px; background:#F3ECE6; padding:0 .25rem; font-size:.67rem; }
 .booking-filter-tabs button:hover,.booking-filter-tabs button.booking-filter-active { border-bottom-color:var(--terracotta); color:var(--navy); }
 .my-bookings-list { display:grid; gap:.8rem; padding-top:.85rem; }
@@ -594,7 +595,7 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
   .support-hero > div { max-width:100%; }
   .support-hero::before { display:none; }
   .auth-page, .auth-page-register { min-height: auto; align-items: flex-start; overflow-x: clip; padding: 1.25rem .75rem 2rem; }
-  .auth-layout, .auth-page-register .auth-layout { box-sizing: border-box; flex: 0 1 auto; width: calc(100vw - 2rem); max-width: 30rem; min-width: 0; grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .auth-layout, .auth-page-register .auth-layout { box-sizing: border-box; flex: 0 1 auto; width: 100%; max-width: 30rem; min-width: 0; grid-template-columns: minmax(0,1fr); gap: .85rem; }
   .auth-story, .auth-page-register .auth-story { min-height: 11.5rem; justify-content: flex-end; border-radius: 1rem; padding: 1.25rem; }
   .auth-story-mark { display: none; }
   .auth-story-kicker { font-size: .56rem; }
@@ -658,7 +659,31 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
   .home-search-card > div:first-child { align-items: center; margin-bottom: .85rem; }
   .home-search-card h2 { font-size: 1.4rem; }
   .home-search-card > div:first-child > a { font-size: .78rem; }
-  .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: start; }
+  .home-search-card form button[aria-label="Swap origin and destination"] { justify-self: center; margin-block: -.15rem; }
+}
+@media (max-width: 1024px) {
+  .site-surface,
+  .site-surface.bookings-surface > header,
+  .site-surface:has(.auth-page-signin) > header { background-attachment: scroll; }
+}
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  .my-bookings-new-trip { width: 100%; }
+  .account-email { overflow-wrap: anywhere; }
+  .my-booking-actions > a, .my-booking-actions > button { flex: 1 1 auto; }
+  .my-booking-cancel-action { flex-basis: 100% !important; margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .brand-lockup, .brand-lockup-large { gap: .5rem; }
+  .brand-mark, .brand-lockup-large .brand-mark { width: 2.2rem; }
+  .brand-copy, .brand-lockup-large .brand-copy { padding-left: .52rem; }
+  .brand-wordmark, .brand-lockup-large .brand-wordmark { font-size: 1.02rem; letter-spacing: .16em; }
+  .brand-tagline, .brand-lockup-large .brand-tagline { font-size: .38rem; letter-spacing: .09em; gap: .22rem; }
+  .brand-tagline i { width: .3rem; }
+  .home-hero-eyebrow { gap: .5rem; letter-spacing: .16em; }
+  .home-hero-eyebrow::before, .home-hero-eyebrow::after { width: 1.1rem; }
+  .home-search-card > div:first-child { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .about-hero-note { display: none; }
 }
 @media (max-width: 640px) {
   .my-booking-card-top { align-items:flex-start; gap:.5rem; flex-wrap:wrap; }
@@ -734,7 +759,7 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 @media (max-width: 700px) {
   .auth-page-signin { padding:1rem .75rem 2rem; }
   .auth-page-signin .auth-layout { grid-template-columns:minmax(0,1fr); width:100%; max-width:30rem; }
-  .auth-page-signin .auth-story { min-height:10rem; padding:1.1rem 1.25rem; border-radius:1rem; background-size:100% 100%,cover; background-position:center,65% center; }
+  .auth-page-signin .auth-story { min-height:11.5rem; padding:1.25rem 1.35rem; border-radius:1rem; background-size:100% 100%,cover; background-position:center,center 58%; }
   .auth-story-brand, .auth-page-signin .auth-story-kicker, .auth-page-signin .auth-story-trust { display:none; }
   .auth-page-signin .auth-story h2 { font-size:1.8rem; }
   .auth-page-signin .auth-card { padding:1.5rem 1.25rem; border-radius:1rem; }
