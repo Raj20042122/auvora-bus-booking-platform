@@ -652,11 +652,14 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 /* Sign-in has its own compact editorial layout. */
 .auth-page-signin { min-height: calc(100svh - 5.25rem); padding:clamp(1rem,3vh,2rem) 1.25rem; background:transparent; }
 .auth-page-signin .auth-layout { width:min(100%,64rem); grid-template-columns:minmax(0,1fr) minmax(0,.87fr); align-items:stretch; gap:clamp(1rem,2.5vw,2rem); }
-.auth-page-signin .auth-story { min-height:0; padding:clamp(1.5rem,3vw,2.25rem); border-radius:1.5rem; background-position:62% center; background-image:linear-gradient(180deg,rgba(36,16,28,.15) 0%,rgba(36,16,28,.25) 34%,rgba(36,16,28,.92) 100%),url('/images/auvora-sunset-coach-final.png'); }
+.auth-page-signin .auth-story { min-height:0; padding:clamp(1.5rem,3vw,2.25rem); border-radius:1.5rem; background-color:#301426; background-image:linear-gradient(180deg,rgba(48,20,38,.55) 0%,transparent 22%,transparent 38%,#301426 78%),url('/images/auvora-sunset-coach-final.png'); background-size:100% 100%,auto 76%; background-position:center,right 12%; background-repeat:no-repeat; }
 .auth-page-signin .auth-story::before { display:none; }
 .auth-story-brand { position:absolute; top:1.6rem; left:clamp(1.6rem,3vw,2.5rem); }
 .auth-page-signin .auth-story-kicker { color:#F8B69F; }
-.auth-page-signin .auth-story h2 { color:#FFF5EA; font-size:clamp(2.2rem,3.5vw,3.3rem); }
+.auth-page-signin .auth-story h2 { color:#FFF5EA; font-size:clamp(2.1rem,3.2vw,3rem); }
+.auth-page-signin .auth-story-copy { color:#F2DDE1; line-height:1.6; }
+.auth-page-signin .auth-story-trust { margin-top:1.4rem; border-color:rgba(243,154,124,.3); }
+.auth-page-signin .auth-story-trust svg:last-child { display:none; }
 .auth-page-signin .auth-card { align-self:stretch; padding:clamp(1.25rem,3vh,2rem) clamp(1.5rem,3vw,2.4rem); background:#FFFCFA; border-color:#E8CFCA; border-radius:1.5rem; }
 .auth-page-signin .auth-heading { margin-bottom:clamp(.9rem,2vh,1.5rem); }
 .auth-page-signin .auth-form { gap:clamp(.7rem,1.7vh,1.1rem); }
@@ -672,7 +675,7 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
   .site-surface:has(.auth-page-signin)::before { display:none; }
   .auth-page-signin { padding:1rem .75rem 2rem; }
   .auth-page-signin .auth-layout { grid-template-columns:minmax(0,1fr); width:100%; max-width:30rem; }
-  .auth-page-signin .auth-story { min-height:10rem; padding:1.1rem 1.25rem; border-radius:1rem; }
+  .auth-page-signin .auth-story { min-height:10rem; padding:1.1rem 1.25rem; border-radius:1rem; background-size:100% 100%,cover; background-position:center,65% center; }
   .auth-story-brand, .auth-page-signin .auth-story-kicker, .auth-page-signin .auth-story-trust { display:none; }
   .auth-page-signin .auth-story h2 { font-size:1.8rem; }
   .auth-page-signin .auth-card { padding:1.5rem 1.25rem; border-radius:1rem; }
