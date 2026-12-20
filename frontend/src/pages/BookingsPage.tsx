@@ -58,7 +58,6 @@ function AccountBookingCard({ booking, onCancel }: {
       <span><strong>AUVORA</strong><small>YOUR JOURNEY, YOUR WAY.</small></span>
     </div>
     <div className="my-booking-card-body">
-      {booking.demo_label && <p className="mb-3 text-xs font-semibold text-muted">{booking.demo_label}</p>}
       <div className="my-booking-card-top">
         <div className="my-booking-reference">
           <div><p className="my-booking-pnr-label">Booking reference</p><p className="my-booking-pnr">{booking.pnr}</p></div>
