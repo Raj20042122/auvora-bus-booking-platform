@@ -368,14 +368,14 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .confirmation-banner .confirmation-mark { width:2.85rem; height:2.85rem; border:1px solid rgba(243,154,124,.4); background:rgba(243,154,124,.12); color:var(--peach); }
 .confirmation-banner h1 { color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-weight:700; line-height:1.15; }
 .confirmation-banner-copy > p:last-child { color:rgba(255,245,234,.75); }
-.confirmation-shell { width:min(100% - 2rem, 64rem); margin-inline:auto; padding-block:clamp(1.25rem, 2.8vw, 2.25rem); }
-.boarding-pass { overflow:visible; border:1px solid #e9d1c2; border-radius:1.45rem; background:#fff; box-shadow:0 24px 60px rgba(53,20,38,.12), 0 4px 12px rgba(53,20,38,.05); }
-.boarding-pass-head { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; overflow:hidden; border-radius:1.4rem 1.4rem 0 0; background:radial-gradient(circle at 86% 18%, rgba(226,136,142,.26) 0%, transparent 45%), radial-gradient(circle at 12% 110%, rgba(233,177,140,.18) 0%, transparent 42%), linear-gradient(118deg,#270D1D 0%,#4E1834 62%,#321224 100%); padding:1.35rem 1.9rem; color:#FFF5ED; }
-.boarding-pass-brand { display:flex; align-items:center; gap:1rem; min-width:0; }
-.boarding-pass-brand img { width:3rem; height:auto; flex:none; filter:drop-shadow(0 2px 8px rgba(0,0,0,.28)); }
-.boarding-pass-brand-copy { border-left:1px solid rgba(233,177,140,.38); padding-left:1rem; min-width:0; }
-.boarding-pass-kicker { display:inline-flex; align-items:center; gap:.38rem; margin:0; color:#E9B18C; font-size:.66rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
-.boarding-pass-greeting { margin:.16rem 0 0; color:#FFF5ED; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.4rem,2.4vw,1.95rem); font-weight:700; letter-spacing:-.02em; line-height:1.12; }
+.confirmation-shell { width:min(100% - 2rem, 58rem); margin-inline:auto; padding-block:clamp(1rem, 2.2vw, 1.75rem); }
+.boarding-pass { overflow:visible; border:1px solid #e9d1c2; border-radius:1.3rem; background:#fff; box-shadow:0 22px 54px rgba(53,20,38,.11), 0 4px 12px rgba(53,20,38,.05); }
+.boarding-pass-head { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.85rem; overflow:hidden; border-radius:1.25rem 1.25rem 0 0; background:radial-gradient(circle at 86% 18%, rgba(226,136,142,.26) 0%, transparent 45%), radial-gradient(circle at 12% 110%, rgba(233,177,140,.18) 0%, transparent 42%), linear-gradient(118deg,#270D1D 0%,#4E1834 62%,#321224 100%); padding:1.05rem 1.55rem; color:#FFF5ED; }
+.boarding-pass-brand { display:flex; align-items:center; gap:.85rem; min-width:0; }
+.boarding-pass-brand img { width:2.6rem; height:auto; flex:none; filter:drop-shadow(0 2px 8px rgba(0,0,0,.28)); }
+.boarding-pass-brand-copy { border-left:1px solid rgba(233,177,140,.38); padding-left:.85rem; min-width:0; }
+.boarding-pass-kicker { display:inline-flex; align-items:center; gap:.35rem; margin:0; color:#E9B18C; font-size:.62rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+.boarding-pass-greeting { margin:.12rem 0 0; color:#FFF5ED; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.28rem,2.1vw,1.7rem); font-weight:700; letter-spacing:-.02em; line-height:1.12; }
 .boarding-pass-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
 .boarding-pass-pnr-box { display:grid; gap:.12rem; border:1px solid rgba(233,177,140,.34); border-radius:.8rem; background:rgba(255,245,237,.09); padding:.46rem .9rem; text-align:left; backdrop-filter:blur(6px); }
 .boarding-pass-pnr-box span { color:#E9B18C; font-size:.58rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; line-height:1; }
@@ -387,13 +387,13 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .boarding-pass-status.is-confirmed { background:#EAF5EE; color:#1E6240; box-shadow:0 2px 8px rgba(0,0,0,.14); }
 .boarding-pass-status.is-cancelled { background:#FCE5E5; color:#A83F45; }
 .boarding-pass-status.is-neutral { background:#ECE7E4; color:#4A3A3E; }
-.boarding-pass-body { padding:1.65rem 1.9rem 1.55rem; }
-.boarding-pass-route { display:grid; grid-template-columns:minmax(0,1fr) minmax(7rem,.95fr) minmax(0,1fr); align-items:center; gap:1rem; margin-bottom:1.6rem; border:1px solid #eedad0; border-radius:1.05rem; background:linear-gradient(125deg,#FFF8F2 0%,#FDF1E8 55%,#FFF8F2 100%); padding:1.15rem 1.45rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
-.boarding-pass-stop { display:flex; align-items:center; gap:.85rem; min-width:0; }
+.boarding-pass-body { padding:1.3rem 1.55rem 1.25rem; }
+.boarding-pass-route { display:grid; grid-template-columns:minmax(0,1fr) minmax(6rem,.95fr) minmax(0,1fr); align-items:center; gap:.85rem; margin-bottom:1.25rem; border:1px solid #eedad0; border-radius:.95rem; background:linear-gradient(125deg,#FFF8F2 0%,#FDF1E8 55%,#FFF8F2 100%); padding:.92rem 1.2rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
+.boarding-pass-stop { display:flex; align-items:center; gap:.75rem; min-width:0; }
 .boarding-pass-stop.is-end { justify-content:flex-end; text-align:right; }
-.boarding-pass-stop-tag { margin:0 0 .14rem; color:#98536A; font-size:.6rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-.boarding-pass-icon { display:grid; width:2.6rem; height:2.6rem; flex:none; place-items:center; border:1px solid #f0d2c2; border-radius:.8rem; background:linear-gradient(145deg,#FFF4EC,#F6DCCD); color:#A63D49; }
-.boarding-pass-city { margin:0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.25rem,2.1vw,1.65rem); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
+.boarding-pass-stop-tag { margin:0 0 .1rem; color:#98536A; font-size:.58rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.boarding-pass-icon { display:grid; width:2.3rem; height:2.3rem; flex:none; place-items:center; border:1px solid #f0d2c2; border-radius:.7rem; background:linear-gradient(145deg,#FFF4EC,#F6DCCD); color:#A63D49; }
+.boarding-pass-city { margin:0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.15rem,1.9vw,1.48rem); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
 .boarding-pass-time { margin:.22rem 0 0; color:#57142B; font-size:.86rem; font-weight:750; font-variant-numeric:tabular-nums; }
 .boarding-pass-stand { margin:.12rem 0 0; color:#7F6568; font-size:.75rem; font-weight:500; overflow-wrap:anywhere; }
 .boarding-pass-track { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.38rem; }
@@ -402,23 +402,23 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .bp-dot { position:relative; z-index:1; width:.45rem; height:.45rem; border-radius:999px; background:#C26B6C; }
 .boarding-pass-bus { position:relative; z-index:1; display:grid; width:2.35rem; height:2.35rem; place-items:center; border:1px solid #DFA893; border-radius:999px; background:#FFFFFF; color:#9E3A4C; box-shadow:0 3px 10px rgba(53,20,38,.08); }
 .boarding-pass-duration { border:1px solid #ead1c4; border-radius:999px; background:#FFFFFF; padding:.14rem .55rem; color:#7A4B56; font-size:.64rem; font-weight:750; letter-spacing:.05em; text-transform:uppercase; }
-.boarding-pass-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:1.85rem; align-items:start; }
-.boarding-pass-section h3 { display:flex; align-items:center; gap:.45rem; margin:0 0 .95rem; color:#98536A; font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.boarding-pass-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:1.45rem; align-items:start; }
+.boarding-pass-section h3 { display:flex; align-items:center; gap:.45rem; margin:0 0 .75rem; color:#98536A; font-size:.68rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
 .boarding-pass-section h3 span { display:inline-grid; min-width:1.25rem; height:1.25rem; place-items:center; border-radius:999px; background:#F4E4DC; color:#57142B; font-size:.66rem; }
-.boarding-pass-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.05rem 1.3rem; }
-.boarding-pass-kv { display:flex; align-items:flex-start; gap:.65rem; min-width:0; }
+.boarding-pass-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem 1.1rem; }
+.boarding-pass-kv { display:flex; align-items:flex-start; gap:.6rem; min-width:0; }
 .boarding-pass-kv svg { flex:none; margin-top:.15rem; color:#B34C58; }
-.boarding-pass-kv > div { display:grid; gap:.18rem; min-width:0; }
-.boarding-pass-kv span { color:#886B66; font-size:.72rem; font-weight:600; }
-.boarding-pass-kv strong { color:#351426; font-size:.9rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
-.boarding-pass-fare { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.25rem; border:1px solid #e6c6b3; border-radius:.9rem; background:linear-gradient(115deg,#FFF6EE 0%,#F9E5D6 100%); padding:.88rem 1.15rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
-.boarding-pass-fare-label { display:inline-flex; align-items:center; gap:.45rem; color:#4A1A30; font-size:.86rem; font-weight:750; }
+.boarding-pass-kv > div { display:grid; gap:.15rem; min-width:0; }
+.boarding-pass-kv span { color:#886B66; font-size:.7rem; font-weight:600; }
+.boarding-pass-kv strong { color:#351426; font-size:.86rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.boarding-pass-fare { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1rem; border:1px solid #e6c6b3; border-radius:.82rem; background:linear-gradient(115deg,#FFF6EE 0%,#F9E5D6 100%); padding:.72rem 1rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
+.boarding-pass-fare-label { display:inline-flex; align-items:center; gap:.45rem; color:#4A1A30; font-size:.82rem; font-weight:750; }
 .boarding-pass-fare-label svg { color:#9E3A4C; }
-.boarding-pass-fare-sub { display:block; margin-top:.12rem; color:#846062; font-size:.7rem; font-weight:500; }
-.boarding-pass-fare strong { color:#351426; font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-size:1.55rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; line-height:1; }
-.boarding-pass-passengers { border-left:1px solid #f0e1d8; padding-left:1.85rem; }
-.boarding-pass-pax-list { display:grid; gap:.75rem; }
-.boarding-pass-pax { border:1px solid #edd9ce; border-radius:.95rem; background:linear-gradient(160deg,#FFFAF6 0%,#FFF5EE 100%); padding:.95rem 1.05rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.85); }
+.boarding-pass-fare-sub { display:block; margin-top:.1rem; color:#846062; font-size:.68rem; font-weight:500; }
+.boarding-pass-fare strong { color:#351426; font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-size:1.38rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; line-height:1; }
+.boarding-pass-passengers { border-left:1px solid #f0e1d8; padding-left:1.45rem; }
+.boarding-pass-pax-list { display:grid; gap:.65rem; }
+.boarding-pass-pax { border:1px solid #edd9ce; border-radius:.88rem; background:linear-gradient(160deg,#FFFAF6 0%,#FFF5EE 100%); padding:.8rem .92rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.85); }
 .boarding-pass-pax-top { display:flex; align-items:center; gap:.7rem; }
 .boarding-pass-avatar { display:grid; width:2.25rem; height:2.25rem; flex:none; place-items:center; border:1px solid #ecd0c2; border-radius:999px; background:#F8E3D7; color:#8A2E47; }
 .boarding-pass-pax-top strong { display:block; color:#351426; font-size:.96rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
@@ -432,7 +432,7 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .bp-notch { width:.85rem; height:1.45rem; background:#FFF7F0; border:1px solid #e9d1c2; flex:none; }
 .bp-notch-left { border-left:0; border-radius:0 999px 999px 0; box-shadow:inset -2px 0 4px rgba(53,20,38,.05); }
 .bp-notch-right { border-right:0; border-radius:999px 0 0 999px; box-shadow:inset 2px 0 4px rgba(53,20,38,.05); }
-.boarding-pass-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; border-radius:0 0 1.4rem 1.4rem; background:#FFFBF7; padding:1rem 1.9rem 1.25rem; }
+.boarding-pass-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.85rem; border-radius:0 0 1.25rem 1.25rem; background:#FFFBF7; padding:.82rem 1.55rem 1rem; }
 .boarding-pass-footer-note { margin:0; color:#7F6568; font-size:.8rem; line-height:1.4; }
 .boarding-pass-footer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
 .confirmation-btn-primary, .confirmation-btn-secondary, .confirmation-btn-link { display:inline-flex; min-height:2.6rem; align-items:center; justify-content:center; gap:.48rem; border-radius:.72rem; padding:0 1.15rem; font-size:.84rem; font-weight:700; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
