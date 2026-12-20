@@ -44,9 +44,9 @@ function HeroEyebrowOrnament({ flipped = false }: { flipped?: boolean }) {
         </linearGradient>
       </defs>
       {/* Tapered rose-gold hairline needle */}
-      <path d="M0 18 L104 16.85 V19.15 Z" fill={`url(#${gradId})`} />
+      <path d="M0 18 L111 17.05 V18.95 Z" fill={`url(#${gradId})`} />
       {/* Sculpted 8-point metallic rose-gold compass star */}
-      <g transform="translate(128 18)">
+      <g transform="translate(131 18) scale(0.68)">
         {/* Diagonal secondary rays (beveled light/shadow halves) */}
         <path d="M-9.5 -9.5 L-1.4 -3.1 L0 0 Z" fill="#F5CAB6" />
         <path d="M-9.5 -9.5 L-3.1 -1.4 L0 0 Z" fill="#9A534B" />
