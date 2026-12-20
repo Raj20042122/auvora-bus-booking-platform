@@ -3,138 +3,143 @@ import { Link } from 'react-router-dom';
 
 function RouteArt() {
   return (
-    <svg viewBox="0 0 116 66" className="about-feature-art" aria-hidden="true">
+    <svg viewBox="0 0 128 72" className="about-feature-art" aria-hidden="true">
+      <ellipse cx="64" cy="60" rx="50" ry="7" fill="#FAE9DF" />
       <path
-        d="M22 22 C44 8, 62 12, 56 26 C50 38, 34 32, 34 42 C34 52, 60 50, 88 50"
+        d="M27 25 C49 10, 68 15, 62 29 C56 41, 39 36, 39 46 C39 56, 67 54, 95 54"
         fill="none"
-        stroke="#7A2E46"
-        strokeWidth="1.6"
+        stroke="#8C3A52"
+        strokeWidth="1.75"
         strokeLinecap="round"
-        strokeDasharray="1 0"
       />
-      <circle cx="54" cy="24" r="3" fill="#FFF5ED" stroke="#98536A" strokeWidth="1.5" />
-      <circle cx="34" cy="42" r="3" fill="#FFF5ED" stroke="#98536A" strokeWidth="1.5" />
-      <path d="M84 46.5 91 50 84 53.5" fill="none" stroke="#7A2E46" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="60" cy="28" r="3.4" fill="#FFF8F3" stroke="#98536A" strokeWidth="1.6" />
+      <circle cx="39" cy="46" r="3.4" fill="#FFF8F3" stroke="#98536A" strokeWidth="1.6" />
+      <path d="M90 50.2 98 54 90 57.8" fill="none" stroke="#8C3A52" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
       {/* Mini calendar */}
-      <rect x="6" y="13" width="22" height="20" rx="4" fill="#FFF8F3" stroke="#8C3A52" strokeWidth="1.4" />
-      <path d="M6 19.5h22" stroke="#8C3A52" strokeWidth="1.3" />
-      <path d="M12 10.5v5M22 10.5v5" stroke="#8C3A52" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="11.5" cy="24.5" r="1.2" fill="#D57A76" />
-      <circle cx="17" cy="24.5" r="1.2" fill="#D57A76" />
-      <circle cx="22.5" cy="24.5" r="1.2" fill="#C28D97" />
-      <circle cx="11.5" cy="29" r="1.2" fill="#C28D97" />
-      <circle cx="17" cy="29" r="1.2" fill="#C28D97" />
+      <rect x="9" y="15" width="25" height="22" rx="4.5" fill="#FFFFFF" stroke="#8C3A52" strokeWidth="1.5" />
+      <path d="M9 22h25" stroke="#8C3A52" strokeWidth="1.4" />
+      <path d="M16 12v5.5M27 12v5.5" stroke="#8C3A52" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="15.5" cy="27.5" r="1.4" fill="#DF7F7A" />
+      <circle cx="21.5" cy="27.5" r="1.4" fill="#DF7F7A" />
+      <circle cx="27.5" cy="27.5" r="1.4" fill="#C99CA4" />
+      <circle cx="15.5" cy="32.5" r="1.4" fill="#C99CA4" />
+      <circle cx="21.5" cy="32.5" r="1.4" fill="#C99CA4" />
       {/* Destination pin */}
       <path
-        d="M99 28c-5 0-9 3.9-9 8.8 0 6.2 9 15.2 9 15.2s9-9 9-15.2c0-4.9-4-8.8-9-8.8Z"
-        fill="#B94B5E"
+        d="M106 28c-5.6 0-10 4.4-10 9.8 0 6.8 10 16.5 10 16.5s10-9.7 10-16.5c0-5.4-4.4-9.8-10-9.8Z"
+        fill="#B9435B"
         stroke="#6B1E35"
-        strokeWidth="1.3"
+        strokeWidth="1.4"
       />
-      <circle cx="99" cy="36.6" r="3.4" fill="#FFF5ED" />
+      <circle cx="106" cy="37.5" r="3.8" fill="#FFF5ED" />
     </svg>
   );
 }
 
 function SeatMapArt() {
   return (
-    <svg viewBox="0 0 132 66" className="about-feature-art" aria-hidden="true">
-      {/* Bus shell */}
-      <rect x="4" y="11" width="116" height="44" rx="11" fill="#FFF7F1" stroke="#8C3A52" strokeWidth="1.4" />
-      <path d="M104 11c9 0 16 7 16 22s-7 22-16 22" fill="#FBE5D8" stroke="#8C3A52" strokeWidth="1.4" />
-      <rect x="112" y="19" width="6" height="28" rx="3" fill="#FFF5ED" stroke="#8C3A52" strokeWidth="1.1" />
-      {/* Rear deck */}
-      <rect x="9" y="16" width="12" height="34" rx="4" fill="#F7DFD2" />
-      {/* Left/top row seats */}
-      {[26, 37, 48, 59, 70, 81].map((x, idx) => (
+    <svg viewBox="0 0 144 72" className="about-feature-art" aria-hidden="true">
+      <ellipse cx="72" cy="61" rx="58" ry="6.5" fill="#FAE9DF" />
+      {/* Clean rounded coach shell */}
+      <rect x="6" y="13" width="128" height="44" rx="12" fill="#FFFFFF" stroke="#8C3A52" strokeWidth="1.5" />
+      {/* Windshield curve & driver cabin divider */}
+      <path d="M108 13v44" stroke="#E5C8BF" strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <path d="M126 16c5 5 8 12 8 19s-3 14-8 19" fill="#FBE5D8" />
+      <rect x="126" y="21" width="5" height="28" rx="2.5" fill="#FFF5ED" stroke="#8C3A52" strokeWidth="1.15" />
+      {/* Rear row bench */}
+      <rect x="11" y="19" width="10" height="32" rx="4" fill="#F5DCD1" stroke="#CFA69C" strokeWidth="1" />
+      {/* Upper seats */}
+      {[27, 40, 53, 66, 79, 92].map((x, idx) => (
         <rect
           key={`t-${x}`}
           x={x}
-          y="16"
-          width="8.5"
-          height="10"
-          rx="2.2"
-          fill={idx === 2 ? '#DE8A6E' : '#F4D8CE'}
-          stroke="#8C3A52"
-          strokeWidth="1.1"
+          y="18.5"
+          width="9.5"
+          height="11"
+          rx="2.6"
+          fill={idx === 2 ? '#E38E72' : '#F6DDD3'}
+          stroke={idx === 2 ? '#9E3E30' : '#A96272'}
+          strokeWidth="1.15"
         />
       ))}
-      {/* Right/bottom row seats */}
-      {[26, 37, 48, 59, 70, 81].map((x, idx) => (
+      {/* Lower seats */}
+      {[27, 40, 53, 66, 79, 92].map((x, idx) => (
         <rect
           key={`b-${x}`}
           x={x}
-          y="40"
-          width="8.5"
-          height="10"
-          rx="2.2"
-          fill={idx === 4 ? '#B94B5E' : '#F4D8CE'}
-          stroke="#8C3A52"
-          strokeWidth="1.1"
+          y="40.5"
+          width="9.5"
+          height="11"
+          rx="2.6"
+          fill={idx === 4 ? '#B9435B' : '#F6DDD3'}
+          stroke={idx === 4 ? '#6B1E35' : '#A96272'}
+          strokeWidth="1.15"
         />
       ))}
-      {/* Driver wheel */}
-      <rect x="95" y="17" width="7" height="10" rx="2" fill="#E99A7D" stroke="#8C3A52" strokeWidth="1.1" />
-      <rect x="95" y="39" width="7" height="10" rx="2" fill="#E99A7D" stroke="#8C3A52" strokeWidth="1.1" />
-      <circle cx="107" cy="25" r="5" fill="#FFF5ED" stroke="#6B1E35" strokeWidth="1.3" />
-      <path d="M107 20v5M103 27l4-2 4 2" stroke="#6B1E35" strokeWidth="1.2" strokeLinecap="round" />
+      {/* Aisle hint */}
+      <path d="M27 35h75" stroke="#F0D8CE" strokeWidth="1.1" strokeDasharray="3 4" />
+      {/* Steering wheel cleanly inside driver cabin */}
+      <circle cx="117" cy="26" r="5.5" fill="#FFF8F3" stroke="#6B1E35" strokeWidth="1.4" />
+      <path d="M117 20.5v5.5M112.5 28.5l4.5-2.5 4.5 2.5" stroke="#6B1E35" strokeWidth="1.3" strokeLinecap="round" />
+      <rect x="112.5" y="40.5" width="8.5" height="10.5" rx="2.5" fill="#E99A7D" stroke="#8C3A52" strokeWidth="1.1" />
     </svg>
   );
 }
 
 function WalletTicketArt() {
   return (
-    <svg viewBox="0 0 124 66" className="about-feature-art" aria-hidden="true">
+    <svg viewBox="0 0 132 72" className="about-feature-art" aria-hidden="true">
+      <ellipse cx="66" cy="60" rx="50" ry="7" fill="#FAE9DF" />
       {/* Angled ticket */}
-      <g transform="rotate(-14 48 30)">
-        <rect x="10" y="14" width="66" height="32" rx="4" fill="#FFF9F4" stroke="#8C3A52" strokeWidth="1.4" />
-        <path d="M18 22h28M18 28h18" stroke="#D19A9E" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M58 14v32" stroke="#D8B3AB" strokeWidth="1.1" strokeDasharray="3 2.5" />
-        {/* Barcode lines */}
-        {[18, 22, 25, 29, 32, 36, 40, 44, 48].map((x, idx) => (
+      <g transform="rotate(-13 50 32)">
+        <rect x="11" y="16" width="70" height="33" rx="4.5" fill="#FFFFFF" stroke="#8C3A52" strokeWidth="1.5" />
+        <path d="M20 24h30M20 30h20" stroke="#D19A9E" strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M62 16v33" stroke="#DCBBB3" strokeWidth="1.15" strokeDasharray="3 2.5" />
+        {[20, 24, 27, 31, 34, 38, 42, 46, 50].map((x, idx) => (
           <path
             key={x}
-            d={`M${x} 34v8`}
+            d={`M${x} 36v8.5`}
             stroke="#591C33"
-            strokeWidth={idx % 3 === 0 ? '2' : '1.1'}
+            strokeWidth={idx % 3 === 0 ? '2' : '1.15'}
           />
         ))}
-        <circle cx="67" cy="25" r="4.5" fill="#FBE5D8" stroke="#98536A" strokeWidth="1.1" />
+        <circle cx="71" cy="27" r="4.5" fill="#FBE5D8" stroke="#98536A" strokeWidth="1.15" />
       </g>
       {/* Wallet */}
-      <rect x="64" y="23" width="44" height="31" rx="6" fill="#9E2D4C" stroke="#531426" strokeWidth="1.3" />
-      <path d="M68 23l24-8c2.6-.8 5.2.9 5.5 3.6l.5 4.4" fill="#D57A76" stroke="#531426" strokeWidth="1.2" />
-      <rect x="92" y="34" width="18" height="10" rx="3.5" fill="#E99A7D" stroke="#531426" strokeWidth="1.2" />
-      <circle cx="98" cy="39" r="1.8" fill="#531426" />
+      <rect x="68" y="25" width="46" height="32" rx="6.5" fill="#9E2D4C" stroke="#531426" strokeWidth="1.4" />
+      <path d="M72 25l25-8.5c2.7-.9 5.5.9 5.8 3.8l.5 4.7" fill="#DF7F7A" stroke="#531426" strokeWidth="1.3" />
+      <rect x="97" y="36" width="19" height="10.5" rx="3.8" fill="#E9B18C" stroke="#531426" strokeWidth="1.25" />
+      <circle cx="103.5" cy="41.2" r="1.9" fill="#531426" />
     </svg>
   );
 }
 
 function ConfirmedTicketArt() {
   return (
-    <svg viewBox="0 0 124 66" className="about-feature-art" aria-hidden="true">
+    <svg viewBox="0 0 132 72" className="about-feature-art" aria-hidden="true">
+      <ellipse cx="66" cy="60" rx="52" ry="7" fill="#FAE9DF" />
       {/* Main e-ticket card */}
-      <rect x="8" y="16" width="98" height="38" rx="6" fill="#FFF9F4" stroke="#8C3A52" strokeWidth="1.4" />
-      <path d="M76 16v38" stroke="#D8B3AB" strokeWidth="1.1" strokeDasharray="3 2.5" />
+      <rect x="10" y="18" width="104" height="38" rx="6.5" fill="#FFFFFF" stroke="#8C3A52" strokeWidth="1.5" />
+      <path d="M82 18v38" stroke="#DCBBB3" strokeWidth="1.15" strokeDasharray="3 2.5" />
       {/* Mini bus icon */}
-      <rect x="17" y="24" width="10" height="8" rx="2" fill="#F6DFD2" stroke="#6B1E35" strokeWidth="1.2" />
-      <path d="M17 28h10" stroke="#6B1E35" strokeWidth="1" />
-      <circle cx="19.5" cy="33" r="1" fill="#6B1E35" />
-      <circle cx="24.5" cy="33" r="1" fill="#6B1E35" />
-      {/* Lines */}
-      <path d="M32 25.5h34" stroke="#8C3A52" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M32 31h20" stroke="#D8B3AB" strokeWidth="2" strokeLinecap="round" />
+      <rect x="20" y="26.5" width="11" height="8.5" rx="2.2" fill="#F6DFD2" stroke="#6B1E35" strokeWidth="1.25" />
+      <path d="M20 30.8h11" stroke="#6B1E35" strokeWidth="1.05" />
+      <circle cx="22.8" cy="36" r="1.1" fill="#6B1E35" />
+      <circle cx="28.2" cy="36" r="1.1" fill="#6B1E35" />
+      {/* Journey lines */}
+      <path d="M36 28.5h36" stroke="#8C3A52" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M36 34.5h22" stroke="#D8B3AB" strokeWidth="2.1" strokeLinecap="round" />
       {/* Passenger row */}
-      <circle cx="22" cy="42.5" r="3" fill="#B94B5E" />
-      <path d="M17.5 48c.7-2.6 8.3-2.6 9 0" fill="#B94B5E" />
-      <path d="M32 42h30M32 47h18" stroke="#D8B3AB" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="25.5" cy="45" r="3.2" fill="#B9435B" />
+      <path d="M20.5 51c.8-2.8 9.2-2.8 10 0" fill="#B9435B" />
+      <path d="M36 44.5h32M36 49.5h20" stroke="#D8B3AB" strokeWidth="2.1" strokeLinecap="round" />
       {/* Stub pills */}
-      <rect x="83" y="26" width="15" height="4" rx="2" fill="#E99A7D" />
-      <rect x="83" y="42" width="14" height="3" rx="1.5" fill="#F1C9B8" />
-      <rect x="83" y="47" width="10" height="3" rx="1.5" fill="#E9B18C" />
+      <rect x="89" y="28" width="16" height="4.2" rx="2.1" fill="#E99A7D" />
+      <rect x="89" y="44" width="15" height="3.2" rx="1.6" fill="#F1C9B8" />
+      <rect x="89" y="49.5" width="10.5" height="3.2" rx="1.6" fill="#E9B18C" />
       {/* Check badge */}
-      <circle cx="101" cy="18" r="9.5" fill="#C44D63" stroke="#FFF5ED" strokeWidth="2.2" />
-      <path d="M97.2 18.2 99.8 20.8 105 15.6" fill="none" stroke="#FFF5ED" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="108" cy="20" r="10.5" fill="#B9435B" stroke="#FFF5ED" strokeWidth="2.4" />
+      <path d="M104 20.2 106.8 23 112.5 17.3" fill="none" stroke="#FFF5ED" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -150,7 +155,7 @@ const features = [
     icon: Armchair,
     art: SeatMapArt,
     title: 'Choose your seat',
-    detail: 'Review the seat map and confirm availability before placing a reservation.',
+    detail: 'Review the live seat map, deck layout and availability before confirming your seats.',
   },
   {
     icon: Ticket,
@@ -162,7 +167,7 @@ const features = [
     icon: ShieldCheck,
     art: ConfirmedTicketArt,
     title: 'Clear booking details',
-    detail: 'Review your itinerary and passenger information after the booking service confirms it.',
+    detail: 'Review your itinerary, PDF e-ticket and passenger information after confirmation.',
   },
 ];
 
@@ -183,9 +188,11 @@ export function AboutPage() {
       {features.map(({ icon: Icon, art: Art, title, detail }, index) => (
         <article key={title} className="about-feature">
           <div className="about-feature-top">
-            <span className="about-feature-icon" aria-hidden="true"><Icon size={24} strokeWidth={1.9} /></span>
-            <Art />
+            <span className="about-feature-icon" aria-hidden="true"><Icon size={23} strokeWidth={2} /></span>
             <span className="about-feature-index">0{index + 1}</span>
+          </div>
+          <div className="about-feature-stage">
+            <Art />
           </div>
           <h3>{title}</h3>
           <p>{detail}</p>
