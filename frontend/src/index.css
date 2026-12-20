@@ -377,26 +377,31 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .boarding-pass-kicker { display:inline-flex; align-items:center; gap:.38rem; margin:0; color:#E9B18C; font-size:.66rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
 .boarding-pass-greeting { margin:.16rem 0 0; color:#FFF5ED; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.4rem,2.4vw,1.95rem); font-weight:700; letter-spacing:-.02em; line-height:1.12; }
 .boarding-pass-head-right { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
-.boarding-pass-pnr-box { display:grid; gap:.1rem; border:1px solid rgba(233,177,140,.3); border-radius:.75rem; background:rgba(255,245,237,.08); padding:.4rem .8rem; text-align:right; backdrop-filter:blur(6px); }
-.boarding-pass-pnr-box span { color:#E9B18C; font-size:.58rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; line-height:1; }
-.boarding-pass-pnr-box strong { color:#FFF5ED; font-size:.98rem; font-weight:800; letter-spacing:.07em; line-height:1.25; }
+.boarding-pass-pnr-box { display:grid; gap:.12rem; border:1px solid rgba(233,177,140,.34); border-radius:.8rem; background:rgba(255,245,237,.09); padding:.46rem .9rem; text-align:left; backdrop-filter:blur(6px); }
+.boarding-pass-pnr-box span { color:#E9B18C; font-size:.58rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; line-height:1; }
+.boarding-pass-pnr-box strong { color:#FFF5ED; font-size:.96rem; font-weight:800; letter-spacing:.08em; font-variant-numeric:tabular-nums; line-height:1.25; }
 .boarding-pass-pnr-label { margin:0; color:#E9B18C; font-size:.66rem; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
 .boarding-pass-pnr { margin:.15rem 0 0; color:#FFF5ED; font-size:clamp(1.25rem, 2.2vw, 1.6rem); font-weight:800; letter-spacing:.08em; line-height:1.1; }
+.boarding-pass-trim { height:3px; background:linear-gradient(90deg,#9E4E5A 0%,#E9B18C 32%,#FCE8D5 50%,#E9B18C 68%,#9E4E5A 100%); }
 .boarding-pass-status { display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.48rem .92rem; font-size:.7rem; font-weight:800; letter-spacing:.06em; }
-.boarding-pass-status.is-confirmed { background:#EAF5EE; color:#1E6240; }
+.boarding-pass-status.is-confirmed { background:#EAF5EE; color:#1E6240; box-shadow:0 2px 8px rgba(0,0,0,.14); }
 .boarding-pass-status.is-cancelled { background:#FCE5E5; color:#A83F45; }
 .boarding-pass-status.is-neutral { background:#ECE7E4; color:#4A3A3E; }
 .boarding-pass-body { padding:1.65rem 1.9rem 1.55rem; }
-.boarding-pass-route { display:grid; grid-template-columns:minmax(0,1fr) minmax(4.5rem,1fr) minmax(0,1fr); align-items:center; gap:1rem; margin-bottom:1.6rem; border:1px solid #f0dfd4; border-radius:1.05rem; background:linear-gradient(110deg,#FFF7F0 0%,#FCF0E8 100%); padding:1.1rem 1.4rem; }
+.boarding-pass-route { display:grid; grid-template-columns:minmax(0,1fr) minmax(7rem,.95fr) minmax(0,1fr); align-items:center; gap:1rem; margin-bottom:1.6rem; border:1px solid #eedad0; border-radius:1.05rem; background:linear-gradient(125deg,#FFF8F2 0%,#FDF1E8 55%,#FFF8F2 100%); padding:1.15rem 1.45rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
 .boarding-pass-stop { display:flex; align-items:center; gap:.85rem; min-width:0; }
 .boarding-pass-stop.is-end { justify-content:flex-end; text-align:right; }
-.boarding-pass-icon { display:grid; width:2.55rem; height:2.55rem; flex:none; place-items:center; border-radius:.8rem; background:#F8E1D5; color:#A6423A; }
+.boarding-pass-stop-tag { margin:0 0 .14rem; color:#98536A; font-size:.6rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.boarding-pass-icon { display:grid; width:2.6rem; height:2.6rem; flex:none; place-items:center; border:1px solid #f0d2c2; border-radius:.8rem; background:linear-gradient(145deg,#FFF4EC,#F6DCCD); color:#A63D49; }
 .boarding-pass-city { margin:0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.25rem,2.1vw,1.65rem); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
-.boarding-pass-time { margin:.22rem 0 0; color:#774D54; font-size:.82rem; font-weight:600; }
-.boarding-pass-track { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.28rem; }
-.boarding-pass-track::before { position:absolute; left:0; right:0; top:1.18rem; border-top:1.5px dashed #D8A08B; content:''; }
-.boarding-pass-bus { position:relative; z-index:1; display:grid; width:2.35rem; height:2.35rem; place-items:center; border:1px solid #DFA893; border-radius:999px; background:#FFF8F3; color:#9E3A4C; }
-.boarding-pass-duration { position:relative; z-index:1; color:#8A5F62; font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.boarding-pass-time { margin:.22rem 0 0; color:#57142B; font-size:.86rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.boarding-pass-stand { margin:.12rem 0 0; color:#7F6568; font-size:.75rem; font-weight:500; overflow-wrap:anywhere; }
+.boarding-pass-track { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.38rem; }
+.boarding-pass-track-line { position:relative; display:flex; width:100%; align-items:center; justify-content:space-between; }
+.boarding-pass-track-line::before { position:absolute; left:.3rem; right:.3rem; top:50%; border-top:1.5px dashed #D8A08B; content:''; }
+.bp-dot { position:relative; z-index:1; width:.45rem; height:.45rem; border-radius:999px; background:#C26B6C; }
+.boarding-pass-bus { position:relative; z-index:1; display:grid; width:2.35rem; height:2.35rem; place-items:center; border:1px solid #DFA893; border-radius:999px; background:#FFFFFF; color:#9E3A4C; box-shadow:0 3px 10px rgba(53,20,38,.08); }
+.boarding-pass-duration { border:1px solid #ead1c4; border-radius:999px; background:#FFFFFF; padding:.14rem .55rem; color:#7A4B56; font-size:.64rem; font-weight:750; letter-spacing:.05em; text-transform:uppercase; }
 .boarding-pass-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:1.85rem; align-items:start; }
 .boarding-pass-section h3 { display:flex; align-items:center; gap:.45rem; margin:0 0 .95rem; color:#98536A; font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
 .boarding-pass-section h3 span { display:inline-grid; min-width:1.25rem; height:1.25rem; place-items:center; border-radius:999px; background:#F4E4DC; color:#57142B; font-size:.66rem; }
@@ -406,26 +411,27 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .boarding-pass-kv > div { display:grid; gap:.18rem; min-width:0; }
 .boarding-pass-kv span { color:#886B66; font-size:.72rem; font-weight:600; }
 .boarding-pass-kv strong { color:#351426; font-size:.9rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
-.boarding-pass-fare { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.2rem; border:1px solid #eedad0; border-radius:.85rem; background:#FFF7F1; padding:.82rem 1.1rem; }
-.boarding-pass-fare span { display:inline-flex; align-items:center; gap:.45rem; color:#774D54; font-size:.82rem; font-weight:700; }
-.boarding-pass-fare span svg { color:#9E3A4C; }
-.boarding-pass-fare strong { color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:1.38rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.boarding-pass-fare { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.25rem; border:1px solid #e6c6b3; border-radius:.9rem; background:linear-gradient(115deg,#FFF6EE 0%,#F9E5D6 100%); padding:.88rem 1.15rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
+.boarding-pass-fare-label { display:inline-flex; align-items:center; gap:.45rem; color:#4A1A30; font-size:.86rem; font-weight:750; }
+.boarding-pass-fare-label svg { color:#9E3A4C; }
+.boarding-pass-fare-sub { display:block; margin-top:.12rem; color:#846062; font-size:.7rem; font-weight:500; }
+.boarding-pass-fare strong { color:#351426; font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-size:1.55rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; line-height:1; }
 .boarding-pass-passengers { border-left:1px solid #f0e1d8; padding-left:1.85rem; }
 .boarding-pass-pax-list { display:grid; gap:.75rem; }
-.boarding-pass-pax { border:1px solid #efdcd1; border-radius:.95rem; background:#FFF9F4; padding:.95rem 1rem; }
+.boarding-pass-pax { border:1px solid #edd9ce; border-radius:.95rem; background:linear-gradient(160deg,#FFFAF6 0%,#FFF5EE 100%); padding:.95rem 1.05rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.85); }
 .boarding-pass-pax-top { display:flex; align-items:center; gap:.7rem; }
-.boarding-pass-avatar { display:grid; width:2.2rem; height:2.2rem; flex:none; place-items:center; border-radius:999px; background:#F6E0D5; color:#8A2E47; }
-.boarding-pass-pax-top strong { display:block; color:#351426; font-size:.95rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
+.boarding-pass-avatar { display:grid; width:2.25rem; height:2.25rem; flex:none; place-items:center; border:1px solid #ecd0c2; border-radius:999px; background:#F8E3D7; color:#8A2E47; }
+.boarding-pass-pax-top strong { display:block; color:#351426; font-size:.96rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
 .boarding-pass-pax-top p { margin:.15rem 0 0; color:#7A5E60; font-size:.74rem; }
-.boarding-pass-seat-pill { flex:none; border-radius:999px; background:#351426; padding:.28rem .68rem; color:#FFF5ED; font-size:.7rem; font-weight:750; }
-.boarding-pass-pax-contact { display:grid; gap:.35rem; margin-top:.75rem; border-top:1px dashed #e6cec2; padding-top:.7rem; color:#55393F; font-size:.8rem; }
+.boarding-pass-seat-pill { flex:none; border-radius:999px; background:linear-gradient(135deg,#3B162C,#5C1F3E); padding:.3rem .72rem; color:#FFF5ED; font-size:.7rem; font-weight:750; letter-spacing:.03em; }
+.boarding-pass-pax-contact { display:grid; gap:.38rem; margin-top:.8rem; border-top:1px dashed #e6cec2; padding-top:.72rem; color:#55393F; font-size:.8rem; }
 .boarding-pass-pax-contact span { display:inline-flex; align-items:center; gap:.5rem; min-width:0; }
 .boarding-pass-pax-contact svg { flex:none; color:#B34C58; }
-.boarding-pass-perforation { position:relative; display:flex; align-items:center; height:1.4rem; margin-inline:-1px; }
-.bp-dash { flex:1; border-top:1.5px dashed #e2c5b5; margin-inline:1.1rem; }
-.bp-notch { width:.95rem; height:1.4rem; background:#FFF7F0; border:1px solid #e9d1c2; flex:none; }
-.bp-notch-left { border-left:0; border-radius:0 999px 999px 0; }
-.bp-notch-right { border-right:0; border-radius:999px 0 0 999px; }
+.boarding-pass-perforation { position:relative; display:flex; align-items:center; height:1.5rem; overflow:hidden; margin-inline:-1px; }
+.bp-dash { flex:1; border-top:1.5px dashed #e2c5b5; margin-inline:.55rem; }
+.bp-notch { width:.85rem; height:1.45rem; background:#FFF7F0; border:1px solid #e9d1c2; flex:none; }
+.bp-notch-left { border-left:0; border-radius:0 999px 999px 0; box-shadow:inset -2px 0 4px rgba(53,20,38,.05); }
+.bp-notch-right { border-right:0; border-radius:999px 0 0 999px; box-shadow:inset 2px 0 4px rgba(53,20,38,.05); }
 .boarding-pass-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; border-radius:0 0 1.4rem 1.4rem; background:#FFFBF7; padding:1rem 1.9rem 1.25rem; }
 .boarding-pass-footer-note { margin:0; color:#7F6568; font-size:.8rem; line-height:1.4; }
 .boarding-pass-footer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
@@ -452,9 +458,9 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
   .boarding-pass-body { padding:1.15rem 1.2rem; }
   .boarding-pass-footer { padding:1rem 1.2rem 1.15rem; }
   .boarding-pass-route { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.45rem; padding:.85rem .9rem; }
-  .boarding-pass-track::before { display:none; }
+  .boarding-pass-track-line::before, .bp-dot { display:none; }
   .boarding-pass-stop { flex-direction:column; align-items:flex-start; gap:.35rem; }
-  .boarding-pass-stop.is-end { align-items:flex-end; }
+  .boarding-pass-stop.is-end { flex-direction:column-reverse; align-items:flex-end; }
   .boarding-pass-icon { width:2.1rem; height:2.1rem; }
   .boarding-pass-bus { width:2rem; height:2rem; }
   .boarding-pass-footer-actions > * { flex:1 1 auto; }

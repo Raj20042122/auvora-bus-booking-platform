@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Armchair, BusFront, CalendarDays, CheckCircle2, Mail, MapPin, Phone, TicketCheck, UserRound, Wallet } from 'lucide-react';
+import { Armchair, BusFront, CalendarDays, CheckCircle2, Mail, MapPin, Phone, ShieldCheck, TicketCheck, UserRound, Wallet } from 'lucide-react';
 import type { BookingSummary, PassengerDto } from '../../types/api';
 import { formatDate } from '../../utils/dates';
 
@@ -21,10 +21,13 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
   const status = booking.status.toUpperCase();
   const confirmed = status === 'CONFIRMED';
   const passengers: PassengerDto[] = booking.passengers?.length ? booking.passengers : [{ name: booking.passenger_name, email: booking.passenger_email, phone: booking.passenger_phone }];
-  const operatorLabel = trip ? [trip.operator_name, trip.bus_name !== trip.operator_name ? trip.bus_name : undefined, trip.bus_type].filter(Boolean).join(' · ') : '';
+  const operatorName = trip?.operator_name || trip?.bus_name || '';
+  const seatCount = summary.seats?.length || passengers.length || 1;
   const seatLabel = (summary.seats?.length ? summary.seats.map((seat) => seat.seat_number).join(', ') : summary.seat?.seat_number) || 'Details unavailable';
   const fareFormatted = booking.total_fare_inr != null ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(booking.total_fare_inr) : null;
   const journeyDuration = durationLabel(trip?.duration_minutes ?? route?.duration_minutes);
+  const boardingName = summary.boardingStop?.name || 'Boarding stop unavailable';
+  const droppingName = summary.dropStop?.name || 'Drop-off stop unavailable';
 
   return <article className="boarding-pass">
     <div className="boarding-pass-head">
@@ -48,7 +51,7 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
       <div className="boarding-pass-head-right">
         {greeting && (
           <div className="boarding-pass-pnr-box">
-            <span>PNR</span>
+            <span>PNR Reference</span>
             <strong>{booking.pnr}</strong>
           </div>
         )}
@@ -57,27 +60,36 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
         </span>
       </div>
     </div>
+    <div className="boarding-pass-trim" aria-hidden="true" />
 
     <div className="boarding-pass-body">
       {route && (
         <div className="boarding-pass-route">
           <div className="boarding-pass-stop">
             <span className="boarding-pass-icon"><MapPin size={19} /></span>
-            <div>
+            <div className="min-w-0">
+              <p className="boarding-pass-stop-tag">Departure</p>
               <p className="boarding-pass-city">{route.origin}</p>
               <p className="boarding-pass-time">{timeLabel(trip?.departure_at)}</p>
+              <p className="boarding-pass-stand">{boardingName}</p>
             </div>
           </div>
           <div className="boarding-pass-track" aria-hidden="true">
-            <span className="boarding-pass-bus"><BusFront size={17} /></span>
+            <div className="boarding-pass-track-line">
+              <i className="bp-dot" />
+              <span className="boarding-pass-bus"><BusFront size={17} /></span>
+              <i className="bp-dot" />
+            </div>
             {journeyDuration && <span className="boarding-pass-duration">{journeyDuration}</span>}
           </div>
           <div className="boarding-pass-stop is-end">
-            <span className="boarding-pass-icon"><MapPin size={19} /></span>
-            <div>
+            <div className="min-w-0">
+              <p className="boarding-pass-stop-tag">Arrival</p>
               <p className="boarding-pass-city">{route.destination}</p>
               <p className="boarding-pass-time">{timeLabel(trip?.arrival_at)}</p>
+              <p className="boarding-pass-stand">{droppingName}</p>
             </div>
+            <span className="boarding-pass-icon"><MapPin size={19} /></span>
           </div>
         </div>
       )}
@@ -91,37 +103,42 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
                 <CalendarDays size={16} />
                 <div>
                   <span>Travel date</span>
-                  <strong>{formatDate(trip.travel_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</strong>
+                  <strong>{formatDate(trip.travel_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</strong>
                 </div>
               </div>
             )}
-            {operatorLabel && (
+            {operatorName && (
               <div className="boarding-pass-kv">
                 <BusFront size={16} />
                 <div>
-                  <span>Bus service</span>
-                  <strong>{operatorLabel}</strong>
+                  <span>Operator</span>
+                  <strong>{operatorName}</strong>
+                </div>
+              </div>
+            )}
+            {trip?.bus_type && (
+              <div className="boarding-pass-kv">
+                <ShieldCheck size={16} />
+                <div>
+                  <span>Coach type</span>
+                  <strong>{trip.bus_type}</strong>
                 </div>
               </div>
             )}
             <div className="boarding-pass-kv">
-              <MapPin size={16} />
-              <div>
-                <span>Boarding → Dropping</span>
-                <strong>{summary.boardingStop?.name || 'Boarding stop unavailable'} → {summary.dropStop?.name || 'Drop-off stop unavailable'}</strong>
-              </div>
-            </div>
-            <div className="boarding-pass-kv">
               <Armchair size={16} />
               <div>
-                <span>Seat{(summary.seats?.length ?? 0) === 1 ? '' : 's'}</span>
+                <span>Seat{seatCount === 1 ? '' : 's'} ({seatCount})</span>
                 <strong>{seatLabel}</strong>
               </div>
             </div>
           </div>
 
           <div className="boarding-pass-fare">
-            <span><Wallet size={16} /> Total fare</span>
+            <div>
+              <span className="boarding-pass-fare-label"><Wallet size={16} /> Total fare</span>
+              <span className="boarding-pass-fare-sub">{seatCount} seat{seatCount === 1 ? '' : 's'} included</span>
+            </div>
             <strong>{fareFormatted ?? 'Not recorded'}</strong>
           </div>
         </div>
@@ -134,7 +151,7 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
                 <div className="boarding-pass-pax-top">
                   <span className="boarding-pass-avatar" aria-hidden="true"><UserRound size={17} /></span>
                   <div className="min-w-0 flex-1">
-                    <strong>{passenger.name}</strong>
+                    <strong className="capitalize">{passenger.name}</strong>
                     {passenger.age != null && <p>Age {passenger.age}{passenger.gender ? ` · ${passenger.gender}` : ''}</p>}
                   </div>
                   {passenger.seat_number && <span className="boarding-pass-seat-pill">Seat {passenger.seat_number}</span>}
