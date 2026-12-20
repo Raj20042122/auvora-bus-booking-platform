@@ -143,8 +143,8 @@ export function BookingsPage() {
       <div>
         <p className="bookings-eyebrow"><i aria-hidden="true" />My Bookings</p>
         <h1>All your journeys,<br /><em>together in one place.</em></h1>
+        <Link to="/" className="my-bookings-new-trip"><span>Plan a new trip</span><ArrowRight size={17} /></Link>
       </div>
-      <Link to="/" className="my-bookings-new-trip"><span>Plan a new trip</span><ArrowRight size={17} /></Link>
     </section>
 
     {account ? <>
