@@ -172,18 +172,21 @@ const features = [
 ];
 
 export function AboutPage() {
-  return <main className="page-shell page-shell-wide">
+  return <>
     <section className="about-hero">
-      <div className="about-hero-copy">
-        <p className="about-hero-eyebrow"><i aria-hidden="true" />A little about AUVORA</p>
-        <h1>A better way<br /><em>to get there.</em></h1>
-        <p>Thoughtfully chosen routes, clear trip details and a calmer way to plan your next bus journey.</p>
-        <Link to="/search" className="about-hero-btn">Explore bus tickets <ArrowRight size={17} /></Link>
-      </div>
       <div className="about-hero-art" aria-hidden="true">
         <img src="/images/auvora-about-coach.webp" alt="" />
       </div>
+      <div className="about-hero-inner">
+        <div className="about-hero-copy">
+          <p className="about-hero-eyebrow"><i aria-hidden="true" />A little about AUVORA</p>
+          <h1>A better way<br /><em>to get there.</em></h1>
+          <p>Thoughtfully chosen routes, clear trip details and a calmer way to plan your next bus journey.</p>
+          <Link to="/search" className="about-hero-btn">Explore bus tickets <ArrowRight size={17} /></Link>
+        </div>
+      </div>
     </section>
+    <main className="page-shell page-shell-wide about-page-main">
     <section className="about-intro">
       <div>
         <p className="page-eyebrow">How it works</p>
@@ -206,5 +209,6 @@ export function AboutPage() {
         </article>
       ))}
     </section>
-  </main>;
+  </main>
+  </>;
 }
