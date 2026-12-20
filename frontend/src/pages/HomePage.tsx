@@ -27,6 +27,26 @@ const journeyDescriptions: Record<string, string> = {
   Amritsar: 'Capital to the Spiritual City',
 };
 
+function HeroEyebrowOrnament({ flipped = false }: { flipped?: boolean }) {
+  return (
+    <svg
+      className={`home-hero-ornament${flipped ? ' home-hero-ornament-right' : ''}`}
+      viewBox="0 0 116 28"
+      fill="none"
+      aria-hidden="true"
+    >
+      <line x1="0" y1="14" x2="88" y2="14" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.9" />
+      <line x1="42" y1="10.5" x2="86" y2="10.5" stroke="currentColor" strokeWidth="0.95" strokeOpacity="0.72" />
+      <line x1="42" y1="17.5" x2="86" y2="17.5" stroke="currentColor" strokeWidth="0.95" strokeOpacity="0.72" />
+      <g transform="translate(102 14)" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round">
+        <path d="M0 -12.5 L2.1 -2.9 L12.5 0 L2.1 2.9 L0 12.5 L-2.1 2.9 L-12.5 0 L-2.1 -2.9 Z" fill="rgba(245,155,130,0.14)" />
+        <path d="M-7.6 -7.6 L-1.6 -2.4 M7.6 -7.6 L1.6 -2.4 M7.6 7.6 L1.6 2.4 M-7.6 7.6 L-1.6 2.4" strokeOpacity="0.88" />
+        <circle cx="0" cy="0" r="2.7" fill="#321329" />
+      </g>
+    </svg>
+  );
+}
+
 export function HomePage() {
   const { account, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -62,8 +82,36 @@ export function HomePage() {
     <section className="home-hero relative isolate overflow-hidden text-white">
       <Header overHero />
       <div className="home-hero-content">
-        <p className="home-hero-eyebrow">Travel by Auvora</p>
-        {authLoading ? <p className="home-hero-loading" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title">{account ? <>Welcome, <span className="home-hero-accent">{displayName}.</span></> : <>Your journey, <span className="home-hero-accent">your way.</span></>}</h1>}
+        <svg className="home-hero-svg-defs" width="0" height="0" aria-hidden="true">
+          <defs>
+            <filter id="auvora-inline-serif" x="-12%" y="-18%" width="124%" height="136%" colorInterpolationFilters="sRGB">
+              <feMorphology in="SourceAlpha" operator="erode" radius="2.4" result="coreMask" />
+              <feComposite in="SourceGraphic" in2="coreMask" operator="out" result="rails" />
+              <feComponentTransfer in="SourceGraphic" result="dimFill">
+                <feFuncA type="linear" slope="0.22" />
+              </feComponentTransfer>
+              <feComposite in="dimFill" in2="coreMask" operator="in" result="softCore" />
+              <feMerge result="engraved">
+                <feMergeNode in="softCore" />
+                <feMergeNode in="rails" />
+              </feMerge>
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="glowBlur" />
+              <feComponentTransfer in="glowBlur" result="glowSoft">
+                <feFuncA type="linear" slope="0.34" />
+              </feComponentTransfer>
+              <feMerge>
+                <feMergeNode in="glowSoft" />
+                <feMergeNode in="engraved" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
+        <p className="home-hero-eyebrow">
+          <HeroEyebrowOrnament />
+          <span>Travel by Auvora</span>
+          <HeroEyebrowOrnament flipped />
+        </p>
+        {authLoading ? <p className="home-hero-loading" role="status" aria-live="polite">Loading your welcome…</p> : <h1 className="home-hero-title">{account ? <>Welcome, <span className="home-hero-accent home-hero-name">{displayName}.</span></> : <>Your journey, <span className="home-hero-accent">your way.</span></>}</h1>}
       </div>
     </section>
 
