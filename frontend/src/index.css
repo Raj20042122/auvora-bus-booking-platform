@@ -349,10 +349,16 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .lookup-panel-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
 .lookup-panel-heading h2 { margin:.35rem 0 0; color:var(--navy); font-family:Georgia,'Times New Roman',serif; font-size:1.4rem; }
 .lookup-panel-heading > p { margin:0; color:var(--muted); font-size:.78rem; }
-.confirmation-banner { margin-bottom:1.4rem; border-radius:1.3rem; background:linear-gradient(115deg,#321326,#421A32); padding:2rem; color:var(--cream); text-align:center; }
-.confirmation-banner .confirmation-mark { width:3.4rem; height:3.4rem; border:1px solid rgba(243,154,124,.4); background:rgba(243,154,124,.12); color:var(--peach); }
-.confirmation-banner h1 { color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-weight:700; }
-.confirmation-banner > p:last-child { color:rgba(255,245,234,.72); }
+.confirmation-page { padding-block: clamp(.85rem, 1.8vw, 1.25rem); }
+.confirmation-banner { margin-bottom:.9rem; border-radius:1.1rem; background:linear-gradient(115deg,#321326,#421A32); padding:1rem 1.35rem; color:var(--cream); }
+.confirmation-banner-inner { display:flex; align-items:center; justify-content:center; gap:.95rem; text-align:left; }
+.confirmation-banner-copy { min-width:0; }
+.confirmation-banner .confirmation-mark { width:2.85rem; height:2.85rem; border:1px solid rgba(243,154,124,.4); background:rgba(243,154,124,.12); color:var(--peach); }
+.confirmation-banner h1 { color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-weight:700; line-height:1.15; }
+.confirmation-banner-copy > p:last-child { color:rgba(255,245,234,.75); }
+@media (max-width: 520px) {
+  .confirmation-banner-inner { flex-direction:column; text-align:center; gap:.55rem; }
+}
 .ticket-head { background:linear-gradient(110deg,#321326,#421A32) !important; }
 .ticket-section-title { color:#9A898E; }
 .page-shell-narrow { max-width: 56rem; }
