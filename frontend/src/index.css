@@ -368,6 +368,85 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .confirmation-banner .confirmation-mark { width:2.85rem; height:2.85rem; border:1px solid rgba(243,154,124,.4); background:rgba(243,154,124,.12); color:var(--peach); }
 .confirmation-banner h1 { color:var(--cream); font-family:Georgia,'Times New Roman',serif; font-weight:700; line-height:1.15; }
 .confirmation-banner-copy > p:last-child { color:rgba(255,245,234,.75); }
+.confirmation-shell { width:min(100% - 2rem, 64rem); margin-inline:auto; padding-block:clamp(1.25rem, 2.6vw, 2.25rem); }
+.confirmation-hero-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.1rem; padding-inline:.25rem; }
+.confirmation-hero-icon { display:grid; width:2.65rem; height:2.65rem; flex:none; place-items:center; border-radius:999px; background:#EAF5EE; border:1px solid #C6E3D0; color:#1E6240; }
+.confirmation-hero-icon.is-cancelled { background:#FCE5E5; border-color:#F0C2C4; color:#A83F45; }
+.confirmation-hero-eyebrow { margin:0; color:#98536A; font-size:.66rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+.confirmation-hero-row h1 { margin:.12rem 0 0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.55rem, 2.6vw, 2.15rem); font-weight:700; letter-spacing:-.025em; line-height:1.12; }
+.confirmation-hero-note { margin:0 0 0 auto; max-width:19rem; color:#7A6265; font-size:.82rem; line-height:1.5; text-align:right; }
+.boarding-pass { overflow:hidden; border:1px solid #ebd2c3; border-radius:1.35rem; background:#fff; box-shadow:0 18px 46px rgba(53,20,38,.1); }
+.boarding-pass-head { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; overflow:hidden; background:radial-gradient(circle at 86% 20%, rgba(217,125,135,.28) 0%, transparent 45%), linear-gradient(115deg,#2B0F20 0%,#4E1834 62%,#351426 100%); padding:1.15rem 1.75rem; color:#FFF5ED; }
+.boarding-pass-brand { display:flex; align-items:center; gap:.95rem; min-width:0; }
+.boarding-pass-brand img { width:2.8rem; height:auto; flex:none; }
+.boarding-pass-brand > div { border-left:1px solid rgba(233,177,140,.42); padding-left:.95rem; min-width:0; }
+.boarding-pass-pnr-label { margin:0; color:#E9B18C; font-size:.66rem; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+.boarding-pass-pnr { margin:.15rem 0 0; color:#FFF5ED; font-size:clamp(1.25rem, 2.2vw, 1.6rem); font-weight:800; letter-spacing:.08em; line-height:1.1; }
+.boarding-pass-status { display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.42rem .9rem; font-size:.7rem; font-weight:800; letter-spacing:.06em; }
+.boarding-pass-status.is-confirmed { background:#EAF5EE; color:#1E6240; }
+.boarding-pass-status.is-cancelled { background:#FCE5E5; color:#A83F45; }
+.boarding-pass-status.is-neutral { background:#ECE7E4; color:#4A3A3E; }
+.boarding-pass-body { padding:1.5rem 1.75rem 1.65rem; }
+.boarding-pass-route { display:grid; grid-template-columns:minmax(0,1fr) minmax(3.5rem,1fr) minmax(0,1fr); align-items:center; gap:1rem; margin-bottom:1.5rem; border:1px solid #f0dfd4; border-radius:1rem; background:linear-gradient(110deg,#FFF6EF 0%,#FCF0E8 100%); padding:1.05rem 1.35rem; }
+.boarding-pass-stop { display:flex; align-items:center; gap:.8rem; min-width:0; }
+.boarding-pass-stop.is-end { justify-content:flex-end; text-align:right; }
+.boarding-pass-icon { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border-radius:.75rem; background:#F8E1D5; color:#A6423A; }
+.boarding-pass-city { margin:0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.2rem,2vw,1.6rem); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
+.boarding-pass-time { margin:.22rem 0 0; color:#774D54; font-size:.82rem; font-weight:600; }
+.boarding-pass-track { position:relative; display:flex; align-items:center; justify-content:center; }
+.boarding-pass-track::before { position:absolute; left:0; right:0; top:50%; border-top:1.5px dashed #D8A08B; content:''; }
+.boarding-pass-bus { position:relative; z-index:1; display:grid; width:2.35rem; height:2.35rem; place-items:center; border:1px solid #DFA893; border-radius:999px; background:#FFF8F3; color:#9E3A4C; }
+.boarding-pass-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:1.75rem; align-items:start; }
+.boarding-pass-section h3 { display:flex; align-items:center; gap:.45rem; margin:0 0 .9rem; color:#98536A; font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.boarding-pass-section h3 span { display:inline-grid; min-width:1.25rem; height:1.25rem; place-items:center; border-radius:999px; background:#F4E4DC; color:#57142B; font-size:.66rem; }
+.boarding-pass-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.25rem; }
+.boarding-pass-kv { display:flex; align-items:flex-start; gap:.65rem; min-width:0; }
+.boarding-pass-kv svg { flex:none; margin-top:.15rem; color:#B34C58; }
+.boarding-pass-kv > div { display:grid; gap:.18rem; min-width:0; }
+.boarding-pass-kv span { color:#886B66; font-size:.72rem; font-weight:600; }
+.boarding-pass-kv strong { color:#351426; font-size:.9rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+.boarding-pass-fare { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.15rem; border:1px solid #eedad0; border-radius:.85rem; background:#FFF7F1; padding:.8rem 1.05rem; }
+.boarding-pass-fare span { display:inline-flex; align-items:center; gap:.45rem; color:#774D54; font-size:.82rem; font-weight:700; }
+.boarding-pass-fare span svg { color:#9E3A4C; }
+.boarding-pass-fare strong { color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:1.35rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.boarding-pass-passengers { border-left:1px solid #f0e1d8; padding-left:1.75rem; }
+.boarding-pass-pax-list { display:grid; gap:.75rem; }
+.boarding-pass-pax { border:1px solid #efdcd1; border-radius:.95rem; background:#FFF9F4; padding:.95rem 1rem; }
+.boarding-pass-pax-top { display:flex; align-items:center; gap:.7rem; }
+.boarding-pass-avatar { display:grid; width:2.2rem; height:2.2rem; flex:none; place-items:center; border-radius:999px; background:#F6E0D5; color:#8A2E47; }
+.boarding-pass-pax-top strong { display:block; color:#351426; font-size:.95rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
+.boarding-pass-pax-top p { margin:.15rem 0 0; color:#7A5E60; font-size:.74rem; }
+.boarding-pass-seat-pill { flex:none; border-radius:999px; background:#351426; padding:.28rem .65rem; color:#FFF5ED; font-size:.7rem; font-weight:750; }
+.boarding-pass-pax-contact { display:grid; gap:.35rem; margin-top:.75rem; border-top:1px dashed #e6cec2; padding-top:.7rem; color:#55393F; font-size:.8rem; }
+.boarding-pass-pax-contact span { display:inline-flex; align-items:center; gap:.5rem; min-width:0; }
+.boarding-pass-pax-contact svg { flex:none; color:#B34C58; }
+.confirmation-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.75rem; margin-top:1.25rem; }
+.confirmation-btn-primary, .confirmation-btn-secondary, .confirmation-btn-link { display:inline-flex; min-height:2.75rem; align-items:center; justify-content:center; gap:.5rem; border-radius:.75rem; padding:0 1.25rem; font-size:.86rem; font-weight:700; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.confirmation-btn-primary { border:0; background:linear-gradient(135deg,#B33958 0%,#832440 100%); color:#FFF5ED; box-shadow:0 8px 20px rgba(131,36,64,.24); }
+.confirmation-btn-primary:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(131,36,64,.32); }
+.confirmation-btn-secondary { border:1px solid #e2c8ba; background:#fff; color:#351426; box-shadow:0 4px 12px rgba(53,20,38,.05); }
+.confirmation-btn-secondary:hover { background:#FFF7F1; border-color:#d2ab96; }
+.confirmation-btn-link { background:transparent; color:#9E3A4C; padding:0 .75rem; }
+.confirmation-btn-link:hover { background:#FBEAE3; }
+@media (max-width: 780px) {
+  .confirmation-hero-row { flex-wrap:wrap; }
+  .confirmation-hero-note { margin-left:0; max-width:none; text-align:left; width:100%; }
+  .boarding-pass-grid { grid-template-columns:1fr; gap:1.35rem; }
+  .boarding-pass-passengers { border-left:0; border-top:1px solid #f0e1d8; padding-left:0; padding-top:1.35rem; }
+  .boarding-pass-details { grid-template-columns:1fr; gap:.85rem; }
+}
+@media (max-width: 560px) {
+  .confirmation-shell { width:min(100% - 1.25rem, 64rem); }
+  .boarding-pass-head { padding:1rem 1.15rem; }
+  .boarding-pass-body { padding:1.1rem 1.15rem 1.25rem; }
+  .boarding-pass-route { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.45rem; padding:.85rem .9rem; }
+  .boarding-pass-track::before { display:none; }
+  .boarding-pass-stop { flex-direction:column; align-items:flex-start; gap:.35rem; }
+  .boarding-pass-stop.is-end { align-items:flex-end; }
+  .boarding-pass-icon { width:2.1rem; height:2.1rem; }
+  .boarding-pass-bus { width:2rem; height:2rem; }
+  .confirmation-actions > * { flex:1 1 auto; }
+}
 @media (max-width: 520px) {
   .confirmation-banner-inner { flex-direction:column; text-align:center; gap:.55rem; }
 }

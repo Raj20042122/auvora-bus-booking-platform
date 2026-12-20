@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Clipboard, Printer } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert } from '../components/common/Alert';
-import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
 import { BookingSummaryCard } from '../components/booking/BookingSummaryCard';
 import { apiErrorMessage } from '../services/apiClient';
@@ -34,26 +33,44 @@ export function BookingConfirmationPage() {
 
   async function copyReference() {
     if (!summary) return;
-    try { await navigator.clipboard.writeText(summary.booking.pnr); setCopied(true); }
+    try { await navigator.clipboard.writeText(summary.booking.pnr); setCopied(true); window.setTimeout(() => setCopied(false), 2000); }
     catch { setError('Clipboard access is unavailable. You can select and copy the reference above.'); }
   }
 
   if (loading) return <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6"><Loading label="Retrieving your booking confirmation…" /></div>;
   if (error || !summary) return <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6"><Alert tone="error">{error || 'Booking confirmation unavailable.'}<div className="mt-3"><Link to="/bookings" className="font-semibold underline">Look up a booking</Link></div></Alert></div>;
 
-  return <main className="page-shell page-shell-narrow confirmation-page">
-    <section className="confirmation-banner print:hidden">
-      <div className="confirmation-banner-inner">
-        <span className="confirmation-mark grid shrink-0 place-items-center rounded-full"><Check size={21} strokeWidth={2.3} /></span>
-        <div className="confirmation-banner-copy">
-          <p className="text-[11px] font-bold uppercase tracking-[.16em] text-peach">Booking {summary.booking.status.toLowerCase()}</p>
-          <h1 className="mt-0.5 text-2xl tracking-tight sm:text-3xl">You’re all set, {summary.booking.passenger_name.split(' ')[0]}.</h1>
-          <p className="mt-1 text-xs sm:text-sm">Your booking has been retrieved from the service. Keep the reference handy.</p>
-        </div>
+  const firstNameRaw = summary.booking.passenger_name.trim().split(/\s+/)[0] || 'Traveller';
+  const firstName = firstNameRaw.charAt(0).toUpperCase() + firstNameRaw.slice(1);
+  const isConfirmed = summary.booking.status.toUpperCase() === 'CONFIRMED';
+
+  return <main className="confirmation-shell">
+    <div className="confirmation-hero-row print:hidden">
+      <span className={`confirmation-hero-icon ${isConfirmed ? '' : 'is-cancelled'}`} aria-hidden="true"><Check size={20} strokeWidth={2.5} /></span>
+      <div>
+        <p className="confirmation-hero-eyebrow">Booking {summary.booking.status.toLowerCase()}</p>
+        <h1>You’re all set, {firstName}.</h1>
       </div>
-    </section>
-    {error && <Alert tone="info" className="mb-3">{error}</Alert>}
+      <p className="confirmation-hero-note">Keep your booking reference handy for boarding or managing your reservation.</p>
+    </div>
+
+    {error && <Alert tone="info" className="mb-4 print:hidden">{error}</Alert>}
+
     <div className="printable"><BookingSummaryCard summary={summary} /></div>
-    <div className="mt-4 flex flex-wrap justify-center gap-2.5 print:hidden"><Button variant="secondary" size="small" onClick={copyReference}><Clipboard size={15} />{copied ? 'Copied' : 'Copy PNR'}</Button><Button variant="secondary" size="small" onClick={() => window.print()}><Printer size={15} />Print / save as PDF</Button><Link to="/bookings" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-blue hover:bg-sky">Retrieve booking <ArrowRight size={15} /></Link></div>
+
+    <div className="confirmation-actions print:hidden">
+      <button type="button" onClick={() => void copyReference()} className="confirmation-btn-secondary">
+        {copied ? <Check size={16} /> : <Clipboard size={16} />}
+        <span>{copied ? 'PNR copied' : 'Copy PNR'}</span>
+      </button>
+      <button type="button" onClick={() => window.print()} className="confirmation-btn-primary">
+        <Printer size={16} />
+        <span>Print / save as PDF</span>
+      </button>
+      <Link to="/bookings" className="confirmation-btn-link">
+        <span>My Bookings</span>
+        <ArrowRight size={16} />
+      </Link>
+    </div>
   </main>;
 }
