@@ -427,11 +427,11 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .booking-overview-hint { color:#886b66; font-size:.69rem; font-weight:500; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .booking-overview-count { flex:none; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:1.75rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
 .bookings-surface .booking-overview-item.booking-overview-active,
-.booking-overview-item.booking-overview-active { border-color:rgba(233,177,140,.42); background:linear-gradient(135deg,#351426 0%,#5f1f3d 100%); box-shadow:0 14px 30px rgba(53,20,38,.22),inset 0 1px 0 rgba(255,245,237,.12); }
-.booking-overview-active .booking-overview-icon { background:rgba(233,177,140,.18); border-color:rgba(233,177,140,.35); color:#F3C6A4; }
-.booking-overview-active .booking-overview-label { color:#FFF5ED; }
-.booking-overview-active .booking-overview-hint { color:rgba(243,217,204,.74); }
-.booking-overview-active .booking-overview-count { color:#E9B18C; }
+.booking-overview-item.booking-overview-active { border-color:#d89c86; background:linear-gradient(135deg,#fff3ea 0%,#f7dcd0 100%); box-shadow:0 12px 26px rgba(53,20,38,.12),inset 0 1px 0 rgba(255,255,255,.75); }
+.booking-overview-active .booking-overview-icon { background:linear-gradient(145deg,#b44c68 0%,#832946 100%); border-color:transparent; color:#fff5ed; box-shadow:0 6px 14px rgba(131,41,70,.24); }
+.booking-overview-active .booking-overview-label { color:#351426; }
+.booking-overview-active .booking-overview-hint { color:#7a4455; }
+.booking-overview-active .booking-overview-count { color:#7e2441; }
 .my-bookings-section,.guest-lookup-panel,.claim-booking-panel { margin-top:.75rem; border:1px solid var(--beige); border-radius:.9rem; background:#FFFCF9; padding:clamp(.85rem,1.8vw,1.15rem); box-shadow:0 7px 24px rgba(50,19,38,.045); }
 .my-bookings-section-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
 .my-bookings-section-heading h2,.claim-booking-panel h2,.guest-lookup-heading h2 { margin:.2rem 0 0; color:var(--navy); font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; font-weight:700; }
