@@ -102,7 +102,7 @@ export function HomePage() {
     navigate(`/search?${params.toString()}`);
   };
 
-  const displayName = account ? account.full_name.trim() || 'Traveller' : '';
+  const displayName = account ? account.full_name.trim().split(/\s+/)[0] || 'Traveller' : '';
 
   return <>
     <div className="home-opening">
