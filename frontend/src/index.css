@@ -685,13 +685,15 @@ a.bg-terracotta:focus-visible, .auth-submit:focus-visible, .premium-link-button:
 /* Sign-in has its own compact editorial layout. */
 .auth-page-signin { min-height: calc(100svh - 5.25rem); padding:clamp(1rem,3vh,2rem) 1.25rem; background:transparent; }
 .auth-page-signin .auth-layout { width:min(100%,64rem); grid-template-columns:minmax(0,1fr) minmax(0,.87fr); align-items:stretch; gap:clamp(1rem,2.5vw,2rem); }
-.auth-page-signin .auth-story { min-height:0; padding:clamp(1.5rem,3vw,2.25rem); border-radius:1.5rem; background-color:#301426; background-image:linear-gradient(180deg,rgba(48,20,38,.55) 0%,transparent 22%,transparent 38%,#301426 78%),url('/images/auvora-sunset-coach-final.png'); background-size:100% 100%,auto 76%; background-position:center,right 12%; background-repeat:no-repeat; }
+.auth-page-signin .auth-story { min-height:36rem; padding:clamp(1.75rem,3.2vw,2.5rem); border-radius:1.5rem; background-color:#26101D; background-image:linear-gradient(180deg,rgba(36,14,28,.62) 0%,rgba(36,14,28,.12) 22%,rgba(36,14,28,0) 42%,rgba(32,12,24,.72) 69%,rgba(28,10,21,.96) 100%),url('/images/auvora-auth-hero.webp'); background-size:100% 100%,cover; background-position:center,center 46%; background-repeat:no-repeat; box-shadow:inset 0 0 0 1px rgba(233,177,140,.14),0 22px 48px rgba(42,16,32,.18); }
 .auth-page-signin .auth-story::before { display:none; }
-.auth-story-brand { position:absolute; top:1.6rem; left:clamp(1.6rem,3vw,2.5rem); }
+.auth-story-brand { position:absolute; top:clamp(1.5rem,2.8vw,2.15rem); left:clamp(1.75rem,3.2vw,2.5rem); }
 .auth-page-signin .auth-story-kicker { color:#F8B69F; }
-.auth-page-signin .auth-story h2 { color:#FFF5EA; font-size:clamp(2.1rem,3.2vw,3rem); }
-.auth-page-signin .auth-story-copy { color:#F2DDE1; line-height:1.6; }
-.auth-page-signin .auth-story-trust { margin-top:1.4rem; border-color:rgba(243,154,124,.3); }
+.auth-page-signin .auth-story h2 { color:#FFF5ED; font-size:clamp(2.2rem,3.4vw,3.15rem); line-height:1.06; letter-spacing:-.02em; text-shadow:0 2px 18px rgba(20,6,14,.35); }
+.auth-page-signin .auth-story h2 em { color:#E9B18C; font-style:italic; }
+.auth-page-signin .auth-story-copy { max-width:26rem; color:rgba(245,229,224,.88); font-size:.94rem; line-height:1.62; }
+.auth-page-signin .auth-story-trust { margin-top:1.35rem; border-top:1px solid rgba(233,177,140,.24); padding-top:1.05rem; color:rgba(255,245,237,.9); font-size:.82rem; }
+.auth-page-signin .auth-story-trust svg:first-child { color:#E9B18C; }
 .auth-page-signin .auth-story-trust svg:last-child { display:none; }
 .auth-page-signin .auth-card { align-self:stretch; padding:clamp(1.25rem,3vh,2rem) clamp(1.5rem,3vw,2.4rem); background:#FFFCFA; border-color:#E8CFCA; border-radius:1.5rem; }
 .auth-page-signin .auth-heading { margin-bottom:clamp(.9rem,2vh,1.5rem); }
