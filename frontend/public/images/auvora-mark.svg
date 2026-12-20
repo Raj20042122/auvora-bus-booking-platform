@@ -1,10 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 74">
-  <g fill="#f49a75">
-    <path d="M33 39 54 3h11l19 36-16-3-9-20-13 22z"/>
-    <path d="m67 46 13-6 18 31H64q12-5 7-16z"/>
-    <path d="M1 71C20 42 52 33 100 38 59 35 30 48 15 71z"/>
-  </g>
-  <g fill="#fff0dc">
-    <path d="m24 69 5-8 7-1-5 9zM35 55l6-5 6-1-6 5zM48 46l7-3 5-1-6 3zM62 41l7-2h5l-7 2z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 68" fill="none">
+  <defs>
+    <linearGradient id="auvora-gold" x1="12" y1="6" x2="68" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE8D5"/>
+      <stop offset="52%" stop-color="#E9B18C"/>
+      <stop offset="100%" stop-color="#C87A6B"/>
+    </linearGradient>
+    <linearGradient id="auvora-rose" x1="20" y1="40" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6D0B4"/>
+      <stop offset="100%" stop-color="#D98B75"/>
+    </linearGradient>
+  </defs>
+  <!-- Left leg of A -->
+  <path d="M40 6 C38 6 36.2 7.1 35.2 9 L11.5 57.5 C10.4 59.7 12 62 14.4 62 H21.8 C23.7 62 25.4 60.9 26.2 59.2 L34.6 42.1 C36.2 40.7 38 39.6 40 38.7 L40 21.8 L31.2 39.8 C34.8 36.8 38.9 34.4 43.2 32.8 L40 26.2 Z" fill="url(#auvora-gold)" opacity="0"/>
+  <!-- Clean architectural A with flowing horizon cut -->
+  <path d="M35.5 9.2 C37.3 5.6 42.7 5.6 44.5 9.2 L68.6 58.1 C69.7 60.3 68.1 62.8 65.6 62.8 H55.6 C53.7 62.8 52 61.7 51.2 60 L40 36.4 L28.8 60 C28 61.7 26.3 62.8 24.4 62.8 H14.4 C11.9 62.8 10.3 60.3 11.4 58.1 L35.5 9.2 Z" fill="url(#auvora-gold)" fill-opacity="0.14"/>
+  <!-- Left ascending wing -->
+  <path d="M36 9.5 C37.2 7.1 38.6 6 40 6 L40 22.8 L27.3 48.2 C22.5 50.8 18.2 54.4 14.3 59 L12.2 62.6 H11.9 C10.9 61.6 10.6 59.8 11.5 58 L36 9.5 Z" fill="url(#auvora-gold)"/>
+  <!-- Right descending wing -->
+  <path d="M40 6 C41.4 6 42.8 7.1 44 9.5 L68.5 58 C69.6 60.2 68 62.8 65.5 62.8 H55.4 C53.6 62.8 51.9 61.7 51.1 60.1 L43.4 44.5 C46.4 43.3 49.4 42.5 52.4 42.1 L40 22.8 V6 Z" fill="url(#auvora-gold)"/>
+  <!-- Sweeping horizon road ribbon (negative-space stylized curve) -->
+  <path d="M6.5 62.6 C19.5 43.5 39 36.2 67.5 38.2 C47.5 39.2 31.5 46.8 21.8 62.6 H6.5 Z" fill="url(#auvora-rose)"/>
+  <!-- Crisp luminous center-line arc -->
+  <path d="M16.2 60.8 C25.2 47.6 38.4 41.8 54.5 39.8" stroke="#FFF5ED" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="4.5 5.2"/>
 </svg>
