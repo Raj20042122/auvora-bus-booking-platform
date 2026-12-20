@@ -1,7 +1,8 @@
+import asyncio
 import hmac
 import os
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -12,11 +13,16 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.accounts import router as account_router
 from app.auth import SESSION_COOKIE, get_session_account, require_same_origin
 from app.database import ensure_schema, get_db
+from app.email_service import (
+    booking_email_worker,
+    enqueue_booking_email_job,
+    is_smtp_configured,
+)
 from app.models import (
     Booking,
     Bus,
@@ -45,13 +51,36 @@ from app.seeding import (
 )
 from app.timeutils import india_now
 
+_email_wake_event: asyncio.Event | None = None
+_email_loop: asyncio.AbstractEventLoop | None = None
+
+
+def _notify_email_worker() -> None:
+    if _email_wake_event is not None and _email_loop is not None:
+        with suppress(RuntimeError):
+            _email_loop.call_soon_threadsafe(_email_wake_event.set)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    global _email_wake_event, _email_loop
     ensure_schema()
     with next(get_db()) as db:
         seed_demo_data(db, days=int(os.getenv("ROVANA_SEED_DAYS", "60")))
-    yield
+    worker: asyncio.Task[None] | None = None
+    if is_smtp_configured():
+        _email_loop = asyncio.get_running_loop()
+        _email_wake_event = asyncio.Event()
+        worker = asyncio.create_task(booking_email_worker(_email_wake_event))
+    try:
+        yield
+    finally:
+        if worker:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
+        _email_wake_event = None
+        _email_loop = None
 
 
 app = FastAPI(
@@ -897,6 +926,18 @@ def create_booking(
     try:
         db.commit()
         db.refresh(bookings[0])
+        if all(row.status == "CONFIRMED" for row in bookings):
+            job_session_factory = sessionmaker(
+                autocommit=False,
+                autoflush=False,
+                bind=db.get_bind(),
+            )
+            if enqueue_booking_email_job(
+                pnr=bookings[0].pnr,
+                recipient_email=bookings[0].passenger_email,
+                session_factory=job_session_factory,
+            ):
+                _notify_email_worker()
         return booking_response(db, bookings[0])
 
     except IntegrityError:

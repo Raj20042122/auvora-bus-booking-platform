@@ -176,3 +176,19 @@ class Booking(Base):
     status: Mapped[str] = mapped_column(String(20), default="CONFIRMED")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive)
     __table_args__ = (Index("uq_active_trip_seat", "trip_id", "seat_id", unique=True, sqlite_where=text("status = 'CONFIRMED'"), postgresql_where=text("status = 'CONFIRMED'")),)
+
+
+class BookingEmailJob(Base):
+    """Persistent confirmation email queue reusing the existing ticket_email_jobs table."""
+
+    __tablename__ = "ticket_email_jobs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    pnr: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    recipient_email: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive, index=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    failed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    locked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive)
