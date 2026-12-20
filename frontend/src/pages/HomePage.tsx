@@ -32,22 +32,43 @@ function HeroEyebrowOrnament({ flipped = false }: { flipped?: boolean }) {
   return (
     <svg
       className={`home-hero-ornament${flipped ? ' home-hero-ornament-right' : ''}`}
-      viewBox="0 0 132 28"
+      viewBox="0 0 148 36"
       fill="none"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={gradId} x1="0" y1="14" x2="96" y2="14" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F5E5D6" stopOpacity="0" />
-          <stop offset="55%" stopColor="#F5E5D6" stopOpacity="0.82" />
-          <stop offset="100%" stopColor="#FFF5EA" stopOpacity="0.96" />
+        <linearGradient id={gradId} x1="0" y1="18" x2="104" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D79986" stopOpacity="0.15" />
+          <stop offset="35%" stopColor="#E6AE9A" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#F8D6C6" stopOpacity="1" />
         </linearGradient>
       </defs>
-      <path d="M0 14 L96 13.3 V14.7 Z" fill={`url(#${gradId})`} />
-      <g transform="translate(115 14)">
-        <path d="M0 -13 L2.1 -2.8 L13 0 L2.1 2.8 L0 13 L-2.1 2.8 L-13 0 L-2.1 -2.8 Z" fill="#F29B80" />
-        <path d="M0 -13 L2.1 -2.8 L0 0 Z M13 0 L2.1 2.8 L0 0 Z M0 13 L-2.1 2.8 L0 0 Z M-13 0 L-2.1 -2.8 L0 0 Z" fill="#B85348" fillOpacity="0.52" />
-        <path d="M-7.8 -7.8 L-0.8 -2.1 L0 0 L-2.1 -0.8 Z M7.8 -7.8 L2.1 -0.8 L0 0 L0.8 -2.1 Z M7.8 7.8 L0.8 2.1 L0 0 L2.1 0.8 Z M-7.8 7.8 L-2.1 0.8 L0 0 L-0.8 2.1 Z" fill="#F6B298" fillOpacity="0.9" />
+      {/* Tapered rose-gold hairline needle */}
+      <path d="M0 18 L104 16.85 V19.15 Z" fill={`url(#${gradId})`} />
+      {/* Sculpted 8-point metallic rose-gold compass star */}
+      <g transform="translate(128 18)">
+        {/* Diagonal secondary rays (beveled light/shadow halves) */}
+        <path d="M-9.5 -9.5 L-1.4 -3.1 L0 0 Z" fill="#F5CAB6" />
+        <path d="M-9.5 -9.5 L-3.1 -1.4 L0 0 Z" fill="#9A534B" />
+        <path d="M9.5 -9.5 L3.1 -1.4 L0 0 Z" fill="#F5CAB6" />
+        <path d="M9.5 -9.5 L1.4 -3.1 L0 0 Z" fill="#9A534B" />
+        <path d="M9.5 9.5 L1.4 3.1 L0 0 Z" fill="#F5CAB6" />
+        <path d="M9.5 9.5 L3.1 1.4 L0 0 Z" fill="#9A534B" />
+        <path d="M-9.5 9.5 L-3.1 1.4 L0 0 Z" fill="#F5CAB6" />
+        <path d="M-9.5 9.5 L-1.4 3.1 L0 0 Z" fill="#9A534B" />
+        {/* Cardinal primary rays (beveled champagne highlight & rosewood shadow) */}
+        <path d="M0 -17 L0 0 L-3.2 -3.2 Z" fill="#FAD7C7" />
+        <path d="M0 -17 L3.2 -3.2 L0 0 Z" fill="#A65B51" />
+        <path d="M17 0 L0 0 L3.2 -3.2 Z" fill="#FAD7C7" />
+        <path d="M17 0 L3.2 3.2 L0 0 Z" fill="#9A524A" />
+        <path d="M0 17 L0 0 L3.2 3.2 Z" fill="#F3C4B0" />
+        <path d="M0 17 L-3.2 3.2 L0 0 Z" fill="#9A524A" />
+        <path d="M-17 0 L0 0 L-3.2 3.2 Z" fill="#F3C4B0" />
+        <path d="M-17 0 L-3.2 -3.2 L0 0 Z" fill="#A65B51" />
+        {/* Central dark plum & rose-gold diamond hub */}
+        <circle cx="0" cy="0" r="3.4" fill="#3B0D20" stroke="#F4C7B4" strokeWidth="0.9" />
+        <path d="M0 -2.1 L1.1 -0.6 L2.1 0 L0.6 1.1 L0 2.1 L-1.1 0.6 L-2.1 0 L-0.6 -1.1 Z" fill="#F8D8C8" />
+        <circle cx="0" cy="0" r="0.7" fill="#5A1A31" />
       </g>
     </svg>
   );

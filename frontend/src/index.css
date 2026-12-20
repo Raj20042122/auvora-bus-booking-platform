@@ -165,9 +165,9 @@ input, select, button { accent-color: var(--terracotta); }
 .home-hero { position:relative; isolation:isolate; width:100%; min-height:clamp(28rem,35.5vw,43rem); margin:0; overflow:hidden; border:0; border-radius:0; background:var(--navy); color:var(--cream); }
 .home-hero::before { position:absolute; z-index:-1; inset:0; background-image:linear-gradient(180deg,rgba(36,16,28,.08) 0%,transparent 45%,transparent 80%,rgba(36,16,28,.08) 100%),url('/images/auvora-centered-hero.png'); background-position:center,center 78%; background-size:cover; background-repeat:no-repeat; content:''; }
 .home-hero-content { display:flex; min-height:inherit; flex-direction:column; align-items:center; justify-content:flex-start; margin-inline:auto; padding:clamp(6rem,7.3vw,8.25rem) 1.25rem 1.5rem; text-align:center; }
-.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.75rem,1.4vw,1.35rem); margin:0 0 .55rem; color:#FFF4E6; font-size:clamp(.62rem,.96vw,.92rem); font-weight:600; letter-spacing:.32em; line-height:1.4; text-transform:uppercase; text-shadow:0 1px 12px rgba(24,6,16,.38); }
+.home-hero-eyebrow { display:flex; align-items:center; justify-content:center; gap:clamp(.8rem,1.5vw,1.45rem); margin:0 0 .55rem; color:#FFF9F2; font-size:clamp(.62rem,.96vw,.92rem); font-weight:650; letter-spacing:.34em; line-height:1.4; text-transform:uppercase; text-shadow:0 1px 12px rgba(24,6,16,.38); }
 .home-hero-eyebrow::before,.home-hero-eyebrow::after { display:none; content:none; }
-.home-hero-ornament { width:clamp(3.6rem,9.5vw,8.6rem); height:auto; flex:none; }
+.home-hero-ornament { width:clamp(4rem,10.5vw,9.25rem); height:auto; flex:none; }
 .home-hero-ornament-right { transform:scaleX(-1); }
 .home-hero-title { max-width:min(100%,26ch); margin:0; color:#FBF0DF; font-family:'Playfair Display',Georgia,'Times New Roman',serif; font-size:clamp(2.25rem,4.4vw,4.9rem); font-weight:700; letter-spacing:.01em; line-height:1.06; text-wrap:balance; text-shadow:0 2px 18px rgba(24,6,16,.28); }
 .home-hero-accent { color:#ED8C72; letter-spacing:.02em; text-shadow:0 2px 18px rgba(24,6,16,.26); }
