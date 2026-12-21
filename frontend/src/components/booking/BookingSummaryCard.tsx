@@ -26,8 +26,8 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
   const seatLabel = (summary.seats?.length ? summary.seats.map((seat) => seat.seat_number).join(', ') : summary.seat?.seat_number) || 'Details unavailable';
   const fareFormatted = booking.total_fare_inr != null ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(booking.total_fare_inr) : null;
   const journeyDuration = durationLabel(trip?.duration_minutes ?? route?.duration_minutes);
-  const boardingName = summary.boardingStop?.name || 'Boarding stop unavailable';
-  const droppingName = summary.dropStop?.name || 'Drop-off stop unavailable';
+  const boardingName = summary.boardingStop?.name || '';
+  const droppingName = summary.dropStop?.name || '';
 
   return <article className="boarding-pass">
     <div className="boarding-pass-head">
@@ -71,7 +71,7 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
               <p className="boarding-pass-stop-tag">Departure</p>
               <p className="boarding-pass-city">{route.origin}</p>
               <p className="boarding-pass-time">{timeLabel(trip?.departure_at)}</p>
-              <p className="boarding-pass-stand">{boardingName}</p>
+              {boardingName && <p className="boarding-pass-stand">{boardingName}</p>}
             </div>
           </div>
           <div className="boarding-pass-track" aria-hidden="true">
@@ -87,7 +87,7 @@ export function BookingSummaryCard({ summary, greeting, footer }: { summary: Boo
               <p className="boarding-pass-stop-tag">Arrival</p>
               <p className="boarding-pass-city">{route.destination}</p>
               <p className="boarding-pass-time">{timeLabel(trip?.arrival_at)}</p>
-              <p className="boarding-pass-stand">{droppingName}</p>
+              {droppingName && <p className="boarding-pass-stand">{droppingName}</p>}
             </div>
             <span className="boarding-pass-icon"><MapPin size={19} /></span>
           </div>

@@ -585,7 +585,16 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .booking-filter-tabs button { display:inline-flex; flex:none; align-items:center; gap:.45rem; white-space:nowrap; border:0; border-bottom:2px solid transparent; background:transparent; padding:.65rem .7rem; color:var(--muted); font-size:.78rem; font-weight:650; cursor:pointer; }
 .booking-filter-tabs button span { display:grid; min-width:1.35rem; height:1.35rem; place-items:center; border-radius:999px; background:#F3ECE6; padding:0 .25rem; font-size:.67rem; }
 .booking-filter-tabs button:hover,.booking-filter-tabs button.booking-filter-active { border-bottom-color:var(--terracotta); color:var(--navy); }
-.my-bookings-list { display:grid; gap:.8rem; padding-top:.85rem; }
+.my-bookings-list { display:grid; gap:1.35rem; padding-top:.95rem; }
+.my-booking-item { display:grid; gap:.8rem; }
+.my-booking-item .boarding-pass { overflow:hidden; box-shadow:0 12px 32px rgba(53,20,38,.08),0 2px 8px rgba(53,20,38,.04); }
+.my-booking-item-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
+.my-booking-action-btn { display:inline-flex; min-height:2.6rem; align-items:center; gap:.45rem; border:1px solid #e6d5ca; border-radius:.75rem; background:#fff; padding:0 1.05rem; color:#2f1122; font-size:.85rem; font-weight:700; box-shadow:0 2px 8px rgba(53,20,38,.05); transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease; }
+.my-booking-action-btn:hover { transform:translateY(-1px); border-color:#d5b7a7; background:#fffaf6; box-shadow:0 6px 14px rgba(53,20,38,.08); }
+.my-booking-action-btn svg { flex:none; color:#5a243a; }
+.my-booking-action-btn.is-danger { color:#b42318; border-color:#f0c6c3; }
+.my-booking-action-btn.is-danger svg { color:#b42318; }
+.my-booking-action-btn.is-danger:hover { background:#fef3f2; border-color:#e5a5a0; }
 .my-booking-card { border:1px solid var(--beige); border-radius:.85rem; background:#fff; padding:1rem 1.1rem; }
 .my-booking-card-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
 .my-booking-pnr-label,.my-booking-detail-label { margin:0; color:var(--muted); font-size:.65rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }

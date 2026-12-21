@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Armchair, Ban, BusFront, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronDown, CircleHelp, CircleX, Copy, MapPin, Printer, Ticket, TicketCheck, UsersRound, Wallet } from 'lucide-react';
+import { ArrowRight, Ban, CalendarClock, CheckCircle2, CircleHelp, CircleX, Download, Ticket, TicketCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BookingSummaryCard } from '../components/booking/BookingSummaryCard';
 import { Alert } from '../components/common/Alert';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Loading } from '../components/common/Loading';
 import { useAuth } from '../contexts/AuthContext';
 import { accountsApi } from '../services/accounts';
 import { apiErrorMessage } from '../services/apiClient';
-import type { AccountBookingDto } from '../types/api';
-import { formatDate } from '../utils/dates';
+import type { AccountBookingDto, BookingSummary } from '../types/api';
 
 type BookingFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
 type CancelTarget = { kind: 'account'; booking: AccountBookingDto };
@@ -20,15 +20,13 @@ const filters: { id: BookingFilter; label: string }[] = [
   { id: 'cancelled', label: 'Cancelled' },
 ];
 
-function currency(value?: number | null) {
-  return value == null ? 'Fare unavailable' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-}
-
-function timeLabel(value: string | null) {
-  if (!value) return 'Time unavailable';
-  const time = value.replace(' ', 'T');
-  const date = new Date(time.length === 16 ? `${time}:00` : time);
-  return Number.isNaN(date.getTime()) ? 'Time unavailable' : date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+function durationMinutesBetween(start: string | null, end: string | null): number | undefined {
+  if (!start || !end) return undefined;
+  const s = new Date(start.replace(' ', 'T'));
+  const e = new Date(end.replace(' ', 'T'));
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return undefined;
+  const mins = Math.round((e.getTime() - s.getTime()) / 60_000);
+  return mins > 0 ? mins : undefined;
 }
 
 function canCancel(booking: Pick<AccountBookingDto, 'status' | 'travel_date' | 'departure_at'>) {
@@ -41,54 +39,41 @@ function AccountBookingCard({ booking, onCancel }: {
   booking: AccountBookingDto;
   onCancel: (booking: AccountBookingDto) => void;
 }) {
-  const passengers = booking.passengers ?? [];
-  const confirmed = booking.status.toUpperCase() === 'CONFIRMED';
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  async function copyReference() {
-    try {
-      await navigator.clipboard.writeText(booking.pnr);
-      setCopyStatus('copied');
-    } catch {
-      setCopyStatus('error');
-    }
-  }
-  return <article className="my-booking-card">
-    <div className="my-booking-card-brand" aria-hidden="true">
-      <img src="/images/auvora-mark.svg" alt="" />
-      <span><strong>AUVORA</strong><small>YOUR JOURNEY, YOUR WAY.</small></span>
+  const summary: BookingSummary = {
+    booking,
+    trip: {
+      id: booking.trip_id,
+      route_id: 0,
+      bus_name: booking.bus_name,
+      operator_name: booking.operator_name ?? undefined,
+      bus_type: booking.bus_type,
+      travel_date: booking.travel_date,
+      departure_at: booking.departure_at,
+      arrival_at: booking.arrival_at,
+      duration_minutes: durationMinutesBetween(booking.departure_at, booking.arrival_at),
+      fare_inr: 0,
+    },
+    route: {
+      id: 0,
+      name: `${booking.origin} – ${booking.destination}`,
+      origin: booking.origin,
+      destination: booking.destination,
+    },
+    seats: booking.seat_numbers.map((seat_number, index) => ({
+      id: booking.seat_ids?.[index] ?? index,
+      seat_number,
+      available: false,
+    })),
+  };
+
+  return <div className="my-booking-item">
+    <BookingSummaryCard summary={summary} />
+    <div className="my-booking-item-actions">
+      <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-action-btn"><TicketCheck size={16} /> View e-ticket</Link>
+      <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}?print=1`} className="my-booking-action-btn"><Download size={16} /> Print / save PDF</Link>
+      {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-action-btn is-danger"><CircleX size={16} /> Cancel booking</button>}
     </div>
-    <div className="my-booking-card-body">
-      <div className="my-booking-card-top">
-        <div className="my-booking-reference">
-          <div><p className="my-booking-pnr-label">Booking reference</p><p className="my-booking-pnr">{booking.pnr}</p></div>
-          <button type="button" className="my-booking-copy" aria-label="Copy booking reference" onClick={() => void copyReference()}>{copyStatus === 'copied' ? <Check size={16} /> : <Copy size={16} />}</button>
-          <span className="sr-only" role="status">{copyStatus === 'copied' ? 'Reference copied' : copyStatus === 'error' ? 'Could not copy reference' : ''}</span>
-        </div>
-        <span className={`booking-status ${confirmed ? 'booking-status-confirmed' : 'booking-status-cancelled'}`}><TicketCheck size={14} />{booking.status}</span>
-      </div>
-      <div className="my-booking-route">
-        <div className="my-booking-stop"><span className="my-booking-icon"><MapPin size={20} /></span><div><p className="my-booking-location">{booking.origin}</p><p className="my-booking-time">{timeLabel(booking.departure_at)}</p></div></div>
-        <span className="my-booking-route-line" aria-hidden="true"><BusFront size={18} /></span>
-        <div className="my-booking-stop my-booking-stop-end"><span className="my-booking-icon"><MapPin size={20} /></span><div><p className="my-booking-location">{booking.destination}</p><p className="my-booking-time">{timeLabel(booking.arrival_at)}</p></div></div>
-      </div>
-      <div className="my-booking-meta">
-        <span><CalendarDays size={15} />{formatDate(booking.travel_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
-        <span><BusFront size={15} />{booking.operator_name || booking.bus_name}</span>
-        <span><Armchair size={15} />Seat{booking.seat_numbers.length === 1 ? '' : 's'} {booking.seat_numbers.join(', ') || 'Details unavailable'}</span>
-      </div>
-      <div className="my-booking-detail-row">
-        <div><p className="my-booking-detail-label">Bus service</p><div className="my-booking-detail-content"><span className="my-booking-icon"><BusFront size={18} /></span><p className="my-booking-detail-value">{booking.bus_name} · {booking.bus_type}</p></div></div>
-        <div><p className="my-booking-detail-label">Passengers</p><div className="my-booking-detail-content"><span className="my-booking-icon"><UsersRound size={18} /></span><p className="my-booking-detail-value">{passengers.map((person) => person.name).filter(Boolean).join(', ') || booking.passenger_name}</p></div></div>
-        <div><p className="my-booking-detail-label">Total fare</p><div className="my-booking-detail-content"><span className="my-booking-icon"><Wallet size={18} /></span><p className="my-booking-fare">{currency(booking.total_fare_inr)}</p></div></div>
-      </div>
-      {passengers.length > 0 && <details className="my-booking-passengers"><summary><UsersRound size={17} /> Passenger details <span>{passengers.length}</span><ChevronDown className="my-booking-expand" size={17} /></summary><div className="my-booking-passenger-list">{passengers.map((person, index) => <div key={`${person.seat_id ?? index}-${person.name}`}><strong>{person.name}</strong><span>Seat {person.seat_number || booking.seat_numbers[index] || '—'}{person.age != null ? ` · ${person.age} years` : ''}{person.gender ? ` · ${person.gender}` : ''}</span><span>{person.email} · {person.phone}</span></div>)}</div></details>}
-      <div className="my-booking-actions">
-        <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-ticket-link"><TicketCheck size={15} /> View e-ticket</Link>
-        <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}?print=1`} className="my-booking-secondary-action"><Printer size={15} /> Print / save PDF</Link>
-        {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-cancel-action"><CircleX size={15} /> Cancel booking</button>}
-      </div>
-    </div>
-  </article>;
+  </div>;
 }
 
 export function BookingsPage() {
