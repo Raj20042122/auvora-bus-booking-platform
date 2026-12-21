@@ -335,15 +335,15 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .support-hero .support-hero-mark { display:none; }
 .support-hero-mark { display: grid; width: 6.5rem; height: 6.5rem; flex: none; place-items: center; border: 1px solid rgba(255,245,234,.17); border-radius: 50%; background: rgba(255,245,234,.06); color: var(--peach); }
 .support-grid { display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); align-items:start; gap:1.25rem; margin-top:.65rem; }
-.support-booking-card, .support-faq { border: 1px solid var(--beige); border-radius: 1.15rem; background: rgba(255,255,255,.84); padding: clamp(1.45rem,2.4vw,1.9rem); box-shadow: 0 10px 30px rgba(50,19,38,.06); }
+.support-booking-card, .support-faq { min-height: 19rem; border: 1px solid var(--beige); border-radius: 1.15rem; background: rgba(255,255,255,.84); padding: clamp(1.45rem,2.4vw,1.9rem); box-shadow: 0 10px 30px rgba(50,19,38,.06); }
 .support-booking-card { display:flex; flex-direction:column; align-items:flex-start; }
-.support-booking-card .support-icon { margin-bottom: 1rem; width: 2.6rem; height: 2.6rem; }
+.support-booking-card .support-icon { margin-bottom: .75rem; width: 2.6rem; height: 2.6rem; }
 .support-booking-card .premium-link-button { margin-top: 0; min-height: 2.75rem; padding: 0 1.2rem; font-size: .88rem; }
 .support-booking-card h2, .support-faq h2 { margin: .35rem 0 0; color: var(--navy); font-family: Georgia, 'Times New Roman', serif; font-size: 1.48rem; letter-spacing: -.02em; }
-.support-booking-card > p:not(.page-eyebrow) { max-width: 30rem; margin: .65rem 0 1.4rem; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+.support-booking-card > p:not(.page-eyebrow) { max-width: 30rem; margin: .55rem 0 1.2rem; color: var(--muted); font-size: .9rem; line-height: 1.6; }
 .support-faq-heading { display: flex; align-items: center; gap: .85rem; margin-bottom: .9rem; }
 .support-faq-heading .support-icon { width: 2.6rem; height: 2.6rem; }
-.support-faq details { border-top: 1px solid var(--beige); padding: .85rem 0; }
+.support-faq details { border-top: 1px solid var(--beige); padding: 1.05rem 0; }
 .support-faq summary { display: flex; align-items: center; gap: .65rem; color: var(--navy); font-size: .9rem; font-weight: 700; cursor: pointer; list-style: none; }
 .support-faq summary::-webkit-details-marker { display: none; }
 .support-faq summary svg { flex: none; color: var(--terracotta); }
@@ -736,6 +736,7 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
   .about-feature { min-height: auto; }
   .support-hero-mark { width: 3.5rem; height: 3.5rem; align-self: flex-start; }
   .support-grid { grid-template-columns: 1fr; }
+  .support-booking-card, .support-faq { min-height: 0; }
   .support-hero { min-height:0; padding:2rem 0 3rem; border-radius:0; }
   .support-hero-content { max-width:100%; }
   .support-hero-art, .about-hero-art { inset:0; width:100%; opacity:.28; -webkit-mask-image:none; mask-image:none; }
