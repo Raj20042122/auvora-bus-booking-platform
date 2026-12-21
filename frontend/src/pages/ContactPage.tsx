@@ -5,7 +5,7 @@ export function ContactPage() {
   return <>
     <section className="support-hero">
       <div className="support-hero-art" aria-hidden="true">
-        <img src="/images/auvora-auth-hero.webp" alt="" />
+        <img src="/images/auvora-support-coach.webp" alt="" />
       </div>
       <div className="support-hero-inner">
         <div className="support-hero-content">
