@@ -447,7 +447,7 @@ button.home-final-cta-btn:active:not(:disabled) { transform:translateY(0); }
 .boarding-pass-avatar { display:grid; width:2.25rem; height:2.25rem; flex:none; place-items:center; border:1px solid #ecd0c2; border-radius:999px; background:#F8E3D7; color:#8A2E47; }
 .boarding-pass-pax-top strong { display:block; color:#351426; font-size:.96rem; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
 .boarding-pass-pax-top p { margin:.15rem 0 0; color:#7A5E60; font-size:.74rem; }
-.boarding-pass-seat-pill { flex:none; border-radius:999px; background:linear-gradient(135deg,#3B162C,#5C1F3E); padding:.3rem .72rem; color:#FFF5ED; font-size:.7rem; font-weight:750; letter-spacing:.03em; }
+.boarding-pass-seat-pill { flex:none; border-radius:999px; background:linear-gradient(135deg,#A84F68 0%,#83314E 100%); padding:.3rem .72rem; color:#FFF5ED; font-size:.7rem; font-weight:750; letter-spacing:.03em; box-shadow:0 2px 8px rgba(131,49,78,.2); }
 .boarding-pass-pax-contact { display:grid; gap:.38rem; margin-top:.8rem; border-top:1px dashed #e6cec2; padding-top:.72rem; color:#55393F; font-size:.8rem; }
 .boarding-pass-pax-contact span { display:inline-flex; align-items:center; gap:.5rem; min-width:0; }
 .boarding-pass-pax-contact svg { flex:none; color:#B34C58; }
