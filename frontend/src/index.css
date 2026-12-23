@@ -94,6 +94,38 @@ input, select, button { accent-color: var(--terracotta); }
 /* Searchable city picker */
 .city-select { position:relative; min-width:0; }
 .city-select:focus-within { z-index:30; }
+/* Custom AUVORA calendar date picker */
+.date-picker { position:relative; min-width:0; }
+.date-picker:focus-within { z-index:30; }
+.date-picker-trigger { display:flex; align-items:center; justify-content:space-between; gap:.6rem; text-align:left; cursor:pointer; }
+.date-picker-trigger svg { flex:none; color:#9c2946; }
+.date-picker-value { display:flex; align-items:center; gap:.5rem; min-width:0; overflow:hidden; }
+.date-picker-value strong { font-weight:600; color:var(--charcoal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.date-picker-badge { flex:none; border-radius:999px; background:#f8dfd8; padding:.14rem .48rem; color:#8f2546; font-size:.64rem; font-weight:750; letter-spacing:.03em; }
+.date-picker-popup { position:absolute; top:calc(100% + .45rem); right:0; z-index:60; width:min(19.5rem,calc(100vw - 2rem)); border:1px solid #e2c7c2; border-radius:1.1rem; background:#fff9f6; padding:.95rem; color:var(--navy); box-shadow:0 18px 42px rgba(50,19,38,.22),0 4px 10px rgba(50,19,38,.08); }
+.date-picker-popup.is-above { top:auto; bottom:calc(100% + .45rem); }
+.date-picker-header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.75rem; }
+.date-picker-month { margin:0; color:#351426; font-family:Georgia,'Times New Roman',serif; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; }
+.date-picker-nav { display:grid; width:2rem; height:2rem; flex:none; place-items:center; border:1px solid #ead4ce; border-radius:999px; background:#fff; color:#6d1d3b; cursor:pointer; transition:background .15s ease,border-color .15s ease,transform .15s ease; }
+.date-picker-nav:hover:not(:disabled) { background:#f9e4df; border-color:#d4aeb0; transform:scale(1.04); }
+.date-picker-nav:disabled { opacity:.32; cursor:not-allowed; }
+.date-picker-weekdays { display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:.35rem; text-align:center; }
+.date-picker-weekdays span { color:#98536A; font-size:.66rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.date-picker-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:.18rem; }
+.date-picker-day { display:grid; width:2.25rem; height:2.25rem; margin-inline:auto; place-items:center; border:1.5px solid transparent; border-radius:999px; background:transparent; color:#351426; font-size:.82rem; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; transition:background .14s ease,color .14s ease,border-color .14s ease,transform .14s ease; }
+.date-picker-day:hover:not(:disabled):not(.is-selected) { background:#f6dfe3; color:#5e142f; }
+.date-picker-day.is-outside { color:#c0a6a8; }
+.date-picker-day.is-today:not(.is-selected) { border-color:#D96F4D; color:#9c2946; font-weight:800; }
+.date-picker-day.is-selected { background:linear-gradient(135deg,#B33958 0%,#832440 100%); color:#FFF5ED; font-weight:750; box-shadow:0 4px 12px rgba(131,36,64,.3); }
+.date-picker-day:disabled { color:#d2bec0; opacity:.55; cursor:not-allowed; }
+.date-picker-footer { display:flex; align-items:center; gap:.5rem; margin-top:.8rem; border-top:1px solid #f0ded7; padding-top:.75rem; }
+.date-picker-quick { flex:1; min-height:2.15rem; border:1px solid #e6cec8; border-radius:.65rem; background:#fff; color:#5a1c34; font-size:.76rem; font-weight:700; cursor:pointer; transition:background .14s ease,border-color .14s ease,color .14s ease; }
+.date-picker-quick:hover:not(:disabled) { background:#fae6e2; border-color:#d4aeb0; }
+.date-picker-quick.is-active { background:#f6dad4; border-color:#c98a88; color:#451026; }
+@media (max-width: 640px) {
+  .date-picker-popup { left:0; right:auto; width:100%; }
+  .date-picker-day { width:2.35rem; height:2.35rem; }
+}
 .city-select-trigger { display:flex; align-items:center; justify-content:space-between; gap:.6rem; text-align:left; cursor:pointer; }
 .city-select-trigger > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .city-select-trigger svg { flex:none; color:var(--muted); transition:transform .16s; }
