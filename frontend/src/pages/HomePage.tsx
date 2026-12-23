@@ -78,16 +78,45 @@ export function HomePage() {
   const navigate = useNavigate();
   const [routes, setRoutes] = useState<RouteDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [waking, setWaking] = useState(false);
   const [error, setError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    Promise.all([tripsApi.routes(), tripsApi.cities()])
-      .then(([routeData]) => { if (active) setRoutes(routeData); })
-      .catch(() => { if (active) setError('We could not load routes just now. Please try again in a moment.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+    let timer: number | undefined;
+    const maxAttempts = 3;
+
+    setLoading(true);
+    setError('');
+    setWaking(false);
+
+    async function loadRoutes(attempt: number) {
+      try {
+        const routeData = await tripsApi.routes();
+        if (!active) return;
+        setRoutes(routeData);
+        setLoading(false);
+        setWaking(false);
+      } catch {
+        if (!active) return;
+        if (attempt < maxAttempts) {
+          setWaking(true);
+          timer = window.setTimeout(() => { void loadRoutes(attempt + 1); }, attempt * 1500);
+          return;
+        }
+        setError('We could not load routes just now. Please try again in a moment.');
+        setLoading(false);
+        setWaking(false);
+      }
+    }
+
+    void loadRoutes(1);
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [retryKey]);
 
   const featured = useMemo(() => {
     const available = routes.filter((route) => route.status?.toLowerCase() !== 'inactive');
@@ -124,7 +153,7 @@ export function HomePage() {
             <div className="home-search-heading"><span className="home-search-icon" aria-hidden="true"><BusFront size={22} /></span><h2 id="search-title">Book bus tickets</h2></div>
             <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-blue transition hover:text-blue-700">My Bookings <ArrowRight size={16} /></Link>
           </div>
-          {loading ? <Loading label="Loading routes…" /> : error ? <Alert tone="error">{error}</Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
+          {loading ? <Loading label={waking ? 'Waking up the booking service…' : 'Loading routes…'} /> : error ? <Alert tone="error">{error} <button type="button" className="ml-1 font-bold underline" onClick={() => setRetryKey((value) => value + 1)}>Try again</button></Alert> : <TripSearchForm routes={routes} initialDate={localDate(1)} onSearch={search} />}
         </section>
       </div>
     </div>
