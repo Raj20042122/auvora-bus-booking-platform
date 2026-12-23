@@ -70,7 +70,7 @@ function AccountBookingCard({ booking, onCancel }: {
     <BookingSummaryCard summary={summary} />
     <div className="my-booking-item-actions">
       <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}`} className="my-booking-action-btn"><TicketCheck size={16} /> View e-ticket</Link>
-      <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}?print=1`} className="my-booking-action-btn"><Download size={16} /> Print / save PDF</Link>
+      <Link to={`/confirmation/${encodeURIComponent(booking.pnr)}?print=1`} className="my-booking-action-btn is-primary"><Download size={16} /> Print / save PDF</Link>
       {canCancel(booking) && <button type="button" onClick={() => onCancel(booking)} className="my-booking-action-btn is-danger"><CircleX size={16} /> Cancel booking</button>}
     </div>
   </div>;
