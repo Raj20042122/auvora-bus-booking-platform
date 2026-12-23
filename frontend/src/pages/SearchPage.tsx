@@ -21,7 +21,7 @@ export function SearchPage() {
   const validRouteId = Number.isInteger(routeId) && routeId > 0;
   const origin = params.get('origin') || '';
   const destination = params.get('destination') || '';
-  const travelDate = params.get('travel_date') || (validRouteId || (origin && destination) ? localDate(1) : '');
+  const travelDate = params.get('travel_date') || (validRouteId || (origin && destination) ? localDate() : '');
   const [routes, setRoutes] = useState<RouteDto[]>([]);
   const [trips, setTrips] = useState<TripAvailability[]>([]);
   const [routeError, setRouteError] = useState('');
@@ -101,7 +101,7 @@ export function SearchPage() {
   return <main className="page-shell page-shell-wide">
     <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-blue"><ArrowLeft size={16} /> Back to home</Link>
     <section className="search-intro-panel mt-5"><p className="page-eyebrow">Trip search</p><h1>Find a better way to get there.</h1><p>Choose your cities and travel date to explore scheduled services.</p></section>
-    <div id="trip-search-form" className="search-form-panel">{routeError ? <Alert tone="error">{routeError}</Alert> : loadingRoutes ? <Loading label="Loading routes…" /> : <TripSearchForm routes={routes} initialRouteId={validRouteId ? routeId : undefined} initialOrigin={origin} initialDestination={destination} initialDate={travelDate || localDate(1)} onSearch={search} />}</div>
+    <div id="trip-search-form" className="search-form-panel">{routeError ? <Alert tone="error">{routeError}</Alert> : loadingRoutes ? <Loading label="Loading routes…" /> : <TripSearchForm routes={routes} initialRouteId={validRouteId ? routeId : undefined} initialOrigin={origin} initialDestination={destination} initialDate={travelDate || localDate()} onSearch={search} />}</div>
 
     {canSearch && <section id="search-results" className="mt-9 scroll-mt-24" aria-live="polite">
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">

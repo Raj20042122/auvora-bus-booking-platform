@@ -19,7 +19,7 @@ export function TripSearchForm({ routes, initialRouteId, initialOrigin, initialD
   const initialRoute = routes.find((route) => route.id === initialRouteId);
   const initialFrom = initialRoute?.origin ?? initialOrigin ?? '';
   const initialTo = initialRoute?.destination ?? initialDestination ?? '';
-  const { control, register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<Fields>({ resolver: zodResolver(schema), defaultValues: { origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate(1) } });
+  const { control, register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm<Fields>({ resolver: zodResolver(schema), defaultValues: { origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate() } });
   const origin = watch('origin');
   const destination = watch('destination');
 
@@ -29,7 +29,7 @@ export function TripSearchForm({ routes, initialRouteId, initialOrigin, initialD
       .catch(() => { if (active) setCityError('City list could not be loaded. Please retry shortly.'); });
     return () => { active = false; };
   }, []);
-  useEffect(() => { reset({ origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate(1) }); }, [initialFrom, initialTo, initialDate, reset]);
+  useEffect(() => { reset({ origin: initialFrom, destination: initialTo, travelDate: initialDate || localDate() }); }, [initialFrom, initialTo, initialDate, reset]);
 
   const submit = handleSubmit((values) => {
     const route = routes.find((item) => item.origin.toLowerCase() === values.origin.toLowerCase() && item.destination.toLowerCase() === values.destination.toLowerCase());
